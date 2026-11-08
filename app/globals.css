@@ -1,0 +1,865 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 210 40% 98%;
+    --foreground: 208 42% 13%;
+    --card: 0 0% 100%;
+    --card-foreground: 208 42% 13%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 208 42% 13%;
+    /* Le bleu du logo de l'Institut. */
+    --primary: 202 89% 30%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 208 32% 94%;
+    --secondary-foreground: 208 42% 16%;
+    --muted: 208 30% 95%;
+    --muted-foreground: 208 14% 36%;
+    --accent: 202 72% 93%;
+    --accent-foreground: 202 89% 22%;
+    --destructive: 0 70% 45%;
+    --destructive-foreground: 0 0% 100%;
+    --highlight: 14 82% 52%;
+    --highlight-foreground: 0 0% 100%;
+    --success: 150 60% 28%;
+    --success-foreground: 0 0% 100%;
+    --warning: 36 92% 42%;
+    --warning-foreground: 0 0% 100%;
+    --border: 208 26% 88%;
+    --input: 208 22% 82%;
+    --ring: 202 89% 34%;
+    --radius: 0.75rem;
+    /* Encre : les grandes surfaces sombres, identiques dans les deux thèmes. */
+    --ink: 206 66% 11%;
+    --ink-soft: 204 52% 17%;
+    --ink-foreground: 205 40% 96%;
+    --shadow: 208 50% 14%;
+    /* Coloration du code : les blocs de code sont toujours sur fond d'encre. */
+    --code-kw: 199 92% 72%;
+    --code-type: 268 80% 80%;
+    --code-str: 96 52% 66%;
+    --code-num: 32 95% 68%;
+    --code-com: 208 16% 62%;
+    --code-pre: 330 74% 76%;
+    --code-fn: 46 92% 70%;
+    --code-op: 14 88% 72%;
+  }
+
+  .dark {
+    --background: 208 42% 7%;
+    --foreground: 205 30% 93%;
+    --card: 207 36% 10%;
+    --card-foreground: 205 30% 93%;
+    --popover: 207 36% 10%;
+    --popover-foreground: 205 30% 93%;
+    --primary: 200 85% 62%;
+    --primary-foreground: 208 50% 8%;
+    --secondary: 207 28% 16%;
+    --secondary-foreground: 205 30% 93%;
+    --muted: 207 28% 14%;
+    --muted-foreground: 205 14% 68%;
+    --accent: 203 46% 18%;
+    --accent-foreground: 198 80% 85%;
+    --destructive: 0 66% 56%;
+    --destructive-foreground: 0 0% 100%;
+    --highlight: 14 84% 62%;
+    --highlight-foreground: 208 50% 8%;
+    --success: 150 46% 52%;
+    --success-foreground: 208 50% 8%;
+    --warning: 38 88% 58%;
+    --warning-foreground: 208 50% 8%;
+    --border: 207 24% 20%;
+    --input: 207 24% 25%;
+    --ring: 200 85% 62%;
+    --ink: 208 58% 6%;
+    --ink-soft: 206 44% 12%;
+    --ink-foreground: 205 30% 94%;
+    --shadow: 208 60% 2%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    overflow-wrap: break-word;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display tracking-tight;
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background: hsl(var(--primary) / 0.22);
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
+
+  /* Le mouvement n'est jamais imposé : tout s'arrête si l'utilisateur le demande. */
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      animation-delay: 0ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* Surfaces */
+  .surface {
+    @apply rounded-2xl border bg-card shadow-soft;
+  }
+
+  .surface-hover {
+    @apply transition-[transform,box-shadow,border-color] duration-300 ease-out hover:-translate-y-1 hover:border-primary/30 hover:shadow-lift;
+  }
+
+  .eyebrow {
+    @apply inline-flex items-center gap-2 text-sm font-bold uppercase tracking-[0.14em] text-primary;
+  }
+
+  /* Trame légère des grandes zones sombres. */
+  .ink-texture {
+    background-image:
+      radial-gradient(60rem 28rem at 88% -8%, hsl(var(--primary) / 0.5), transparent 62%),
+      radial-gradient(44rem 26rem at -6% 108%, hsl(var(--highlight) / 0.22), transparent 60%);
+  }
+
+  .soft-texture {
+    background-image:
+      radial-gradient(52rem 24rem at 92% -10%, hsl(var(--accent)), transparent 62%),
+      radial-gradient(40rem 22rem at -10% 110%, hsl(var(--highlight) / 0.08), transparent 60%);
+  }
+
+  /* Touche du clavier ou bouton à l'écran, écrit [[Texte]] dans les leçons. */
+  .key-chip {
+    @apply inline-block whitespace-nowrap rounded-md border border-b-2 bg-card px-1.5 py-px align-baseline font-sans text-[0.875em] font-bold not-italic leading-snug text-foreground;
+  }
+
+  /* Code en ligne : un mot-clé, une variable ou une fonction cités dans le texte. */
+  .code-chip {
+    @apply rounded-md bg-accent px-1.5 py-px font-mono text-[0.86em] font-semibold text-accent-foreground;
+    overflow-wrap: anywhere;
+  }
+
+  .code-chip::before,
+  .code-chip::after {
+    content: none;
+  }
+
+  /* Blocs de code : panneau d'encre, police à chasse fixe, défilement horizontal. */
+  .code-panel {
+    @apply overflow-x-auto bg-ink px-4 py-3.5 font-mono text-[0.86rem] leading-relaxed text-ink-foreground sm:px-5;
+    tab-size: 4;
+  }
+
+  .code-panel::-webkit-scrollbar {
+    height: 8px;
+  }
+
+  .code-panel::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background: hsl(var(--ink-foreground) / 0.25);
+  }
+
+  .lesson-prose {
+    @apply prose max-w-none text-foreground;
+    --tw-prose-body: hsl(var(--foreground));
+    --tw-prose-headings: hsl(var(--foreground));
+    --tw-prose-bold: hsl(var(--foreground));
+    --tw-prose-links: hsl(var(--primary));
+    --tw-prose-counters: hsl(var(--primary));
+    --tw-prose-bullets: hsl(var(--primary));
+    --tw-prose-quotes: hsl(var(--foreground));
+    --tw-prose-quote-borders: hsl(var(--primary));
+    --tw-prose-th-borders: hsl(var(--border));
+    --tw-prose-td-borders: hsl(var(--border));
+    --tw-prose-hr: hsl(var(--border));
+    font-size: calc(1.0625rem * var(--lesson-zoom, 1));
+    line-height: 1.75;
+  }
+
+  /* Passage lu à voix haute. */
+  .reading-now {
+    border-radius: 0.5rem;
+    background: hsl(var(--highlight) / 0.14);
+    box-shadow: 0 0 0 6px hsl(var(--highlight) / 0.14);
+    transition: background-color 0.25s ease;
+  }
+
+  /* Mode concentration : le sommaire s'efface. */
+  html[data-focus="on"] .reader-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  html[data-focus="on"] .reader-aside {
+    display: none;
+  }
+
+  /* Cartes de révision */
+  .flip-scene {
+    perspective: 1400px;
+  }
+
+  .flip-card {
+    position: relative;
+    display: block;
+    transform-style: preserve-3d;
+    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .flip-card.is-flipped {
+    transform: rotateY(180deg);
+  }
+
+  .flip-face {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  .flip-back {
+    transform: rotateY(180deg);
+  }
+
+  .lesson-prose h2 {
+    @apply mb-3 mt-10 text-2xl font-bold;
+  }
+
+  .lesson-prose h3 {
+    @apply mb-2 mt-7 text-xl font-bold;
+  }
+
+  .lesson-prose blockquote {
+    @apply rounded-r-lg bg-muted/60 py-1 font-normal not-italic;
+  }
+
+  .lesson-prose blockquote p::before,
+  .lesson-prose blockquote p::after {
+    content: none;
+  }
+
+  .lesson-prose > :first-child {
+    @apply mt-0;
+  }
+
+  .lesson-prose > :last-child {
+    @apply mb-0;
+  }
+
+  .table-scroll {
+    @apply -mx-1 my-6 overflow-x-auto px-1;
+  }
+
+  .table-scroll table {
+    @apply my-0 min-w-[30rem];
+  }
+
+  /* Illustrations pédagogiques : leurs couleurs suivent le thème. */
+  .illus text {
+    font-family: var(--font-sans), system-ui, sans-serif;
+  }
+
+  /* Apparition au défilement : le contenu reste visible sans JavaScript. */
+  .js .reveal:not([data-visible="true"]) {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  .reveal {
+    transition:
+      opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+
+  .photo-zoom img {
+    transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .group:hover .photo-zoom img,
+  a:hover .photo-zoom img {
+    transform: scale(1.05);
+  }
+
+  /* Barre latérale */
+  .sidebar {
+    position: relative;
+    isolation: isolate;
+    background-color: hsl(var(--ink));
+    background-image:
+      radial-gradient(24rem 18rem at 120% -8%, hsl(202 89% 42% / 0.5), transparent 68%),
+      radial-gradient(20rem 16rem at -30% 106%, hsl(var(--highlight) / 0.16), transparent 66%);
+  }
+
+  /* Défilement sans barre visible : la molette et le tactile continuent de fonctionner. */
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  /* Un fondu signale qu'il reste du contenu au-dessus ou en dessous. */
+  .scroll-fade {
+    --fade-top: 0px;
+    --fade-bottom: 0px;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent);
+    mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent);
+  }
+
+  /* Ouverture animée d'une section, sans hauteur fixée à l'avance. */
+  .fold {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .fold[data-open="true"] {
+    grid-template-rows: 1fr;
+  }
+
+  .fold > * {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* Repère de la page active, qui glisse d'une entrée à l'autre. */
+  .nav-pill {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    z-index: 0;
+    border-radius: 0.8rem;
+    background-image: linear-gradient(100deg, hsl(202 89% 38%), hsl(202 80% 30%));
+    box-shadow: 0 12px 28px -14px hsl(202 89% 45% / 0.95), inset 0 1px 0 hsl(0 0% 100% / 0.14);
+    transition:
+      transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+      height 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.2s ease;
+  }
+
+  .nav-pill::before {
+    content: "";
+    position: absolute;
+    left: -0.5rem;
+    top: 24%;
+    bottom: 24%;
+    width: 3px;
+    border-radius: 9999px;
+    background: hsl(var(--highlight));
+  }
+
+  /* Fond animé de l'espace connecté : très discret, il ne gêne pas la lecture. */
+  .app-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    background-image:
+      radial-gradient(hsl(var(--primary) / 0.1) 1px, transparent 1.4px);
+    background-size: 26px 26px;
+    -webkit-mask-image: linear-gradient(to bottom, #000, transparent 72%);
+    mask-image: linear-gradient(to bottom, #000, transparent 72%);
+  }
+
+  .app-glow {
+    position: fixed;
+    z-index: -1;
+    border-radius: 9999px;
+    filter: blur(90px);
+    pointer-events: none;
+    animation: aurora 22s ease-in-out infinite alternate;
+  }
+
+  /* Circuits repris du logo, parcourus par une impulsion. */
+  .circuit-line {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0.22;
+  }
+
+  .circuit-pulse {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 46 1000;
+    animation: circuit-flow 7s linear infinite;
+  }
+
+  .circuit-node {
+    fill: currentColor;
+    opacity: 0.4;
+  }
+
+  .sidebar-card {
+    @apply rounded-2xl border border-ink-foreground/10 bg-ink-foreground/[0.06] backdrop-blur;
+  }
+
+  .nav-link {
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease,
+      box-shadow 0.3s ease,
+      transform 0.2s ease;
+  }
+
+  .nav-link:hover {
+    transform: translateX(2px);
+  }
+
+  .nav-link-active {
+    background-image: linear-gradient(100deg, hsl(var(--primary)), hsl(var(--primary) / 0.72));
+    box-shadow: 0 10px 26px -12px hsl(var(--primary) / 0.9);
+  }
+
+  .nav-link-active::before {
+    content: "";
+    position: absolute;
+    left: -0.5rem;
+    top: 22%;
+    bottom: 22%;
+    width: 3px;
+    border-radius: 9999px;
+    background: hsl(var(--highlight));
+    animation: nav-pop 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* Grandes bannières de l'espace étudiant */
+  .aurora {
+    position: absolute;
+    border-radius: 9999px;
+    filter: blur(64px);
+    pointer-events: none;
+    animation: aurora 14s ease-in-out infinite alternate;
+  }
+
+  /* La photo se fond dans la bannière, sans arête visible. */
+  .photo-fade {
+    -webkit-mask-image: linear-gradient(to bottom, black 35%, transparent);
+    mask-image: linear-gradient(to bottom, black 35%, transparent);
+  }
+
+  @media (min-width: 768px) {
+    .photo-fade {
+      -webkit-mask-image: linear-gradient(to right, transparent, black 46%);
+      mask-image: linear-gradient(to right, transparent, black 46%);
+    }
+  }
+
+  /* Reflet qui balaie les boutons principaux. */
+  .shine {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .shine::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.32) 50%, transparent 65%);
+    transform: translateX(-120%);
+    animation: shine 4.5s ease-in-out infinite;
+  }
+
+  /* Cartes qui se soulèvent, avec un halo qui suit la couleur du thème. */
+  .lift-card {
+    @apply rounded-2xl border bg-card shadow-soft transition-[transform,box-shadow,border-color] duration-300 ease-out;
+  }
+
+  .lift-card:hover {
+    @apply -translate-y-1 border-primary/30 shadow-lift;
+  }
+
+  /* Apparition en cascade : --i est le rang de l'élément. */
+  .stagger {
+    animation: stagger-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--i, 0) * 70ms);
+  }
+
+  .bar-fill {
+    animation: bar-fill 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+    transform-origin: left;
+  }
+
+  .ring-draw {
+    animation: ring-draw 1.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .flame {
+    animation: flame 1.8s ease-in-out infinite;
+    transform-origin: 50% 90%;
+  }
+
+  .badge-earned {
+    background-image: linear-gradient(145deg, hsl(var(--warning)), hsl(var(--highlight)));
+    box-shadow: 0 12px 26px -12px hsl(var(--highlight) / 0.8);
+  }
+
+  .confetti {
+    position: absolute;
+    top: -16px;
+    width: 9px;
+    height: 14px;
+    animation: confetti linear both;
+  }
+
+  /* Calendrier d'activité */
+  .heat-0 {
+    background: hsl(var(--muted));
+  }
+  .heat-1 {
+    background: hsl(var(--primary) / 0.28);
+  }
+  .heat-2 {
+    background: hsl(var(--primary) / 0.5);
+  }
+  .heat-3 {
+    background: hsl(var(--primary) / 0.75);
+  }
+  .heat-4 {
+    background: hsl(var(--primary));
+  }
+}
+
+@layer utilities {
+  .scrollbar-thin {
+    scrollbar-width: thin;
+  }
+
+  /* Illustrations animées */
+  .anim-blink {
+    animation: anim-blink 1.15s steps(2, jump-none) infinite;
+  }
+
+  .anim-pulse {
+    animation: anim-pulse 2.2s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .anim-float {
+    animation: anim-float 5.5s ease-in-out infinite;
+  }
+
+  .anim-float-slow {
+    animation: anim-float 7.5s ease-in-out infinite;
+    animation-delay: -2s;
+  }
+
+  .anim-dash {
+    stroke-dasharray: 7 9;
+    animation: anim-dash 1.1s linear infinite;
+  }
+
+  .anim-plug {
+    animation: anim-plug 3.4s ease-in-out infinite;
+  }
+
+  .anim-scroll {
+    animation: anim-scroll 2.4s ease-in-out infinite;
+  }
+
+  .anim-click {
+    animation: anim-click 2.6s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+}
+
+@keyframes circuit-flow {
+  from {
+    stroke-dashoffset: 1046;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes stagger-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes nav-pop {
+  from {
+    opacity: 0;
+    transform: scaleY(0.3);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes aurora {
+  from {
+    transform: translate3d(-6%, -4%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(10%, 8%, 0) scale(1.2);
+  }
+}
+
+@keyframes shine {
+  0%,
+  55% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(120%);
+  }
+}
+
+@keyframes bar-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes ring-draw {
+  from {
+    stroke-dashoffset: var(--ring-from);
+  }
+}
+
+@keyframes flame {
+  0%,
+  100% {
+    transform: scale(1) rotate(-2deg);
+  }
+  50% {
+    transform: scale(1.14) rotate(3deg);
+  }
+}
+
+@keyframes confetti {
+  to {
+    transform: translateY(106vh) rotate(var(--confetti-rotate, 360deg));
+    opacity: 0.85;
+  }
+}
+
+@keyframes anim-blink {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes anim-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(0.82);
+  }
+}
+
+@keyframes anim-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes anim-dash {
+  to {
+    stroke-dashoffset: -32;
+  }
+}
+
+@keyframes anim-plug {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  45%,
+  70% {
+    transform: translateX(86px);
+  }
+}
+
+@keyframes anim-scroll {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  50% {
+    transform: translateY(5px);
+    opacity: 0.6;
+  }
+}
+
+@keyframes anim-click {
+  0%,
+  70%,
+  100% {
+    transform: scale(1);
+  }
+  80% {
+    transform: scale(0.8);
+  }
+}
+
+/* Écran d'ouverture : bref, purement décoratif et sans effet sur la navigation. */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background: hsl(var(--ink));
+  color: hsl(var(--ink-foreground));
+  animation: splash-out 0.3s ease-in 0.6s forwards;
+}
+
+/* Chargement : anneau qui tourne autour du logo. */
+.loader-ring {
+  animation: loader-spin 0.8s linear infinite;
+}
+
+.loader-pulse {
+  animation: loader-pulse 1.2s ease-in-out infinite;
+}
+
+/* Le chargeur n'apparaît qu'après un court instant : une page rapide ne clignote pas. */
+.loader-in {
+  animation: loader-in 0.25s ease-out 0.12s both;
+}
+
+@keyframes loader-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes loader-pulse {
+  50% {
+    transform: scale(0.9);
+  }
+}
+
+@keyframes loader-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+.splash-mark {
+  animation: splash-mark 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.splash-bar {
+  animation: splash-bar 0.6s cubic-bezier(0.65, 0, 0.35, 1) both;
+  transform-origin: left;
+}
+
+html[data-splash="off"] .splash {
+  display: none;
+}
+
+@keyframes splash-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes splash-mark {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes splash-bar {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash {
+    display: none;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: white;
+  }
+
+  .splash {
+    display: none;
+  }
+}
