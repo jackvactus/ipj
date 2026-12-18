@@ -1,11 +1,10 @@
 "use server";
 
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getSiteSettings } from "@/lib/settings";
 import { filiereSchema } from "@/lib/filiere";
-import { SITE } from "@/lib/site";
+import { requestOrigin } from "@/lib/origin";
 import { createClient } from "@/lib/supabase/server";
 
 /** `values` restaure la saisie : React 19 vide le formulaire après chaque envoi. */
@@ -15,7 +14,7 @@ const emailSchema = z.string().trim().toLowerCase().email("Adresse email invalid
 const passwordSchema = z.string().min(8, "Le mot de passe doit contenir au moins 8 caractères.").max(72);
 
 async function origin() {
-  return (await headers()).get("origin") ?? SITE.url;
+  return requestOrigin();
 }
 
 /** N'autorise que les redirections internes, pour éviter toute redirection ouverte. */

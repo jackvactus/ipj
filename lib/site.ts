@@ -15,7 +15,7 @@ function publicUrl() {
   const configured = process.env.NEXT_PUBLIC_SITE_URL;
   if (configured && !/localhost|127\.0\.0\.1/.test(configured)) return configured;
   const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL ?? process.env.VERCEL_URL;
-  return vercel ? `https://${vercel}` : (configured ?? "http://localhost:3000");
+  return vercel ? `https://${vercel}` : configured || "http://localhost:3000";
 }
 
 export const SITE = {

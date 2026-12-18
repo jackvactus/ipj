@@ -6,7 +6,9 @@ import { join } from "node:path";
  * les pages de supabase/templates, et sert à les appliquer au projet.
  *
  *   npm run emails:build                     génère les fichiers HTML
- *   SUPABASE_ACCESS_TOKEN=… npm run emails:apply   les applique au projet Supabase
+ *   SUPABASE_ACCESS_TOKEN=… npm run emails:apply   les applique au projet Supabase, avec
+ *   l'adresse du site (Site URL) et les adresses de retour autorisées, d'après NEXT_PUBLIC_SITE_URL :
+ *   les liens de confirmation et de mot de passe ne renvoient plus vers localhost.
  */
 
 import { MAILS, renderMail } from "../lib/email-templates";
@@ -29,6 +31,14 @@ async function apply() {
   if (!ref) throw new Error("NEXT_PUBLIC_SUPABASE_URL n'est pas une adresse de projet Supabase.");
 
   const body: Record<string, string> = {};
+  const site = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/$/, "");
+  if (/^https:\/\/(?!localhost|127\.)/.test(site)) {
+    body.site_url = site;
+    body.uri_allow_list = [`${site}/**`, "https://*.vercel.app/**", "http://localhost:3000/**"].join(",");
+    console.log(`Adresse du site : ${site}`);
+  } else {
+    console.warn("NEXT_PUBLIC_SITE_URL n'est pas une adresse https publique : Site URL inchangée (risque de liens vers localhost).");
+  }
   for (const mail of MAILS) {
     body[`mailer_subjects_${mail.key}`] = mail.subject;
     body[`mailer_templates_${mail.key}_content`] = renderMail(mail);
@@ -39,7 +49,7 @@ async function apply() {
     body: JSON.stringify(body),
   });
   if (!response.ok) throw new Error(`Supabase a refusé la mise à jour (${response.status}) : ${await response.text()}`);
-  console.log("Les modèles d'emails ont été appliqués au projet.");
+  console.log(body.site_url ? "Adresse du site, adresses de retour et modèles d'emails appliqués au projet." : "Les modèles d'emails ont été appliqués au projet.");
 }
 
 const action = process.argv[2];

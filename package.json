@@ -22,7 +22,8 @@
     "emails:build": "tsx scripts/email-templates.ts build",
     "emails:apply": "tsx --env-file=.env.local scripts/email-templates.ts apply",
     "erp:schema": "tsx scripts/erp-schema.ts",
-    "db:seed-gnosis": "tsx scripts/seed-gnosis.ts"
+    "db:seed-gnosis": "tsx scripts/seed-gnosis.ts",
+    "supabase:auth": "tsx --env-file=.env.local scripts/email-templates.ts apply"
   },
   "dependencies": {
     "@radix-ui/react-accordion": "^1.2.0",

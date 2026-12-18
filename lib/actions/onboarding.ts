@@ -1,10 +1,10 @@
 "use server";
 
-import { cookies, headers } from "next/headers";
+import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { EST_COOKIE } from "@/lib/erp/context";
-import { SITE } from "@/lib/site";
+import { requestOrigin } from "@/lib/origin";
 import { createClient } from "@/lib/supabase/server";
 
 export type OnboardingResult = { ok: boolean; message?: string; next?: string; data?: unknown };
@@ -30,7 +30,7 @@ function translate(message: string) {
 export async function founderSignUp(input: { name: string; email: string; password: string }): Promise<OnboardingResult> {
   const parsed = z.object({ name: z.string().trim().min(3, "Indiquez votre nom complet.").max(120), email, password }).safeParse(input);
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0].message };
-  const origin = (await headers()).get("origin") ?? SITE.url;
+  const origin = await requestOrigin();
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email, password: parsed.data.password,

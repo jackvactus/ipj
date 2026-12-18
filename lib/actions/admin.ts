@@ -1,13 +1,12 @@
 "use server";
 
-import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireRole } from "@/lib/auth";
 import { filiereSchema } from "@/lib/filiere";
 import { saveUserFiliere } from "@/lib/filiere-server";
-import { SITE } from "@/lib/site";
 import { hasServiceKey } from "@/lib/supabase/admin";
+import { requestOrigin } from "@/lib/origin";
 import { createClient } from "@/lib/supabase/server";
 
 export type ActionResult = { error?: string; success?: string };
@@ -81,7 +80,7 @@ export async function sendPasswordReset(userId: string): Promise<ActionResult> {
   const supabase = await createClient();
   const { data } = await supabase.from("profiles").select("email").eq("id", userId).maybeSingle();
   if (!data?.email) return { error: "Utilisateur introuvable." };
-  const origin = (await headers()).get("origin") ?? SITE.url;
+  const origin = await requestOrigin();
   const { error } = await supabase.auth.resetPasswordForEmail(data.email, {
     redirectTo: `${origin}/auth/callback?next=/reinitialiser-mot-de-passe`,
   });
