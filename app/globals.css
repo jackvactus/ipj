@@ -4,38 +4,43 @@
 
 @layer base {
   :root {
-    --background: 210 40% 98%;
-    --foreground: 208 42% 13%;
+    /* Charte GNOSIS : le marine et le bleu roi du logo, l'or du livre et de l'étoile. */
+    --background: 220 33% 97%;
+    --foreground: 218 60% 12%;
     --card: 0 0% 100%;
-    --card-foreground: 208 42% 13%;
+    --card-foreground: 218 60% 12%;
     --popover: 0 0% 100%;
-    --popover-foreground: 208 42% 13%;
-    /* Le bleu du logo de l'Institut. */
-    --primary: 202 89% 30%;
+    --popover-foreground: 218 60% 12%;
+    --primary: 214 88% 35%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 208 32% 94%;
-    --secondary-foreground: 208 42% 16%;
-    --muted: 208 30% 95%;
-    --muted-foreground: 208 14% 36%;
-    --accent: 202 72% 93%;
-    --accent-foreground: 202 89% 22%;
-    --destructive: 0 70% 45%;
+    --secondary: 218 36% 93%;
+    --secondary-foreground: 218 60% 14%;
+    --muted: 218 30% 94%;
+    --muted-foreground: 218 16% 38%;
+    --accent: 214 80% 94%;
+    --accent-foreground: 214 88% 26%;
+    --destructive: 6 66% 44%;
     --destructive-foreground: 0 0% 100%;
-    --highlight: 14 82% 52%;
-    --highlight-foreground: 0 0% 100%;
-    --success: 150 60% 28%;
+    --highlight: 38 86% 50%;
+    --highlight-foreground: 216 97% 12%;
+    --success: 160 70% 29%;
     --success-foreground: 0 0% 100%;
-    --warning: 36 92% 42%;
+    --warning: 36 92% 40%;
     --warning-foreground: 0 0% 100%;
-    --border: 208 26% 88%;
-    --input: 208 22% 82%;
-    --ring: 202 89% 34%;
-    --radius: 0.75rem;
-    /* Encre : les grandes surfaces sombres, identiques dans les deux thèmes. */
-    --ink: 206 66% 11%;
-    --ink-soft: 204 52% 17%;
-    --ink-foreground: 205 40% 96%;
-    --shadow: 208 50% 14%;
+    --border: 218 28% 88%;
+    --input: 218 24% 82%;
+    --ring: 214 88% 40%;
+    --radius: 0.5rem;
+    /* Encre : le marine profond du logo, pour la barre latérale et les grandes surfaces sombres. */
+    --ink: 216 97% 13%;
+    --ink-soft: 216 70% 19%;
+    --ink-foreground: 216 40% 96%;
+    --shadow: 218 60% 14%;
+    /* Séries des graphiques : palette validée (daltonisme, contraste) sur fond blanc. */
+    --chart-1: 214 79% 39%;
+    --chart-2: 36 94% 41%;
+    --chart-3: 163 80% 30%;
+    --chart-4: 7 62% 47%;
     /* Coloration du code : les blocs de code sont toujours sur fond d'encre. */
     --code-kw: 199 92% 72%;
     --code-type: 268 80% 80%;
@@ -48,35 +53,39 @@
   }
 
   .dark {
-    --background: 208 42% 7%;
-    --foreground: 205 30% 93%;
-    --card: 207 36% 10%;
-    --card-foreground: 205 30% 93%;
-    --popover: 207 36% 10%;
-    --popover-foreground: 205 30% 93%;
-    --primary: 200 85% 62%;
-    --primary-foreground: 208 50% 8%;
-    --secondary: 207 28% 16%;
-    --secondary-foreground: 205 30% 93%;
-    --muted: 207 28% 14%;
-    --muted-foreground: 205 14% 68%;
-    --accent: 203 46% 18%;
-    --accent-foreground: 198 80% 85%;
-    --destructive: 0 66% 56%;
+    --background: 220 58% 7%;
+    --foreground: 216 40% 94%;
+    --card: 218 48% 11%;
+    --card-foreground: 216 40% 94%;
+    --popover: 218 48% 11%;
+    --popover-foreground: 216 40% 94%;
+    --primary: 215 82% 66%;
+    --primary-foreground: 220 60% 8%;
+    --secondary: 218 36% 17%;
+    --secondary-foreground: 216 40% 94%;
+    --muted: 218 36% 15%;
+    --muted-foreground: 216 18% 68%;
+    --accent: 216 50% 19%;
+    --accent-foreground: 214 90% 86%;
+    --destructive: 6 70% 60%;
     --destructive-foreground: 0 0% 100%;
-    --highlight: 14 84% 62%;
-    --highlight-foreground: 208 50% 8%;
-    --success: 150 46% 52%;
-    --success-foreground: 208 50% 8%;
+    --highlight: 40 88% 58%;
+    --highlight-foreground: 220 60% 8%;
+    --success: 160 50% 50%;
+    --success-foreground: 220 60% 8%;
     --warning: 38 88% 58%;
-    --warning-foreground: 208 50% 8%;
-    --border: 207 24% 20%;
-    --input: 207 24% 25%;
-    --ring: 200 85% 62%;
-    --ink: 208 58% 6%;
-    --ink-soft: 206 44% 12%;
-    --ink-foreground: 205 30% 94%;
-    --shadow: 208 60% 2%;
+    --warning-foreground: 220 60% 8%;
+    --border: 218 34% 20%;
+    --input: 218 30% 26%;
+    --ring: 215 82% 66%;
+    --ink: 220 64% 5%;
+    --ink-soft: 218 50% 11%;
+    --ink-foreground: 216 40% 95%;
+    --shadow: 220 70% 2%;
+    --chart-1: 215 76% 60%;
+    --chart-2: 38 76% 45%;
+    --chart-3: 162 67% 37%;
+    --chart-4: 8 65% 57%;
   }
 
   * {

@@ -4,33 +4,7 @@
 -- ═══════════════════════════════════════════════════════════════════════════
 
 -- ─── Contexte : tout ce dont le menu a besoin, en un appel ────────────────
-create function public.erp_context() returns jsonb
-language sql stable security definer set search_path = public, pg_temp as $$
-  with est as (
-    select e.id, e.name, e.code, e.kind, e.city, e.currency, e.timezone, e.brand_color, e.is_demo, e.tenant_id from establishments e where e.id in (select my_establishments())
-  ), staff as (
-    select m.establishment_id, array_agg(distinct m.role) as roles, array_agg(distinct c.cap) filter (where c.cap is not null) as caps
-    from memberships m left join lateral unnest(role_caps(m.establishment_id, m.role) || m.extra_capabilities) as c (cap) on true
-    where m.profile_id = auth.uid() and m.status = 'active' group by 1
-    union all
-    select e.id, '{support}', (select array_agg(code) from capabilities where code not in ('health.access', 'payroll.manage'))
-    from support_sessions s join establishments e on e.tenant_id = s.tenant_id where s.platform_admin_id = auth.uid() and s.ended_at is null and now() < s.ends_at and is_platform_admin()
-      and not exists (select 1 from memberships m where m.profile_id = auth.uid() and m.establishment_id = e.id and m.status = 'active')
-  )
-  select jsonb_build_object(
-    'platform_admin', is_platform_admin(),
-    'suspended', exists (select 1 from memberships m join establishments e on e.id = m.establishment_id join tenants t on t.id = e.tenant_id where m.profile_id = auth.uid() and t.status = 'suspended')
-      and not exists (select 1 from est),
-    'establishments', (select coalesce(jsonb_agg(jsonb_build_object('id', e.id, 'name', e.name, 'code', e.code, 'kind', e.kind, 'city', e.city, 'currency', e.currency, 'timezone', e.timezone, 'color', e.brand_color, 'is_demo', e.is_demo,
-      'roles', coalesce(to_jsonb(s.roles), '[]'), 'caps', coalesce(to_jsonb(s.caps), '[]'),
-      'modules', (select coalesce(jsonb_agg(m.module), '[]') from establishment_modules m where m.establishment_id = e.id and m.enabled),
-      'year', (select jsonb_build_object('id', y.id, 'label', y.label) from academic_years y where y.establishment_id = e.id and y.status = 'current'),
-      'staff_id', (select sr.id from staff_records sr join persons p on p.id = sr.person_id where p.profile_id = auth.uid() and sr.establishment_id = e.id limit 1),
-      'students', (select coalesce(jsonb_agg(jsonb_build_object('id', r.id, 'name', r.full_name, 'self', p.profile_id is not distinct from auth.uid(), 'class', (select c.name from enrollments n join classes c on c.id = n.class_id where n.student_record_id = r.id order by (n.status = 'enrolled') desc, n.enrolled_on desc limit 1)) order by r.full_name), '[]')
-        from student_records r join persons p on p.id = r.person_id where r.establishment_id = e.id and r.id in (select my_students())),
-      'support', (select jsonb_build_object('reason', x.reason, 'ends_at', x.ends_at, 'by', pr.full_name) from support_sessions x join profiles pr on pr.id = x.platform_admin_id where x.tenant_id = e.tenant_id and x.ended_at is null and now() < x.ends_at limit 1)
-    ) order by e.name), '[]') from est e left join staff s on s.establishment_id = e.id));
-$$;
+-- erp_context() est définie dans la migration 018 (limites par action comprises).
 
 -- ─── Comptes ──────────────────────────────────────────────────────────────
 create or replace function public.protect_profile() returns trigger

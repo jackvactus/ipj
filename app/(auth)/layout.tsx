@@ -1,43 +1,39 @@
-import { BadgeCheck, BookOpen, Clock } from "lucide-react";
-import Image from "next/image";
-import { Brand } from "@/components/brand";
-import { CircuitLines } from "@/components/circuit-lines";
+import { BadgeCheck, LockKeyhole, Smartphone } from "lucide-react";
+import Link from "next/link";
+import { Kente } from "@/components/erp/kente";
+import { Logo, LogoMark } from "@/components/erp/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { Photo } from "@/components/ui/photo";
-import { SITE } from "@/lib/site";
 
 const PROMISES = [
-  { icon: BookOpen, text: "Des leçons claires, illustrées et progressives" },
-  { icon: Clock, text: "Votre lecture reprend là où vous l'aviez laissée" },
-  { icon: BadgeCheck, text: "Une attestation à la fin du parcours" },
+  { icon: BadgeCheck, text: "Scolarité, notes, présences et finances au même endroit" },
+  { icon: LockKeyhole, text: "Chaque rôle ne voit que ce qui le concerne, tout est tracé" },
+  { icon: Smartphone, text: "Parents et élèves suivent tout depuis leur téléphone" },
 ];
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="grid min-h-dvh lg:grid-cols-[1.05fr_1fr]">
-      <aside className="relative hidden overflow-hidden bg-ink text-ink-foreground lg:block">
-        <Photo name="reseau-lumineux" alt="" priority sizes="55vw" />
-        <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/70 to-ink/30" />
-        <CircuitLines className="absolute inset-0 h-full w-full text-sky-300/40" />
-        <div className="absolute left-12 top-12">
-          <Image src="/ipj/logo-blanc.png" alt={`Logo de l'${SITE.organization}`} width={150} height={140} priority className="h-auto w-36" />
-          <p className="mt-3 font-display text-lg font-bold">{SITE.organization}</p>
-        </div>
-        <div className="absolute inset-x-0 bottom-0 p-12">
-          <p className="max-w-lg font-display text-4xl font-extrabold leading-tight">{SITE.tagline}</p>
-          <ul className="mt-6 space-y-3">
+      <aside className="relative hidden flex-col justify-between overflow-hidden bg-ink p-12 text-ink-foreground lg:flex">
+        <div aria-hidden className="pointer-events-none absolute -right-24 top-1/2 w-[34rem] -translate-y-1/2 opacity-[0.07]"><LogoMark tone="clair" className="h-auto w-full" /></div>
+        <Link href="/" className="relative text-xl" aria-label="GNOSIS, accueil"><Logo tone="clair" /></Link>
+        <div className="relative">
+          <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-highlight">Learn · Manage · Excel</p>
+          <p className="mt-3 max-w-lg font-display text-4xl font-extrabold leading-tight [font-stretch:110%]">L’école tenue d’une seule main, de l’inscription au bulletin.</p>
+          <ul className="mt-8 space-y-3">
             {PROMISES.map((p) => (
-              <li key={p.text} className="flex items-center gap-3">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-ink-foreground/15 backdrop-blur"><p.icon aria-hidden className="h-[18px] w-[18px]" /></span>
+              <li key={p.text} className="flex items-center gap-3 text-ink-foreground/90">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-ink-foreground/10"><p.icon aria-hidden className="h-[18px] w-[18px] text-highlight" /></span>
                 {p.text}
               </li>
             ))}
           </ul>
         </div>
+        <p className="relative text-xs text-ink-foreground/60">GNOSIS · Smart School ERP · INOV AFRIK, Lomé</p>
+        <Kente seed="connexion" height={8} className="absolute inset-x-0 bottom-0" />
       </aside>
-      <main id="contenu" className="soft-texture flex flex-col">
+      <main id="contenu" className="flex flex-col bg-background">
         <div className="flex items-center justify-between p-4 sm:p-6">
-          <Brand className="text-base sm:text-lg" />
+          <Link href="/" className="text-base lg:invisible" aria-label="GNOSIS, accueil"><Logo /></Link>
           <ThemeToggle />
         </div>
         <div className="mx-auto flex w-full max-w-md flex-1 animate-fade-up flex-col justify-center px-4 pb-12">{children}</div>

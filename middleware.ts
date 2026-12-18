@@ -1,7 +1,7 @@
 import { type CookieOptions, createServerClient } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
 
-const PROTECTED = ["/etudiant", "/enseignant", "/admin", "/apprendre", "/evaluation", "/profil", "/tableau-de-bord", "/messagerie", "/annonces"];
+const PROTECTED = ["/erp", "/plateforme", "/etudiant", "/enseignant", "/admin", "/apprendre", "/evaluation", "/profil", "/tableau-de-bord", "/messagerie", "/annonces"];
 const GUEST_ONLY = ["/connexion", "/inscription", "/mot-de-passe-oublie"];
 
 const matches = (path: string, prefixes: string[]) =>

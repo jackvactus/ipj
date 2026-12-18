@@ -157,6 +157,9 @@ export async function seedDemo(q: Query, options: { password: string; small?: bo
   const pupilPersons = await ins("persons", pupilRows);
   const enrolled = await q<{ person: string; id: string }>(`select x.p as person, app_private.enroll(x.p, x.c) as id from unnest($1::uuid[], $2::uuid[]) as x (p, c)`, [pupilPersons.map((p) => p.id), pupils.map((p) => classes[p.ci].id)]);
   const recordOf = new Map(enrolled.map((r) => [r.person, r.id]));
+  // Les élèves sont arrivés à la rentrée, pas le jour du chargement.
+  await q(`update public.enrollments set enrolled_on = $2 where establishment_id = $1`, [est, `${y}-09-14`]);
+  await q(`update public.student_records set admitted_on = $2 where establishment_id = $1 and admitted_on > $2`, [est, `${y}-09-14`]);
   pupils.forEach((p, i) => students.push({ id: recordOf.get(pupilPersons[i].id)!, classIndex: p.ci, talent: 7 + rand() * 9.5, family: pupilRows[i].family_name, person: pupilPersons[i].id }));
   const guardians = await ins("persons", students.map((s, i) => ({ ...e, family_name: s.family, given_names: pick(i % 2 ? GIRLS : BOYS), sex: i % 2 ? "F" : "M", phone: `+228 9${i % 10} ${String(20 + (i % 70))} ${String(10 + (i % 89))} ${String(10 + ((i * 7) % 89))}`, email: i % 3 === 0 ? `famille${i + 1}@palmiers.example` : null, profession: pick(JOBS), city: pick(CITIES) })));
   await ins("guardian_links", students.map((s, i) => ({ ...e, guardian_person_id: guardians[i].id, student_record_id: s.id, relationship: i % 2 ? "mother" : "father", is_primary: true })));
