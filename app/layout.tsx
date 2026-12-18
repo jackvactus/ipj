@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: { default: "GNOSIS | Smart School ERP pour les écoles d'Afrique de l'Ouest", template: "%s | GNOSIS" },
   description:
-    "Une formation en ligne complète en algorithmique, programmation en C et bases de données relationnelles avec SQL : cours, traces pas à pas, exercices corrigés, bac à sable SQL et évaluations.",
+    "GNOSIS par INOV AFRIK : ERP scolaire multi-établissements (scolarité, présences, notes, bulletins, finances FCFA, RH, paie, portails parents et élèves) et plateforme de formation intégrée.",
   applicationName: "GNOSIS",
   openGraph: {
     type: "website",

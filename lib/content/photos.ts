@@ -71,6 +71,14 @@ export const PHOTOS = {
   "recherche-google": photo("recherche-google", "La page d'accueil de Google affichée sur un écran", "Nathana Rebouças", "computer-screen-showing-google-search-c4aT8MfEzdw", "photo-1586125674857-4eb86880905d"),
   "icone-enveloppe": photo("icone-enveloppe", "Une icône d'enveloppe bleue représentant le courrier électronique", "Mariia Berezovsky", "HyyHIYz_l0A", "photo-1683117927786-f146451082fb"),
   "application-mail": photo("application-mail", "L'icône d'une messagerie sur un téléphone, avec deux messages non lus", "Brett Jordan", "LPZy4da9aRo", "photo-1596526131083-e8c633c948d2"),
+
+  // Vie scolaire et établissements GNOSIS
+  "classe-table": photo("classe-table", "Une enseignante accompagne des élèves autour d'une table de classe", "Rewired Digital", "teacher-guiding-children-drawing-at-a-table-kPkRpy6pIIg", "photo-1761604478724-13fe879468cf"),
+  "uniformes-sourire": photo("uniformes-sourire", "Deux élèves souriants en uniforme scolaire", "TopSphere Media", "2-smiling-boys-in-uniform-oOHBxlGADx4", "photo-1548102249-acdce64fffbd"),
+  "eleve-ordinateur": photo("eleve-ordinateur", "Une jeune élève concentrée devant son ordinateur portable", "UK Black Tech", "a-little-girl-sitting-in-front-of-a-laptop-computer-CPAcOKMZGiw", "photo-1653566031285-8e198bca09d5"),
+  "bureau-direction": photo("bureau-direction", "Une responsable travaillant sur son ordinateur portable dans un bureau lumineux", "Daniel Thomas", "woman-using-laptop-in-workspace-HA-0i0E7sq4", "photo-1604933762021-54a5858c9832"),
+  "laboratoire-sciences": photo("laboratoire-sciences", "Une étudiante observe une préparation au microscope en laboratoire", "Chidera Faustina Okeke", "young-woman-using-a-microscope-in-a-science-lab-SjzZV4JOge8", "photo-1766297248084-b32bacb4a1e4"),
+  "cahier-regle": photo("cahier-regle", "Une élève trace soigneusement une figure à la règle dans son cahier", "David Geneugelijk", "a-student-carefully-draws-lines-with-a-ruler-zzcHmwBaG0w", "photo-1744809495173-217ca4faa8bc"),
 } as const satisfies Record<string, Photo>;
 
 export type PhotoKey = keyof typeof PHOTOS;

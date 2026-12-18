@@ -19,18 +19,18 @@ function publicUrl() {
 }
 
 export const SITE = {
-  name: "Algorithmique et bases de données",
-  shortName: "Algo & BD",
-  tagline: "De l'algorithme au programme C, des tables aux requêtes SQL.",
-  organization: SCHOOL.name,
-  motto: SCHOOL.motto,
+  name: "GNOSIS",
+  shortName: "GNOSIS",
+  tagline: "Learn · Manage · Excel. L’ERP scolaire conçu par INOV AFRIK pour piloter vos établissements de l’inscription au bulletin.",
+  organization: "INOV AFRIK",
+  motto: "Learn · Manage · Excel",
   url: publicUrl(),
   publisher: {
-    name: SCHOOL.name,
+    name: "INOV AFRIK — GNOSIS",
     address: schoolAddress(),
     email: SCHOOL.email,
     phone: SCHOOL.phones.join(" / "),
-    director: `La direction de l'${SCHOOL.name}`,
+    director: "La direction d’INOV AFRIK",
   },
   host: "Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis",
   sourceCredit:

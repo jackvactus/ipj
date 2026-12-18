@@ -1,3 +1,12 @@
+import {
+  AdmissionsPipelineScreen,
+  EnrollStudentScreen,
+  GradebookScreen,
+  RollCallScreen,
+  TimetableScreen,
+} from "@/components/erp/screens/academics";
+import { CashSessionScreen, CollectPaymentScreen, PayrollScreen, TrialBalanceScreen } from "@/components/erp/screens/finance-ops";
+import { IntegrationsScreen, LibraryLoansScreen, ScanBadgeScreen } from "@/components/erp/screens/services";
 import { AccountsScreen, DataScreen, EstablishmentScreen, RolesScreen } from "@/components/erp/screens/settings";
 
 type Params = Record<string, string | string[] | undefined>;
@@ -8,11 +17,24 @@ type Screen = (p: { id: string; searchParams: Params }) => React.ReactNode | Pro
  * « module/:id » (identifiant directement sous le module) ou « module/écran/:id ».
  */
 export const SPECIAL_PAGES: Record<string, Screen> = {
+  "scolarite/eleves/nouveau": () => <EnrollStudentScreen />,
+  "presences/appel": ({ searchParams }) => <RollCallScreen searchParams={searchParams} />,
+  "notes/:id": ({ id }) => <GradebookScreen id={id} />,
+  "finances/encaisser": ({ searchParams }) => <CollectPaymentScreen searchParams={searchParams} />,
+  "finances/caisse": () => <CashSessionScreen />,
+  "finances/balance": () => <TrialBalanceScreen />,
+  "securite/scan": () => <ScanBadgeScreen />,
+  "bibliotheque/prets": () => <LibraryLoansScreen />,
   "parametres/roles": () => <RolesScreen />,
   "parametres/comptes": () => <AccountsScreen />,
   "parametres/etablissement": () => <EstablishmentScreen />,
+  "parametres/integrations": () => <IntegrationsScreen />,
   "parametres/donnees": () => <DataScreen />,
 };
 
 /** Accueil dédié d'un module (/erp/{module}). */
-export const SPECIAL_ROOTS: Record<string, (p: { searchParams: Params }) => React.ReactNode | Promise<React.ReactNode>> = {};
+export const SPECIAL_ROOTS: Record<string, (p: { searchParams: Params }) => React.ReactNode | Promise<React.ReactNode>> = {
+  admissions: () => <AdmissionsPipelineScreen />,
+  "emplois-du-temps": ({ searchParams }) => <TimetableScreen searchParams={searchParams} />,
+  paie: () => <PayrollScreen />,
+};

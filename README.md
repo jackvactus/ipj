@@ -1,44 +1,41 @@
-# Algorithmique et bases de données
+# GNOSIS — Smart School ERP (INOV AFRIK)
 
-Plateforme e-learning complète de l'Institut Polytechnique Jameson : algorithmique, programmation en langage C, bases de données relationnelles et SQL. Elle est construite à partir de deux supports de cours, repris section par section :
+> *Learn · Manage · Excel*
 
-- le polycopié *Algorithmique et Structures de Données I* du Dr Hafida Bouziane (USTO-MB, 132 pages), modules 1 à 9 ;
-- le cours *Bases de données relationnelles et langage SQL* (63 pages), modules 10 à 15.
+**GNOSIS** est un ERP scolaire SaaS multi-établissements conçu par **INOV AFRIK** (Lomé, Togo) pour les écoles maternelles, primaires, collèges, lycées, centres de formation et établissements supérieurs d’Afrique de l’Ouest (contexte UEMOA : FCFA / XOF, barèmes sur 20, trimestres et semestres, suivi Mobile Money). Il intègre également une plateforme de formation en ligne complète (algorithmique, langage C et bases de données SQL).
 
-En chiffres :
+## Fonctionnalités principales
 
-- **16 modules, 64 leçons**, 113 exercices corrigés, 64 schémas animés, 7 figures des supports
-- **Dans chaque leçon** : objectifs, cours, définitions, exemple concret, erreurs à éviter, résumé, questions de compréhension et exercices
-- **Code commenté** : pseudo-code, C et SQL colorés ; plus de 120 requêtes SQL exécutables d'un clic
-- **Entraînements interactifs** : bac à sable SQL (SQLite dans le navigateur, base festival.db du cours), ordre d'exécution d'une requête GROUP BY / HAVING, 16 traces d'algorithmes pas à pas (mémoire et écran), tours de Hanoï
-- **Évaluations** : un QCM d'entraînement et une évaluation chronométrée par module, une évaluation intermédiaire (algorithmique et C) et un examen final
-- **Corrections transparentes** : chaque erreur des supports est rectifiée dans un encadré « Correction »
-- **Quatre espaces** : public, étudiant, enseignant, administrateur, avec des permissions fines
-- Reprise automatique de la lecture, notions à revoir, étudiants en difficulté, attestation vérifiable, lecteur PDF ouvert à la bonne page, statistiques et exports CSV
+- **22 modules ERP activables par établissement** : Admissions & préinscriptions publiques (`/preinscription`), Élèves & classes (dossier élève 360°), Pédagogie & cahier de textes, Emplois du temps avec générateur automatique sans conflits, Présences & feuilles d’appel, Notes & bulletins officiels, Finances (encaissements, caisse du jour, factures, bourses, impayés, balance & journal comptable), Ressources humaines, Paie, Vie scolaire, Infirmerie, Bibliothèque (prêts/retours), Transport, Internat, Cantine, Stocks & achats, Communication, Documents officiels, Événements & clubs, Anciens élèves & stages, Accès & sécurité (scan badges), Administration.
+- **12 tableaux de bord métier** : Direction (avec visualisation 3D interactive des classes et détection des élèves à risque), Directeur des études, Secrétariat, Enseignant (« Ma journée »), Comptabilité, Caisse, RH, Paie, Bibliothèque, Infirmerie, Sécurité et Services.
+- **Portails dédiés** : Portail Famille & Élève (`/erp/famille`), Portail Enseignant (`/erp/enseignant`), Console Plateforme INOV AFRIK (`/plateforme`).
+- **Démarrage & gouvernance** : Assistant de création d’école (`/demarrage`), invitations par codes `GN-XXXX-XXXX` partageables sur WhatsApp, matrice fine Rôles & Permissions (Voir / Ajouter / Modifier / Archiver / Exporter / Valider + rôles personnalisés), isolation multi-tenant par RLS PostgreSQL, journal d’audit complet, export CSV et réinitialisation contrôlée des données dans **Administration → Données et réinitialisation**.
+- **Formation en ligne intégrée** (`/formation`, `/programme`) : 16 modules, 64 leçons interactives, traces pas à pas, bac à sable SQL dans le navigateur et attestations vérifiables en ligne (`/verification`).
 
 ## Technologies
 
-Next.js 15, React 19, TypeScript, Tailwind CSS, shadcn/ui, Lucide, Recharts, sql.js (SQLite en WebAssembly), Supabase (PostgreSQL, Auth, Storage), hébergement Vercel.
+Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS, shadcn/ui, Three.js (scènes 3D WebGL), Recharts, Lucide, Supabase (PostgreSQL 17, Auth, RLS, Storage), tests automatisés `tsx --test` + PGlite.
 
-## Démarrage
+## Démarrage rapide
 
-Il faut Node.js 20 ou plus.
+Prérequis : Node.js 20+.
 
 ```bash
 npm install
-cp .env.example .env.local   # puis renseigner les valeurs
-npm run db:migrate           # crée le schéma
-npm run db:seed              # injecte la formation
+cp .env.example .env.local   # renseigner les clés Supabase et DATABASE_URL
+npm run db:migrate           # applique toutes les migrations SQL (001 à 020)
+npm run db:seed-gnosis       # charge l'établissement de démonstration complet
 npm run dev                  # http://localhost:3000
 ```
 
-Pour créer le premier administrateur :
+## Configuration en production (sans redirection localhost)
+
+1. Définissez `NEXT_PUBLIC_SITE_URL=https://votre-domaine.tld` dans les variables d’environnement de votre hébergeur (Vercel, etc.).
+2. Configurez **Authentication → URL Configuration** dans le tableau de bord Supabase (**Site URL** = `https://votre-domaine.tld`, et **Redirect URLs** incluant `https://votre-domaine.tld/**`), ou exécutez :
 
 ```bash
-npm run db:create-admin -- votre@adresse.fr "Prénom Nom"
+SUPABASE_ACCESS_TOKEN=... NEXT_PUBLIC_SITE_URL=https://votre-domaine.tld npm run supabase:auth
 ```
-
-Le mot de passe s'affiche une seule fois : notez-le, puis changez-le depuis votre profil.
 
 ## Commandes
 
@@ -46,20 +43,23 @@ Le mot de passe s'affiche une seule fois : notez-le, puis changez-le depuis votr
 | --- | --- |
 | `npm run dev` | Serveur de développement |
 | `npm run build` | Compilation de production |
-| `npm run verify` | Types, lint et tests |
-| `npm test` | Tests du contenu (dont l'exécution de chaque requête SQL), de la sécurité et du suivi |
+| `npm run verify` | Types TypeScript, ESLint et suite de tests |
+| `npm test` | Tests automatisés (sécurité RLS, scolarité, finances, purge, contenu) |
 | `npm run db:migrate` | Applique les migrations de `supabase/migrations` |
-| `npm run db:seed` | Injecte la formation (`--force` rétablit les textes d'origine) |
-| `npm run db:finalize` | Applique les migrations, puis rétablit les textes d'origine |
-| `npm run db:create-admin -- email "Nom"` | Crée un compte administrateur (`--reset-password` en redonne un nouveau) |
-| `npm run db:promote-admin -- email` | Donne le rôle administrateur à un compte existant |
-| `npm run db:upload-support` | Dépose les deux supports PDF (clé secrète, ou `ADMIN_EMAIL` et `ADMIN_PASSWORD`) |
-| `npm run brand:build` | Décline le logo : favicon, icônes, image de partage |
-| `npm run emails:build` | Génère les modèles d'emails de `supabase/templates` |
-| `npm run emails:apply` | Applique ces modèles au projet Supabase (jeton personnel requis) |
+| `npm run db:seed-gnosis` | Charge la démonstration complète GNOSIS |
+| `npm run db:seed` | Injecte le contenu pédagogique de la formation en ligne |
+| `npm run erp:schema` | Régénère `lib/erp/schema.json` depuis le schéma SQL |
+| `npm run supabase:auth` | Applique les modèles d’emails et les URLs d’authentification Supabase |
 
-## Documentation
+## Points d’exploitation à prévoir avant mise en service réelle
 
-- [Exploitation](docs/EXPLOITATION.md) : mise en production, réglages Supabase, emails, administrateurs, sauvegarde et restauration
-- [Documentation technique](docs/TECHNIQUE.md) : architecture, base de données, sécurité, tests
-- [Contenu pédagogique](docs/CONTENU.md) : correspondance section par section avec les deux supports, et corrections apportées
+- **Emails transactionnels** : configurez un serveur SMTP personnalisé et la Site URL dans Supabase Auth pour la confirmation de compte et la réinitialisation de mot de passe.
+- **Mobile Money, SMS et WhatsApp** : les passerelles (Mixx by Yas / TMoney, Moov Money / Flooz, Wave, etc.) nécessitent des contrats marchands et clés webhooks opérateurs dans *Administration → API et paiements en ligne*.
+- **Paie** : les rubriques et taux préchargés sont des exemples ; faites-les valider par votre comptable avant la première campagne de paie.
+- **Matériel externe** (lecteurs RFID/QR, biométrie, traceurs GPS bus) : les endpoints et tables d’événements sont prêts, le raccordement matériel dépend des équipements sur site.
+
+## Documentation complémentaire
+
+- [Exploitation](docs/EXPLOITATION.md)
+- [Documentation technique](docs/TECHNIQUE.md)
+- [Contenu pédagogique](docs/CONTENU.md)
