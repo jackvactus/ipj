@@ -79,7 +79,8 @@ export const MODULES: ErpModule[] = [
   { code: "parametres", label: "Administration", icon: "settings", group: "Administration", caps: ["settings.manage", "establishment.manage", "audit.view", "integrations.manage"], pages: [
     { slug: "etablissement", label: "Établissement et modules", caps: ["establishment.manage"] }, { slug: "comptes", label: "Comptes et invitations", caps: ["settings.manage"] },
     { slug: "roles", label: "Rôles et permissions", caps: ["settings.manage"] }, { slug: "audit", label: "Journal d'audit", caps: ["audit.view"] },
-    { slug: "integrations", label: "API et paiements en ligne", caps: ["integrations.manage"] }, { slug: "champs", label: "Champs personnalisés", caps: ["settings.manage"] }] },
+    { slug: "integrations", label: "API et paiements en ligne", caps: ["integrations.manage"] }, { slug: "champs", label: "Champs personnalisés", caps: ["settings.manage"] },
+    { slug: "donnees", label: "Données et réinitialisation", caps: ["establishment.manage"] }] },
 ];
 
 /** Code de module ERP correspondant à une entrée de la carte (pour les modules activables). */

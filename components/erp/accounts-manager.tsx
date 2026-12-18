@@ -4,7 +4,7 @@ import { Check, Copy, KeyRound, Loader2, MessageCircle, Search, Ticket, UserPlus
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
-import { fieldClass } from "@/components/erp/record-form";
+import { fieldClass } from "@/lib/erp/styles";
 import { Status } from "@/components/erp/ui";
 import { Button } from "@/components/ui/button";
 import { callRpc } from "@/lib/actions/erp";

@@ -21,7 +21,7 @@ function useStage(mount: React.RefObject<HTMLDivElement | null>, build: (ctx: { 
     }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMapping = THREE.NeutralToneMapping;
     el.appendChild(renderer.domElement);
     renderer.domElement.style.display = "block";
     const scene = new THREE.Scene();
@@ -173,6 +173,7 @@ export function Classes3D({ classes, className }: { classes: ClassBlock[]; class
   useStage(mount, ({ scene, camera, el }) => {
     const n = classes.length;
     const perRow = Math.ceil(Math.sqrt(n * 1.6));
+    scene.environmentIntensity = 0.35;
     camera.position.set(0, 6.5, 11);
     camera.lookAt(0, 0.6, 0);
     scene.add(new THREE.AmbientLight("#ffffff", 0.7));
@@ -195,7 +196,7 @@ export function Classes3D({ classes, className }: { classes: ClassBlock[]; class
       const h = 0.3 + (c.count / max) * 3.2;
       const geometry = new THREE.BoxGeometry(0.9, 1, 0.9);
       geometry.translate(0, 0.5, 0);
-      const mesh = new THREE.Mesh(geometry, new THREE.MeshPhysicalMaterial({ color: colorFor(c.attendance), roughness: 0.35, metalness: 0.15, clearcoat: 0.5 }));
+      const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: colorFor(c.attendance), roughness: 0.45, metalness: 0.05 }));
       const col = i % perRow, row = Math.floor(i / perRow);
       mesh.position.set((col - (perRow - 1) / 2) * 1.35, 0, (row - (Math.ceil(n / perRow) - 1) / 2) * 1.35);
       mesh.userData = { index: i, target: h, current: 0.01 };
@@ -216,7 +217,7 @@ export function Classes3D({ classes, className }: { classes: ClassBlock[]; class
       const idx = hit ? (hit.object.userData.index as number) : -1;
       if (idx !== hovered) {
         hovered = idx;
-        bars.forEach((b, j) => ((b.material as THREE.MeshPhysicalMaterial).emissive = new THREE.Color(j === idx ? "#1d3d74" : "#000000")));
+        bars.forEach((b, j) => ((b.material as THREE.MeshStandardMaterial).emissive = new THREE.Color(j === idx ? "#1d3d74" : "#000000")));
       }
       setHover(idx >= 0 ? { c: classes[idx], x: e.clientX - rect.left, y: e.clientY - rect.top } : null);
     };

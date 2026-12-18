@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, Building2, Check, HeartHandshake, KeyRound, Load
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { fieldClass } from "@/components/erp/record-form";
+import { fieldClass } from "@/lib/erp/styles";
 import { Button } from "@/components/ui/button";
 import { acceptCode, createSchool, founderSignUp, previewCode, registerWithCode, type SchoolInput } from "@/lib/actions/onboarding";
 import { cn } from "@/lib/utils";

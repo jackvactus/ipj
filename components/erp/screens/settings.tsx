@@ -1,5 +1,6 @@
 import { AccountsManager, type Account, type Candidate, type InvitationRow } from "@/components/erp/accounts-manager";
 import { EstablishmentForm } from "@/components/erp/establishment-form";
+import { PurgePanel } from "@/components/erp/purge-panel";
 import { RolesMatrix, type MatrixModule, type MatrixRole } from "@/components/erp/roles-matrix";
 import { ErpHeader } from "@/components/erp/ui";
 import { requireErp } from "@/lib/erp/context";
@@ -92,6 +93,26 @@ export async function EstablishmentScreen() {
     <>
       <ErpHeader eyebrow="Admin · Établissement" title="Établissement et modules" description="La fiche apparaît sur les bulletins, reçus et attestations. Un module désactivé disparaît des menus sans perdre ses données." />
       <EstablishmentForm values={(row ?? {}) as Record<string, string | number | null>} modules={modules} />
+    </>
+  );
+}
+
+const COUNTS: [string, string][] = [
+  ["student_records", "Élèves"], ["persons", "Personnes"], ["enrollments", "Inscriptions"], ["grade_entries", "Notes saisies"], ["report_cards", "Bulletins"],
+  ["attendance_entries", "Lignes d’appel"], ["invoices", "Factures"], ["payments", "Paiements"], ["journal_entries", "Écritures"],
+];
+
+export async function DataScreen() {
+  const { est } = await requireErp("establishment.manage");
+  const supabase = await createClient();
+  const counts = await Promise.all(COUNTS.map(async ([table, label]) => {
+    const { count } = await supabase.from(table).select("id", { count: "exact", head: true }).eq("establishment_id", est.id);
+    return { label, n: count ?? 0 };
+  }));
+  return (
+    <>
+      <ErpHeader eyebrow="Admin · Données" title="Données et réinitialisation" description="Videz l’établissement pour quitter la démonstration ou repartir de zéro. L’opération est tracée dans le journal d’audit." />
+      <PurgePanel estId={est.id} code={est.code} name={est.name} admin={est.roles.includes("admin")} counts={counts} />
     </>
   );
 }

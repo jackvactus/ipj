@@ -87,7 +87,7 @@ const RPCS = new Set([
   "settle_pending_payment", "refund_payment", "open_cash_session", "close_cash_session", "run_reminders", "prepare_payroll", "advance_payroll",
   "lend_copy", "return_loan", "request_document", "request_appointment", "register_event", "answer_outing", "vote_poll", "update_my_contact",
   "read_notifications", "request_leave", "review_leave", "scan_badge", "start_support", "end_support", "create_api_key", "revoke_api_key",
-  "save_gateway", "provision_establishment", "review_suggestion", "save_suggestion", "submit_justification", "request_payment",
+  "save_gateway", "provision_establishment", "purge_establishment", "review_suggestion", "save_suggestion", "submit_justification", "request_payment",
 ]);
 
 export async function callRpc(name: string, args: Record<string, unknown>, revalidate?: string): Promise<ActionResult> {

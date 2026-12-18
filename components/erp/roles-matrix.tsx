@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { fieldClass } from "@/components/erp/record-form";
+import { fieldClass } from "@/lib/erp/styles";
 import { callRpc } from "@/lib/actions/erp";
 import { cn } from "@/lib/utils";
 
@@ -116,24 +116,24 @@ export function RolesMatrix({ estId, roles, modules, canEdit }: { estId: string;
   );
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
-      <aside className="rounded-lg border bg-card">
+    <div className="grid gap-6 xl:grid-cols-[270px_minmax(0,1fr)]">
+      <aside className="h-fit rounded-lg border bg-card xl:sticky xl:top-20">
         <div className="flex items-center justify-between border-b px-4 py-3">
           <p className="text-sm font-bold">Rôles</p>
           {canEdit && <Button size="sm" variant="outline" onClick={() => { setCreating(true); setOpen(null); }}><Plus className="h-4 w-4" /> Rôle personnalisé</Button>}
         </div>
         <div className="p-2">
           <p className="px-3 pb-1 pt-2 text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Rôles système</p>
-          <ul className="space-y-0.5">{systemRoles.map((r) => <RoleItem key={r.code} r={r} />)}</ul>
+          <ul className="grid gap-0.5 sm:grid-cols-2 xl:grid-cols-1">{systemRoles.map((r) => <RoleItem key={r.code} r={r} />)}</ul>
           <p className="px-3 pb-1 pt-4 text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Rôles personnalisés</p>
-          {customRoles.length ? <ul className="space-y-0.5">{customRoles.map((r) => <RoleItem key={r.code} r={r} />)}</ul> : <p className="px-3 pb-3 text-xs text-muted-foreground">Aucun pour l’instant. Créez-en un pour un poste propre à votre école (surveillant général, économe…).</p>}
+          {customRoles.length ? <ul className="grid gap-0.5 sm:grid-cols-2 xl:grid-cols-1">{customRoles.map((r) => <RoleItem key={r.code} r={r} />)}</ul> : <p className="px-3 pb-3 text-xs text-muted-foreground">Aucun pour l’instant. Créez-en un pour un poste propre à votre école (surveillant général, économe…).</p>}
           {creating && <p className="mx-1 mt-2 rounded-md bg-highlight/15 px-3 py-2 text-sm font-bold">Nouveau rôle (brouillon)</p>}
         </div>
       </aside>
 
       <section className="min-w-0 rounded-lg border bg-card">
         <div className="flex flex-wrap items-start justify-between gap-3 border-b px-5 py-4">
-          <div className="min-w-0 flex-1">
+          <div className="min-w-[260px] flex-1">
             {isNew || (role && !role.system && editable) ? (
               <div className="grid max-w-xl gap-2 sm:grid-cols-2">
                 <input aria-label="Nom du rôle" placeholder="Nom du rôle, ex. Surveillant général" value={state.label} onChange={(e) => update((s) => { s.label = e.target.value; })} className={fieldClass} />

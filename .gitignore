@@ -45,3 +45,6 @@ docs/source/
 
 # local database
 data.db
+
+# Captures du navigateur de test
+.playwright-mcp/

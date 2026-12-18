@@ -42,12 +42,12 @@ export type Kpi = { label: string; value: number | string | null; format?: strin
 /** Bande d'indicateurs : filets verticaux, chiffres tabulaires, pas de cartes à icônes. */
 export function KpiBand({ items }: { items: Kpi[] }) {
   return (
-    <div className="grid overflow-hidden rounded-lg border bg-card sm:grid-cols-2 lg:[grid-template-columns:repeat(var(--n),minmax(0,1fr))]" style={{ ["--n" as string]: Math.min(items.length, 6) }}>
+    <div className="grid overflow-hidden rounded-lg border bg-card [&>*]:-ml-px [&>*]:-mt-px sm:grid-cols-2 lg:grid-cols-3 2xl:[grid-template-columns:repeat(var(--n),minmax(0,1fr))]" style={{ ["--n" as string]: Math.min(items.length, 6) }}>
       {items.map((k, i) => {
         const body = (
           <>
             <p className="text-[13px] font-semibold text-muted-foreground">{k.label}</p>
-            <p className={cn("mt-1 font-display text-[1.7rem] font-extrabold leading-none tabular-nums [font-stretch:112%]",
+            <p className={cn("mt-1 whitespace-nowrap font-display text-[1.55rem] font-extrabold leading-none tabular-nums [font-stretch:108%] 2xl:text-[1.7rem]",
               k.tone === "bad" && "text-destructive", k.tone === "good" && "text-success", k.tone === "warn" && "text-warning")}>
               {formatValue(k.value, k.format ?? "int")}
             </p>
@@ -55,7 +55,7 @@ export function KpiBand({ items }: { items: Kpi[] }) {
             {k.tone === "accent" && <span aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-highlight" />}
           </>
         );
-        const cls = cn("relative block px-5 py-4 transition-colors", i > 0 && "border-t sm:border-t-0 lg:border-l", i % 2 === 1 && "sm:border-l", i >= 2 && "sm:border-t lg:border-t-0");
+        const cls = cn("relative block min-w-0 border-t px-5 py-4 transition-colors sm:border-l", "2xl:border-t-0");
         return k.href ? (
           <Link key={k.label} href={k.href} className={cn(cls, "group hover:bg-muted/60")}>
             {body}<ArrowUpRight aria-hidden className="absolute right-3 top-3 h-4 w-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />

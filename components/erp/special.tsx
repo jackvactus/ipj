@@ -1,4 +1,4 @@
-import { AccountsScreen, EstablishmentScreen, RolesScreen } from "@/components/erp/screens/settings";
+import { AccountsScreen, DataScreen, EstablishmentScreen, RolesScreen } from "@/components/erp/screens/settings";
 
 type Params = Record<string, string | string[] | undefined>;
 type Screen = (p: { id: string; searchParams: Params }) => React.ReactNode | Promise<React.ReactNode>;
@@ -11,6 +11,7 @@ export const SPECIAL_PAGES: Record<string, Screen> = {
   "parametres/roles": () => <RolesScreen />,
   "parametres/comptes": () => <AccountsScreen />,
   "parametres/etablissement": () => <EstablishmentScreen />,
+  "parametres/donnees": () => <DataScreen />,
 };
 
 /** Accueil dédié d'un module (/erp/{module}). */

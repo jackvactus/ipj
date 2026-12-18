@@ -8,11 +8,11 @@ import { Button } from "@/components/ui/button";
 import { archiveRecord, saveRecord } from "@/lib/actions/erp";
 import { columnLabel, valueLabel, WEEKDAYS } from "@/lib/erp/labels";
 import type { Column } from "@/lib/erp/resources";
+import { fieldClass } from "@/lib/erp/styles";
 import { cn } from "@/lib/utils";
 
 export type RefOptions = Record<string, { id: string; label: string }[]>;
 
-export const fieldClass = "h-10 w-full rounded-md border border-input bg-background px-3 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 disabled:opacity-60";
 const LONG = /(description|notes?|content|body|comment|reason|motive|remark|address|summary|objectives|treatment|symptoms|allergies|instructions|purpose|details|message|text|observations|conditions)$/;
 
 function inputValue(c: Column, v: unknown) {

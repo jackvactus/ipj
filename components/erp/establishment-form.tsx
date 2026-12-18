@@ -4,7 +4,7 @@ import { Loader2, Save } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { toast } from "sonner";
-import { fieldClass } from "@/components/erp/record-form";
+import { fieldClass } from "@/lib/erp/styles";
 import { Panel } from "@/components/erp/ui";
 import { Button } from "@/components/ui/button";
 import { saveEstablishment } from "@/lib/actions/erp";

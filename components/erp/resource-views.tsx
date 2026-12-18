@@ -1,7 +1,8 @@
 import { ArrowDown, ArrowUp, Download, History, Pencil, Plus, Search } from "lucide-react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { ArchiveButton, RecordForm, fieldClass, type RefOptions } from "@/components/erp/record-form";
+import { ArchiveButton, RecordForm, type RefOptions } from "@/components/erp/record-form";
+import { fieldClass } from "@/lib/erp/styles";
 import { Empty, ErpHeader, Panel } from "@/components/erp/ui";
 import { Button } from "@/components/ui/button";
 import { Cell, recordHref, selectFor } from "@/lib/erp/cells";
