@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import type { FormState } from "@/lib/actions/auth";
 import { requirePermission, requireRole, requireUser } from "@/lib/auth";
+import { SITE_DENIED, canEditSite } from "@/lib/site-access";
 import { parseUserList, type ImportProblem } from "@/lib/csv-import";
 import { normalizeFiliere } from "@/lib/filiere";
 import { saveUserFiliere } from "@/lib/filiere-server";
@@ -234,14 +235,17 @@ const settingsSchema = z.object({
 });
 
 export async function saveSettings(input: z.infer<typeof settingsSchema>): Promise<ActionResult> {
-  await requireRole("admin");
+  // Aussi appelée depuis l'ERP (Paramètres → Site public) par l'administrateur de la plateforme.
+  if (!(await canEditSite())) return { error: SITE_DENIED };
   const parsed = settingsSchema.safeParse(input);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
-  const { error } = await (await createClient())
+  const { data, error } = await (await createClient())
     .from("site_settings")
     .update({ ...parsed.data, updated_at: new Date().toISOString() })
-    .eq("id", true);
+    .eq("id", true)
+    .select("id");
   if (error) return { error: "L'enregistrement a échoué." };
+  if (!data?.length) return { error: `La base a refusé la modification. ${SITE_DENIED} Lancez npm run db:migrate (migration 023) si c’est votre cas.` };
   revalidatePath("/", "layout");
   return { success: "Réglages enregistrés." };
 }

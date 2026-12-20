@@ -9,6 +9,7 @@ import { CashSessionScreen, CollectPaymentScreen, PayrollScreen, TrialBalanceScr
 import { IntegrationsScreen, LibraryLoansScreen, ScanBadgeScreen } from "@/components/erp/screens/services";
 import { AccountsScreen, AppearanceScreen, BackupScreen, DataScreen, EstablishmentScreen, ImportScreen, RolesScreen, SettingsHomeScreen } from "@/components/erp/screens/settings";
 import { SiteScreen } from "@/components/erp/screens/site";
+import { DiagnosticScreen } from "@/components/erp/screens/diagnostic";
 
 type Params = Record<string, string | string[] | undefined>;
 type Screen = (p: { id: string; searchParams: Params }) => React.ReactNode | Promise<React.ReactNode>;
@@ -34,6 +35,7 @@ export const SPECIAL_PAGES: Record<string, Screen> = {
   "parametres/donnees": () => <DataScreen />,
   "parametres/importation": () => <ImportScreen />,
   "parametres/sauvegardes": () => <BackupScreen />,
+  "parametres/diagnostic": () => <DiagnosticScreen />,
   "parametres/site": ({ searchParams }) => <SiteScreen tab={typeof searchParams?.onglet === "string" ? searchParams.onglet : undefined} />,
 };
 

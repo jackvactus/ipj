@@ -3,20 +3,19 @@ import { ExternalLink, Globe } from "lucide-react";
 import { SiteManager, type ContactMessage, type SiteChange } from "@/components/erp/site-manager";
 import { Empty, ErpHeader } from "@/components/erp/ui";
 import { Button } from "@/components/ui/button";
-import { requireUser } from "@/lib/auth";
 import { requireErp } from "@/lib/erp/context";
 import { contentOf, getSiteSettings } from "@/lib/settings";
+import { canEditSite } from "@/lib/site-access";
 import { createClient } from "@/lib/supabase/server";
 
 /**
  * Gestion du site public depuis le tableau de bord : identité, page d'accueil,
  * bandeau, médiathèque et messages. Réservé à l'administrateur de la plateforme,
- * seul autorisé par la base à modifier les réglages du site (RLS is_admin).
+ * seul autorisé par la base à modifier les réglages du site (RLS can_edit_site).
  */
 export async function SiteScreen({ tab }: { tab?: string }) {
   await requireErp();
-  const profile = await requireUser();
-  if (profile.role !== "admin") {
+  if (!(await canEditSite())) {
     return (
       <>
         <ErpHeader eyebrow="Administration · Site public" title="Site public" />

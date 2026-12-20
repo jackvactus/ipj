@@ -5,6 +5,7 @@ import type { SearchEntry } from "@/components/student/command-palette";
 import { requireUser } from "@/lib/auth";
 import { activeEstablishment, getErpContext } from "@/lib/erp/context";
 import { MODULES, ROLE_LABELS, moduleVisible, pageHref, pageVisible } from "@/lib/erp/modules";
+import { canEditSite } from "@/lib/site-access";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: { default: "Tableau de bord", template: "%s | GNOSIS" }, robots: { index: false } };
@@ -51,8 +52,8 @@ export default async function ErpLayout({ children }: { children: React.ReactNod
       links.forEach((l) => search.push({ label: l.label, hint: m.label, href: l.href, kind: "page" }));
     }
   }
-  // Le site vitrine relève de l'administrateur de la plateforme (RLS is_admin sur site_settings).
-  if (staff && profile.role === "admin") {
+  // Le site vitrine relève de l'administrateur de la plateforme (RLS can_edit_site sur site_settings).
+  if (staff && (await canEditSite())) {
     const link = { href: "/erp/parametres/site", label: "Site public" };
     const admin = groups.find((g) => g.icon === "settings");
     if (admin) admin.links.push(link);
@@ -72,7 +73,7 @@ export default async function ErpLayout({ children }: { children: React.ReactNod
       groups={groups}
       establishments={ctx.establishments.map((e) => ({ id: e.id, name: e.name, code: e.code, city: e.city }))}
       current={{ id: est.id, name: est.name, code: est.code, year: est.year?.label ?? null, currency: est.currency, demo: est.is_demo, trial: est.trial_ends_on }}
-      user={{ name: profile.full_name, role, email: profile.email }}
+      user={{ name: profile.full_name?.trim() || profile.email.split("@")[0], role, email: profile.email }}
       search={search}
       notices={list}
       support={est.support}

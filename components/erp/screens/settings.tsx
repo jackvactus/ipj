@@ -1,6 +1,5 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowUpRight, Building2, Database, FileUp, Globe, HardDriveDownload, KeyRound, Palette, PlugZap, ScrollText, Users } from "lucide-react";
+import { Blocks, Building2, ShieldCheck } from "lucide-react";
 import { BackupPanel, type BackupEntry } from "@/components/erp/backup-panel";
 import { requireUser } from "@/lib/auth";
 import { fullBackupStatus } from "@/lib/backup";
@@ -10,53 +9,77 @@ import { ImportWizard } from "@/components/erp/import-wizard";
 import { EstablishmentForm } from "@/components/erp/establishment-form";
 import { PurgePanel } from "@/components/erp/purge-panel";
 import { RolesMatrix, type MatrixModule, type MatrixRole } from "@/components/erp/roles-matrix";
+import { SettingsHome, type Activity, type SettingsLink, type SetupStep } from "@/components/erp/settings-home";
 import { ErpHeader } from "@/components/erp/ui";
 import { getErpContext, requireErp } from "@/lib/erp/context";
-import { MODULES } from "@/lib/erp/modules";
+import { MODULES, ROLE_LABELS } from "@/lib/erp/modules";
+import { canEditSite } from "@/lib/site-access";
 import { createClient } from "@/lib/supabase/server";
 
 const EXTRA_MODULES: Record<string, string> = { analytique: "Tableaux de bord et analyses", integrations: "API et paiements en ligne", parametres: "Administration" };
 
-const SETTINGS_LINKS = [
-  { slug: "apparence", title: "Apparence", description: "Palette, thème, taille du texte et animations.", icon: Palette, cap: "settings.manage", tone: "bg-violet-500/10 text-violet-700 dark:text-violet-300" },
-  { slug: "etablissement", title: "Établissement et modules", description: "Coordonnées, identité et modules activés.", icon: Building2, cap: "establishment.manage", tone: "bg-primary/10 text-primary" },
-  { slug: "comptes", title: "Comptes et invitations", description: "Accès du personnel, des élèves et des familles.", icon: Users, cap: "settings.manage", tone: "bg-success/10 text-success" },
-  { slug: "roles", title: "Rôles et permissions", description: "Contrôlez les accès aux fonctions de l’ERP.", icon: KeyRound, cap: "settings.manage", tone: "bg-highlight/20 text-foreground" },
-  { slug: "audit", title: "Journal d’audit", description: "Consultez les opérations sensibles et leur historique.", icon: ScrollText, cap: "audit.view", tone: "bg-warning/10 text-warning" },
-  { slug: "integrations", title: "API et paiements en ligne", description: "Gérez les connexions avec vos services externes.", icon: PlugZap, cap: "integrations.manage", tone: "bg-cyan-500/10 text-cyan-700 dark:text-cyan-300" },
-  { slug: "importation", title: "Importation des données", description: "Importez les listes et données de votre établissement.", icon: FileUp, cap: "settings.manage", tone: "bg-orange-500/10 text-orange-700 dark:text-orange-300" },
-  { slug: "sauvegardes", title: "Sauvegardes", description: "Téléchargez vos données en .sql et la base complète en .dump.", icon: HardDriveDownload, cap: "establishment.manage", tone: "bg-sky-500/10 text-sky-700 dark:text-sky-300" },
-  { slug: "site", title: "Site public", description: "Logo, page d’accueil, bandeau, médias et messages du site vitrine.", icon: Globe, cap: "site.admin", tone: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300" },
-  { slug: "donnees", title: "Données et réinitialisation", description: "Suivez les données et les opérations de réinitialisation.", icon: Database, cap: "establishment.manage", tone: "bg-destructive/10 text-destructive" },
+const SETTINGS_LINKS: (SettingsLink & { cap: string })[] = [
+  { slug: "apparence", group: "Personnalisation", title: "Apparence", description: "Thème, palette ou couleur libre, arrondis, largeur, contraste et animations.", keywords: "couleur theme sombre clair police texte", cap: "settings.manage", tone: "bg-violet-500/10 text-violet-700 dark:text-violet-300" },
+  { slug: "site", group: "Personnalisation", title: "Site public", description: "Logo, page d’accueil, bandeau, médias et messages du site vitrine.", keywords: "vitrine logo bannière contact seo", cap: "site.admin", tone: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300" },
+  { slug: "etablissement", group: "Établissement", title: "Établissement et modules", description: "Coordonnées, identité, règles de gestion et modules activés.", keywords: "adresse telephone devise couleur modules", cap: "establishment.manage", tone: "bg-primary/10 text-primary" },
+  { slug: "champs", group: "Établissement", title: "Champs personnalisés", description: "Ajoutez vos propres informations aux fiches élèves, personnel et familles.", keywords: "formulaire fiche champ", cap: "settings.manage", tone: "bg-amber-500/10 text-amber-700 dark:text-amber-300" },
+  { slug: "comptes", group: "Accès et sécurité", title: "Comptes et invitations", description: "Créez des comptes, envoyez des codes, gérez les accès.", keywords: "utilisateur mot de passe invitation", cap: "settings.manage", tone: "bg-success/10 text-success" },
+  { slug: "roles", group: "Accès et sécurité", title: "Rôles et permissions", description: "Contrôlez les accès aux fonctions de l’ERP, rôle par rôle.", keywords: "droits permission acces", cap: "settings.manage", tone: "bg-highlight/20 text-foreground" },
+  { slug: "audit", group: "Accès et sécurité", title: "Journal d’audit", description: "Consultez les opérations sensibles et leur historique.", keywords: "historique trace log", cap: "audit.view", tone: "bg-warning/10 text-warning" },
+  { slug: "importation", group: "Données", title: "Importation des données", description: "Importez listes et données : CSV, Excel, JSON ou SQL.", keywords: "csv excel import fichier", cap: "settings.manage", tone: "bg-orange-500/10 text-orange-700 dark:text-orange-300" },
+  { slug: "sauvegardes", group: "Données", title: "Sauvegardes", description: "Téléchargez vos données en .sql et la base complète en .dump.", keywords: "backup dump sql export", cap: "establishment.manage", tone: "bg-sky-500/10 text-sky-700 dark:text-sky-300" },
+  { slug: "donnees", group: "Données", title: "Données et réinitialisation", description: "Suivez les volumes et repartez de zéro si besoin.", keywords: "purge vider demo", cap: "establishment.manage", tone: "bg-destructive/10 text-destructive" },
+  { slug: "integrations", group: "Connexions", title: "API et paiements en ligne", description: "Clés d’API, webhooks et passerelles de paiement.", keywords: "mobile money api webhook paiement", cap: "integrations.manage", tone: "bg-cyan-500/10 text-cyan-700 dark:text-cyan-300" },
 ];
 
 export async function SettingsHomeScreen() {
   const { est, staff } = await requireErp();
   if (!staff) redirect("/erp/famille");
-  const profile = await requireUser();
   // « site.admin » n'est pas une capacité d'établissement : le site vitrine relève de l'administrateur de la plateforme.
-  const links = SETTINGS_LINKS.filter((item) => (item.cap === "site.admin" ? profile.role === "admin" : est.caps.includes(item.cap)));
+  const siteEditor = await canEditSite();
+  const links = SETTINGS_LINKS.filter((item) => (item.cap === "site.admin" ? siteEditor : est.caps.includes(item.cap))).map((item) => ({ slug: item.slug, group: item.group, title: item.title, description: item.description, keywords: item.keywords, tone: item.tone }));
+  const supabase = await createClient();
+  const manage = est.caps.includes("establishment.manage");
+  const audit = est.caps.includes("audit.view");
+  const [{ data: row }, { data: backups }, { data: logs }] = await Promise.all([
+    manage ? supabase.from("establishments").select("email, phone, address, head_name, brand_color").eq("id", est.id).maybeSingle() : Promise.resolve({ data: null }),
+    manage ? supabase.from("audit_logs").select("created_at").eq("establishment_id", est.id).eq("action", "sauvegarde").order("created_at", { ascending: false }).limit(1) : Promise.resolve({ data: null }),
+    audit ? supabase.from("audit_logs").select("id, created_at, action, details, actor:actor_id(full_name)").eq("establishment_id", est.id).order("created_at", { ascending: false }).limit(6) : Promise.resolve({ data: null }),
+  ]);
+  const info = (row ?? {}) as Record<string, string | null>;
+  const lastBackup = (backups as { created_at: string }[] | null)?.[0]?.created_at;
+  const recentBackup = !!lastBackup && Date.now() - new Date(lastBackup).getTime() < 1000 * 60 * 60 * 24 * 30;
+  const steps: SetupStep[] = manage ? [
+    { label: "Coordonnées de l’établissement", done: !!(info.email && info.phone && info.address), href: "/erp/parametres/etablissement", hint: "Adresse, téléphone et email apparaissent sur les bulletins et reçus." },
+    { label: "Chef d’établissement renseigné", done: !!info.head_name, href: "/erp/parametres/etablissement", hint: "Son nom signe les documents officiels." },
+    { label: "Couleur de l’établissement", done: !!info.brand_color, href: "/erp/parametres/etablissement", hint: "Utilisée sur les documents imprimés." },
+    { label: "Année scolaire en cours", done: !!est.year, href: "/erp/scolarite", hint: "Nécessaire pour les inscriptions, notes et factures." },
+    { label: "Modules choisis", done: est.modules.length > 2, href: "/erp/parametres/etablissement", hint: "Activez les fonctions utiles à votre établissement." },
+    { label: "Sauvegarde de moins de 30 jours", done: recentBackup, href: "/erp/parametres/sauvegardes", hint: lastBackup ? `Dernière le ${new Date(lastBackup).toLocaleDateString("fr-FR")}.` : "Aucune sauvegarde téléchargée pour l’instant." },
+  ] : [];
+  const activity: Activity[] | null = audit
+    ? ((logs ?? []) as unknown as { id: number; created_at: string; action: string; details: { title?: string } | null; actor: { full_name: string } | null }[])
+      .map((l) => ({ id: l.id, at: l.created_at, title: l.details?.title ?? l.action, by: l.actor?.full_name ?? "Système" }))
+    : null;
+
   return (
     <>
       <ErpHeader eyebrow="Administration · Centre de contrôle" title="Paramètres de l’établissement"
         description="Personnalisez votre espace et pilotez les accès, les modules et les données de l’établissement." />
-      <div className="mb-5 grid gap-3 sm:grid-cols-3">
+      <div className="mb-6 grid gap-3 sm:grid-cols-3 sm:gap-4">
         {[
-          { label: "Établissement", value: est.name, hint: est.year?.label ? `Année scolaire ${est.year.label}` : "Configuration générale" },
-          { label: "Votre rôle", value: est.roles.length ? est.roles.join(" · ") : "Membre", hint: "Droits appliqués à votre compte" },
-          { label: "Modules activés", value: String(est.modules.length), hint: "Fonctions disponibles dans votre espace" },
-        ].map((item) => <div key={item.label} className="rounded-2xl border bg-card p-4 shadow-soft sm:p-5"><p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{item.label}</p><p className="mt-2 truncate text-lg font-extrabold">{item.value}</p><p className="mt-1 text-xs text-muted-foreground">{item.hint}</p></div>)}
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {links.map(({ slug, title, description, icon: Icon, tone }, index) => (
-          <Link key={slug} href={`/erp/parametres/${slug}`} style={{ ["--i" as string]: index }} className="stagger group relative flex min-h-40 flex-col rounded-2xl border bg-card p-5 shadow-soft transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-lift">
-            <span className={`grid h-11 w-11 place-items-center rounded-xl ${tone}`}><Icon aria-hidden className="h-5 w-5" /></span>
-            <span className="mt-4 flex items-center justify-between gap-2 font-bold"><span>{title}</span><ArrowUpRight aria-hidden className="h-4 w-4 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary" /></span>
-            <span className="mt-1 text-sm leading-relaxed text-muted-foreground">{description}</span>
-          </Link>
+          { label: "Établissement", value: est.name, hint: est.year?.label ? `Année scolaire ${est.year.label}` : "Configuration générale", icon: Building2 },
+          { label: "Votre rôle", value: est.roles.length ? est.roles.map((r) => ROLE_LABELS[r] ?? r).join(" · ") : "Membre", hint: "Droits appliqués à votre compte", icon: ShieldCheck },
+          { label: "Modules activés", value: String(est.modules.length), hint: "Fonctions disponibles dans votre espace", icon: Blocks },
+        ].map(({ icon: Icon, ...item }, i) => (
+          <div key={item.label} style={{ ["--i" as string]: i }} className="erp-col relative overflow-hidden rounded-2xl border bg-card p-4 shadow-soft sm:p-5">
+            <span aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-primary to-highlight/60" />
+            <span className="flex items-center justify-between"><span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{item.label}</span><Icon aria-hidden className="h-4 w-4 text-primary" /></span>
+            <p className="mt-2 truncate text-lg font-extrabold">{item.value}</p><p className="mt-1 text-xs text-muted-foreground">{item.hint}</p>
+          </div>
         ))}
       </div>
-      {links.length === 0 && <p className="rounded-xl border border-dashed bg-card p-8 text-center text-sm text-muted-foreground">Aucun réglage n’est disponible pour votre rôle.</p>}
+      <SettingsHome links={links} steps={steps} activity={activity} />
     </>
   );
 }

@@ -1,9 +1,12 @@
 "use client";
 
-import { Check, Monitor, Moon, Sparkles, Sun, Type } from "lucide-react";
+import {
+  Check, Contrast, Download, LayoutDashboard, Maximize, Monitor, Moon, MousePointerClick, Navigation, Paintbrush, PanelTop, Pipette, RotateCcw, Sparkles, Square, Sun, Type, Upload,
+} from "lucide-react";
 import { useTheme } from "next-themes";
 import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
 const STORAGE_KEY = "gnosis-appearance-v1";
@@ -16,27 +19,73 @@ const PALETTES = [
   { id: "rose", name: "Corail", color: "#bd4f67", soft: "#faeaf0" },
 ] as const;
 
-type Preferences = { palette: string; density: "comfortable" | "compact"; font: "small" | "normal" | "large"; motion: boolean; refresh: "off" | "1" | "5" | "15" };
-const DEFAULTS: Preferences = { palette: "gnosis", density: "comfortable", font: "normal", motion: true, refresh: "off" };
+type Preferences = {
+  palette: string; custom: string; density: "comfortable" | "compact"; font: "small" | "normal" | "large"; motion: boolean; refresh: "off" | "1" | "5" | "15";
+  radius: "sharp" | "soft" | "round"; contrast: boolean; width: "standard" | "wide" | "full"; navIcons: boolean; sticky: boolean;
+};
+const DEFAULTS: Preferences = {
+  palette: "gnosis", custom: "#0e7490", density: "comfortable", font: "normal", motion: true, refresh: "off",
+  radius: "soft", contrast: false, width: "standard", navIcons: true, sticky: true,
+};
 
-function applyPreferences(preferences: Preferences) {
+/** #rrggbb → teinte, saturation, luminosité (0-360, 0-100, 0-100). */
+function hexToHsl(hex: string): [number, number, number] {
+  const n = parseInt(hex.slice(1), 16);
+  const r = ((n >> 16) & 255) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2;
+  if (max === min) return [0, 0, Math.round(l * 100)];
+  const d = max - min;
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  const h = max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [Math.round(h * 60), Math.round(s * 100), Math.round(l * 100)];
+}
+
+/** Couleur personnalisée : variantes claire et sombre lisibles, quelle que soit la couleur choisie. */
+function customVariables(hex: string) {
+  const [h, s] = hexToHsl(hex);
+  const sat = Math.max(45, Math.min(s, 90));
+  return {
+    "--cp-light": `${h} ${sat}% 36%`, "--ca-light": `${h} ${Math.min(sat, 80)}% 94%`, "--caf-light": `${h} ${sat}% 24%`,
+    "--cp-dark": `${h} ${Math.min(sat, 80)}% 66%`, "--ca-dark": `${h} 32% 20%`, "--caf-dark": `${h} 80% 85%`,
+  };
+}
+
+const isHex = (v: unknown): v is string => typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v);
+
+function applyPreferences(p: Preferences) {
   const root = document.documentElement;
-  root.dataset.palette = preferences.palette;
-  root.dataset.density = preferences.density;
-  root.dataset.fontSize = preferences.font;
-  root.dataset.motion = String(preferences.motion);
+  root.dataset.palette = p.palette;
+  root.dataset.density = p.density;
+  root.dataset.fontSize = p.font;
+  root.dataset.motion = String(p.motion);
+  root.dataset.radius = p.radius;
+  root.dataset.contrast = p.contrast ? "high" : "normal";
+  root.dataset.width = p.width;
+  root.dataset.navIcons = String(p.navIcons);
+  root.dataset.sticky = String(p.sticky);
+  for (const [k, v] of Object.entries(customVariables(p.custom))) root.style.setProperty(k, v);
+}
+
+function sanitize(stored: Partial<Preferences> | null): Preferences {
+  const pick = <T extends string>(value: unknown, allowed: readonly T[], fallback: T): T => (allowed.includes(value as T) ? (value as T) : fallback);
+  return {
+    palette: stored?.palette === "custom" || PALETTES.some((item) => item.id === stored?.palette) ? stored!.palette! : DEFAULTS.palette,
+    custom: isHex(stored?.custom) ? stored!.custom! : DEFAULTS.custom,
+    density: pick(stored?.density, ["comfortable", "compact"], "comfortable"),
+    font: pick(stored?.font, ["small", "normal", "large"], "normal"),
+    motion: stored?.motion !== false,
+    refresh: pick(stored?.refresh, ["off", "1", "5", "15"], "off"),
+    radius: pick(stored?.radius, ["sharp", "soft", "round"], "soft"),
+    contrast: stored?.contrast === true,
+    width: pick(stored?.width, ["standard", "wide", "full"], "standard"),
+    navIcons: stored?.navIcons !== false,
+    sticky: stored?.sticky !== false,
+  };
 }
 
 function readPreferences(): Preferences {
   try {
-    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null") as Partial<Preferences> | null;
-    return {
-      palette: PALETTES.some((item) => item.id === stored?.palette) ? stored!.palette! : DEFAULTS.palette,
-      density: stored?.density === "compact" ? "compact" : "comfortable",
-      font: stored?.font === "small" || stored?.font === "large" ? stored.font : "normal",
-      motion: stored?.motion !== false,
-      refresh: stored?.refresh === "1" || stored?.refresh === "5" || stored?.refresh === "15" ? stored.refresh : "off",
-    };
+    return sanitize(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null"));
   } catch {
     return DEFAULTS;
   }
@@ -57,109 +106,240 @@ export function AppearanceBootstrap() {
     };
     sync();
     window.addEventListener("gnosis:appearance", sync);
+    window.addEventListener("storage", sync);
     return () => {
       if (timer) clearInterval(timer);
       window.removeEventListener("gnosis:appearance", sync);
+      window.removeEventListener("storage", sync);
     };
   }, [pathname, router]);
   return null;
 }
 
+/* ─── Petits éléments de formulaire ─────────────────────────────────────── */
+
+function Section({ id, icon: Icon, tone, title, text, children }: { id: string; icon: React.ElementType; tone: string; title: string; text: string; children: React.ReactNode }) {
+  return (
+    <section className="erp-col rounded-2xl border bg-card p-5 shadow-soft sm:p-6" aria-labelledby={id}>
+      <div className="flex items-start gap-3">
+        <span className={cn("grid h-11 w-11 shrink-0 place-items-center rounded-xl", tone)}><Icon className="h-5 w-5" aria-hidden /></span>
+        <div><h2 id={id} className="text-lg font-bold">{title}</h2><p className="text-sm text-muted-foreground">{text}</p></div>
+      </div>
+      <div className="mt-5">{children}</div>
+    </section>
+  );
+}
+
+function Segmented<T extends string>({ legend, value, options, onChange, mounted, columns }: {
+  legend: string; value: T; options: { id: T; label: string; hint?: string }[]; onChange: (v: T) => void; mounted: boolean; columns?: string;
+}) {
+  return (
+    <fieldset>
+      <legend className="mb-2 text-sm font-bold">{legend}</legend>
+      <div className={cn("grid gap-2", columns ?? "grid-cols-2")}>
+        {options.map((o) => {
+          const on = mounted && value === o.id;
+          return (
+            <button key={o.id} type="button" onClick={() => onChange(o.id)} aria-pressed={on}
+              className={cn("rounded-xl border px-3 py-2.5 text-left text-sm font-semibold transition-all duration-200 hover:-translate-y-px", on ? "border-primary bg-accent text-accent-foreground shadow-soft" : "bg-background hover:border-primary/40 hover:bg-muted/60")}>
+              <span className="flex items-center justify-between gap-2">{o.label}{on && <Check className="h-3.5 w-3.5 shrink-0" aria-hidden />}</span>
+              {o.hint && <span className="mt-0.5 block text-[11px] font-normal text-muted-foreground">{o.hint}</span>}
+            </button>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
+}
+
+function Toggle({ label, hint, checked, onChange, icon: Icon }: { label: string; hint: string; checked: boolean; onChange: (v: boolean) => void; icon: React.ElementType }) {
+  return (
+    <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border bg-background px-4 py-3 transition-colors hover:border-primary/40">
+      <span className="flex items-start gap-3"><Icon className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden /><span><span className="block text-sm font-bold">{label}</span><span className="block text-xs text-muted-foreground">{hint}</span></span></span>
+      <span className="relative inline-flex shrink-0">
+        <input type="checkbox" role="switch" checked={checked} onChange={(e) => onChange(e.target.checked)} className="peer sr-only" />
+        <span aria-hidden className="h-6 w-11 rounded-full bg-muted-foreground/30 transition-colors peer-checked:bg-primary peer-focus-visible:ring-2 peer-focus-visible:ring-ring/40" />
+        <span aria-hidden className="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform duration-200 peer-checked:translate-x-5" />
+      </span>
+    </label>
+  );
+}
+
+/* ─── Écran ─────────────────────────────────────────────────────────────── */
+
 export function AppearanceControls() {
   const { theme, setTheme, resolvedTheme } = useTheme();
   const [preferences, setPreferences] = useState<Preferences>(DEFAULTS);
   const [mounted, setMounted] = useState(false);
+  const file = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setPreferences(readPreferences());
     setMounted(true);
   }, []);
 
+  const commit = useCallback((next: Preferences) => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    applyPreferences(next);
+    window.dispatchEvent(new Event("gnosis:appearance"));
+  }, []);
+
   const save = useCallback((patch: Partial<Preferences>) => {
     setPreferences((current) => {
       const next = { ...current, ...patch };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      applyPreferences(next);
-      window.dispatchEvent(new Event("gnosis:appearance"));
+      commit(next);
       return next;
     });
-  }, []);
+  }, [commit]);
+
+  const reset = () => {
+    setPreferences(DEFAULTS);
+    commit(DEFAULTS);
+    setTheme("system");
+    toast.success("Apparence d’origine rétablie.");
+  };
+
+  const exportPrefs = () => {
+    const blob = new Blob([JSON.stringify({ ...preferences, theme: theme ?? "system" }, null, 2)], { type: "application/json" });
+    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "gnosis-apparence.json" });
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+
+  const importPrefs = async (f: File | undefined) => {
+    if (!f) return;
+    try {
+      const raw = JSON.parse(await f.text()) as Partial<Preferences> & { theme?: string };
+      const next = sanitize(raw);
+      setPreferences(next);
+      commit(next);
+      if (raw.theme === "light" || raw.theme === "dark" || raw.theme === "system") setTheme(raw.theme);
+      toast.success("Préférences importées.");
+    } catch {
+      toast.error("Ce fichier n’est pas un export d’apparence GNOSIS.");
+    } finally {
+      if (file.current) file.current.value = "";
+    }
+  };
 
   const selectedMode = theme ?? "system";
-  const card = "rounded-2xl border bg-card p-5 shadow-soft sm:p-6";
   const option = "flex min-h-12 items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left transition-[border-color,background-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-soft";
 
   return (
-    <div className="space-y-5">
-      <section className={card} aria-labelledby="appearance-theme-title">
-        <div className="flex items-start gap-3">
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><Sun className="h-5 w-5" aria-hidden /></span>
-          <div><h2 id="appearance-theme-title" className="text-lg font-bold">Mode d’affichage</h2><p className="text-sm text-muted-foreground">Choisissez une interface claire, sombre ou adaptée à votre appareil.</p></div>
-        </div>
-        <div className="mt-5 grid gap-3 sm:grid-cols-3">
-          {([
-            { id: "light", label: "Clair", icon: Sun, note: "Lumineux et lisible" },
-            { id: "dark", label: "Sombre", icon: Moon, note: "Confort en faible lumière" },
-            { id: "system", label: "Automatique", icon: Monitor, note: "Suit votre appareil" },
-          ] as const).map(({ id, label, icon: Icon, note }) => (
-            <button type="button" key={id} onClick={() => setTheme(id)} aria-pressed={mounted && selectedMode === id}
-              className={cn(option, "flex-col items-start", mounted && selectedMode === id ? "border-primary bg-primary/5 ring-1 ring-primary/20" : "bg-background")}>
-              <span className="flex w-full items-center justify-between"><span className="flex items-center gap-2 font-bold"><Icon className="h-4 w-4 text-primary" aria-hidden />{label}</span>{mounted && selectedMode === id && <Check className="h-4 w-4 text-primary" aria-hidden />}</span>
-              <span className="text-xs text-muted-foreground">{note}</span>
-            </button>
-          ))}
-        </div>
-        <p className="mt-3 text-xs text-muted-foreground">Affichage actif : {mounted ? (resolvedTheme === "dark" ? "sombre" : "clair") : "chargement…"}</p>
-      </section>
+    <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_24rem]">
+      <div className="space-y-5">
+        <Section id="appearance-theme-title" icon={Sun} tone="bg-primary/10 text-primary" title="Mode d’affichage" text="Choisissez une interface claire, sombre ou adaptée à votre appareil.">
+          <div className="grid gap-3 sm:grid-cols-3">
+            {([
+              { id: "light", label: "Clair", icon: Sun, note: "Lumineux et lisible" },
+              { id: "dark", label: "Sombre", icon: Moon, note: "Confort en faible lumière" },
+              { id: "system", label: "Automatique", icon: Monitor, note: "Suit votre appareil" },
+            ] as const).map(({ id, label, icon: Icon, note }) => (
+              <button type="button" key={id} onClick={() => setTheme(id)} aria-pressed={mounted && selectedMode === id}
+                className={cn(option, "flex-col items-start", mounted && selectedMode === id ? "border-primary bg-primary/5 ring-1 ring-primary/20" : "bg-background")}>
+                <span className="flex w-full items-center justify-between"><span className="flex items-center gap-2 font-bold"><Icon className="h-4 w-4 text-primary" aria-hidden />{label}</span>{mounted && selectedMode === id && <Check className="h-4 w-4 text-primary" aria-hidden />}</span>
+                <span className="text-xs text-muted-foreground">{note}</span>
+              </button>
+            ))}
+          </div>
+          <p className="mt-3 text-xs text-muted-foreground">Affichage actif : {mounted ? (resolvedTheme === "dark" ? "sombre" : "clair") : "chargement…"} · raccourci <kbd className="rounded border bg-muted px-1 font-mono text-[10px]">⇧ D</kbd></p>
+        </Section>
 
-      <section className={card} aria-labelledby="appearance-colors-title">
-        <div className="flex items-start gap-3">
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-highlight/20 text-foreground"><Sparkles className="h-5 w-5" aria-hidden /></span>
-          <div><h2 id="appearance-colors-title" className="text-lg font-bold">Palette de couleurs</h2><p className="text-sm text-muted-foreground">La couleur choisie s’applique aux menus, boutons, liens et indicateurs.</p></div>
-        </div>
-        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {PALETTES.map((palette) => (
-            <button type="button" key={palette.id} onClick={() => save({ palette: palette.id })} aria-pressed={mounted && preferences.palette === palette.id}
-              className={cn("group flex min-h-[76px] items-center gap-3 rounded-xl border p-3 text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-soft", mounted && preferences.palette === palette.id ? "border-primary bg-accent/50 ring-1 ring-primary/30" : "bg-background hover:border-primary/40")}>
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl shadow-inner" style={{ backgroundColor: palette.soft }}>
-                <span className="h-5 w-5 rounded-full ring-4 ring-white/80" style={{ backgroundColor: palette.color }} />
+        <Section id="appearance-colors-title" icon={Sparkles} tone="bg-highlight/20 text-foreground" title="Palette de couleurs" text="La couleur choisie s’applique aux menus, boutons, liens et indicateurs.">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {PALETTES.map((palette) => (
+              <button type="button" key={palette.id} onClick={() => save({ palette: palette.id })} aria-pressed={mounted && preferences.palette === palette.id}
+                className={cn("group flex min-h-[76px] items-center gap-3 rounded-xl border p-3 text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-soft", mounted && preferences.palette === palette.id ? "border-primary bg-accent/50 ring-1 ring-primary/30" : "bg-background hover:border-primary/40")}>
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl shadow-inner" style={{ backgroundColor: palette.soft }}>
+                  <span className="h-5 w-5 rounded-full ring-4 ring-white/80 transition-transform duration-300 group-hover:scale-110" style={{ backgroundColor: palette.color }} />
+                </span>
+                <span className="min-w-0 flex-1"><span className="block truncate text-sm font-bold">{palette.name}</span><span className="mt-1 flex gap-1"><i className="h-1.5 w-5 rounded-full" style={{ backgroundColor: palette.color }} /><i className="h-1.5 w-5 rounded-full" style={{ backgroundColor: palette.soft }} /><i className="h-1.5 w-5 rounded-full bg-foreground/15" /></span></span>
+                {mounted && preferences.palette === palette.id && <Check className="h-4 w-4 shrink-0 text-primary" aria-hidden />}
+              </button>
+            ))}
+          </div>
+          {/* Couleur libre : la teinte est reprise, la luminosité est ajustée pour rester lisible en clair comme en sombre. */}
+          <div className={cn("mt-3 flex flex-wrap items-center gap-3 rounded-xl border p-3 transition-colors", mounted && preferences.palette === "custom" ? "border-primary bg-accent/50 ring-1 ring-primary/30" : "bg-background")}>
+            <label className="relative grid h-10 w-10 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-xl shadow-inner ring-1 ring-border" style={{ backgroundColor: preferences.custom }}>
+              <Pipette className="h-4 w-4 text-white drop-shadow" aria-hidden />
+              <input type="color" value={preferences.custom} onChange={(e) => save({ custom: e.target.value, palette: "custom" })} aria-label="Choisir une couleur personnalisée" className="absolute inset-0 cursor-pointer opacity-0" />
+            </label>
+            <span className="min-w-0 flex-1"><span className="block text-sm font-bold">Couleur personnalisée</span><span className="block text-xs text-muted-foreground">Celle de votre établissement, par exemple. Contraste ajusté automatiquement.</span></span>
+            <input value={preferences.custom} onChange={(e) => isHex(e.target.value) && save({ custom: e.target.value, palette: "custom" })} aria-label="Code couleur hexadécimal" maxLength={7}
+              className="h-9 w-24 rounded-lg border bg-background px-2 font-mono text-sm uppercase outline-none focus:border-primary" />
+            <button type="button" onClick={() => save({ palette: "custom" })} className="h-9 rounded-lg bg-primary px-3 text-sm font-bold text-primary-foreground">Utiliser</button>
+          </div>
+        </Section>
+
+        <Section id="appearance-layout-title" icon={LayoutDashboard} tone="bg-sky-500/10 text-sky-700 dark:text-sky-300" title="Mise en page" text="Formes, largeur de l’écran et comportement de la barre de navigation.">
+          <div className="grid gap-5 md:grid-cols-2">
+            <Segmented legend="Arrondis" value={preferences.radius} mounted={mounted} columns="grid-cols-3" onChange={(radius) => save({ radius })}
+              options={[{ id: "sharp", label: "Nets", hint: "Angles fins" }, { id: "soft", label: "Doux", hint: "Par défaut" }, { id: "round", label: "Ronds", hint: "Très arrondis" }]} />
+            <Segmented legend="Largeur du contenu" value={preferences.width} mounted={mounted} columns="grid-cols-3" onChange={(width) => save({ width })}
+              options={[{ id: "standard", label: "Standard", hint: "1400 px" }, { id: "wide", label: "Large", hint: "1700 px" }, { id: "full", label: "Plein", hint: "Tout l’écran" }]} />
+          </div>
+          <div className="mt-5 grid gap-3 md:grid-cols-2">
+            <Toggle icon={PanelTop} label="Barre de navigation fixe" hint="Elle reste visible pendant le défilement." checked={preferences.sticky} onChange={(sticky) => save({ sticky })} />
+            <Toggle icon={Navigation} label="Icônes dans le menu" hint="Masquez-les pour un menu plus sobre." checked={preferences.navIcons} onChange={(navIcons) => save({ navIcons })} />
+          </div>
+        </Section>
+
+        <Section id="appearance-comfort-title" icon={Type} tone="bg-secondary text-secondary-foreground" title="Confort de lecture" text="Densité, taille des textes, contraste et animations.">
+          <div className="grid gap-5 md:grid-cols-2">
+            <Segmented legend="Espacement des menus" value={preferences.density} mounted={mounted} onChange={(density) => save({ density })}
+              options={[{ id: "comfortable", label: "Confortable" }, { id: "compact", label: "Compact" }]} />
+            <Segmented legend="Taille du texte" value={preferences.font} mounted={mounted} columns="grid-cols-3" onChange={(font) => save({ font })}
+              options={[{ id: "small", label: "Petite" }, { id: "normal", label: "Normale" }, { id: "large", label: "Grande" }]} />
+          </div>
+          <div className="mt-5">
+            <Segmented legend="Actualisation du tableau de bord" value={preferences.refresh} mounted={mounted} columns="grid-cols-2 sm:grid-cols-4" onChange={(refresh) => save({ refresh })}
+              options={[{ id: "off", label: "Désactivée" }, { id: "1", label: "Chaque minute" }, { id: "5", label: "Toutes les 5 min" }, { id: "15", label: "Toutes les 15 min" }]} />
+            <p className="mt-2 text-xs text-muted-foreground">S’applique aux tableaux de bord. Laissez cette option désactivée pendant une saisie.</p>
+          </div>
+          <div className="mt-5 grid gap-3 md:grid-cols-2">
+            <Toggle icon={Contrast} label="Contraste renforcé" hint="Textes secondaires et bordures plus marqués." checked={preferences.contrast} onChange={(contrast) => save({ contrast })} />
+            <Toggle icon={MousePointerClick} label="Animations" hint="Transitions des menus et des cartes." checked={preferences.motion} onChange={(motion) => save({ motion })} />
+          </div>
+        </Section>
+      </div>
+
+      {/* Aperçu en direct, collant sur grand écran : chaque réglage s'y voit immédiatement. */}
+      <aside className="space-y-4 xl:sticky xl:top-[calc(var(--erp-header,6.5rem)+1rem)] xl:self-start">
+        <div className="erp-col overflow-hidden rounded-2xl border bg-card shadow-soft">
+          <p className="flex items-center gap-2 border-b bg-gradient-to-r from-muted/50 to-transparent px-4 py-3 text-xs font-bold uppercase tracking-wider text-muted-foreground"><Paintbrush className="h-3.5 w-3.5" aria-hidden />Aperçu en direct</p>
+          <div className="space-y-3 bg-background p-4">
+            <div className="flex items-center gap-2 rounded-lg border bg-card px-3 py-2 shadow-sm">
+              <span className="grid h-7 w-7 place-items-center rounded-md bg-primary text-[10px] font-black text-primary-foreground">G</span>
+              <span className="flex flex-1 gap-1 overflow-hidden text-[11px] font-semibold">
+                <span className="rounded-md bg-primary/10 px-2 py-1 text-primary">Accueil</span><span className="px-2 py-1 text-muted-foreground">Scolarité</span><span className="px-2 py-1 text-muted-foreground">Gestion</span>
               </span>
-              <span className="min-w-0 flex-1"><span className="block truncate text-sm font-bold">{palette.name}</span><span className="mt-1 flex gap-1"><i className="h-1.5 w-5 rounded-full" style={{ backgroundColor: palette.color }} /><i className="h-1.5 w-5 rounded-full" style={{ backgroundColor: palette.soft }} /><i className="h-1.5 w-5 rounded-full bg-foreground/15" /></span></span>
-              {mounted && preferences.palette === palette.id && <Check className="h-4 w-4 shrink-0 text-primary" aria-hidden />}
-            </button>
-          ))}
-        </div>
-        <div className="mt-5 overflow-hidden rounded-xl border bg-background p-4">
-          <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Aperçu en direct</p>
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card p-3">
-            <div className="flex items-center gap-3"><span className="grid h-9 w-9 place-items-center rounded-lg bg-primary text-sm font-black text-primary-foreground">G</span><span><span className="block text-sm font-bold">Tableau de bord</span><span className="block text-xs text-muted-foreground">Votre espace de gestion</span></span></div>
-            <span className="rounded-lg bg-primary px-3 py-2 text-xs font-bold text-primary-foreground">Action principale</span>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              {[["Élèves", "1 248"], ["Présence", "96 %"]].map(([l, v]) => (
+                <div key={l} className="relative overflow-hidden rounded-lg border bg-card p-3"><span className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-primary to-primary/10" /><p className="text-[11px] text-muted-foreground">{l}</p><p className="font-display text-lg font-extrabold">{v}</p></div>
+              ))}
+            </div>
+            <div className="rounded-lg border bg-card p-3">
+              <p className="text-sm font-bold">Bulletin du 1er trimestre</p>
+              <p className="text-xs text-muted-foreground">Texte secondaire pour juger du contraste.</p>
+              <div className="mt-3 flex gap-2"><span className="rounded-md bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground">Valider</span><span className="rounded-md border px-3 py-1.5 text-xs font-bold">Annuler</span><span className="ml-auto rounded-full bg-accent px-2 py-1 text-[10px] font-bold text-accent-foreground">Nouveau</span></div>
+            </div>
           </div>
         </div>
-      </section>
 
-      <section className={card} aria-labelledby="appearance-comfort-title">
-        <div className="flex items-start gap-3">
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-secondary text-secondary-foreground"><Type className="h-5 w-5" aria-hidden /></span>
-          <div><h2 id="appearance-comfort-title" className="text-lg font-bold">Confort de lecture</h2><p className="text-sm text-muted-foreground">Ajustez la densité de l’interface et la taille des textes.</p></div>
+        <div className="erp-col rounded-2xl border bg-card p-4 shadow-soft" style={{ ["--i" as string]: 1 }}>
+          <p className="text-sm font-bold">Vos préférences</p>
+          <p className="mt-1 text-xs text-muted-foreground">Enregistrées automatiquement sur cet appareil. Exportez-les pour les retrouver sur un autre poste.</p>
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            <button type="button" onClick={exportPrefs} className="inline-flex items-center justify-center gap-1.5 rounded-lg border bg-background px-3 py-2 text-sm font-semibold hover:border-primary/40"><Download className="h-4 w-4" aria-hidden />Exporter</button>
+            <button type="button" onClick={() => file.current?.click()} className="inline-flex items-center justify-center gap-1.5 rounded-lg border bg-background px-3 py-2 text-sm font-semibold hover:border-primary/40"><Upload className="h-4 w-4" aria-hidden />Importer</button>
+            <input ref={file} type="file" accept="application/json,.json" className="hidden" onChange={(e) => importPrefs(e.target.files?.[0])} />
+            <button type="button" onClick={reset} className="col-span-2 inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold text-destructive hover:bg-destructive/10"><RotateCcw className="h-4 w-4" aria-hidden />Rétablir l’apparence d’origine</button>
+          </div>
         </div>
-        <div className="mt-5 grid gap-5 md:grid-cols-2">
-          <fieldset><legend className="mb-2 text-sm font-bold">Espacement des menus</legend><div className="grid grid-cols-2 gap-2">
-            {([{ id: "comfortable", label: "Confortable" }, { id: "compact", label: "Compact" }] as const).map((item) => <button key={item.id} type="button" onClick={() => save({ density: item.id })} aria-pressed={mounted && preferences.density === item.id} className={cn("rounded-lg border px-3 py-2.5 text-sm font-semibold transition-colors", mounted && preferences.density === item.id ? "border-primary bg-accent text-accent-foreground" : "bg-background hover:bg-muted")}>{item.label}</button>)}
-          </div></fieldset>
-          <fieldset><legend className="mb-2 text-sm font-bold">Taille du texte</legend><div className="grid grid-cols-3 gap-2">
-            {([{ id: "small", label: "Petite" }, { id: "normal", label: "Normale" }, { id: "large", label: "Grande" }] as const).map((item) => <button key={item.id} type="button" onClick={() => save({ font: item.id })} aria-pressed={mounted && preferences.font === item.id} className={cn("rounded-lg border px-2 py-2.5 text-sm font-semibold transition-colors", mounted && preferences.font === item.id ? "border-primary bg-accent text-accent-foreground" : "bg-background hover:bg-muted")}>{item.label}</button>)}
-          </div></fieldset>
-        </div>
-        <fieldset className="mt-5"><legend className="mb-2 text-sm font-bold">Actualisation du tableau de bord</legend><div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {([{ id: "off", label: "Désactivée" }, { id: "1", label: "Chaque minute" }, { id: "5", label: "Toutes les 5 min" }, { id: "15", label: "Toutes les 15 min" }] as const).map((item) => <button key={item.id} type="button" onClick={() => save({ refresh: item.id })} aria-pressed={mounted && preferences.refresh === item.id} className={cn("rounded-lg border px-2 py-2.5 text-xs font-semibold transition-colors sm:text-sm", mounted && preferences.refresh === item.id ? "border-primary bg-accent text-accent-foreground" : "bg-background hover:bg-muted")}>{item.label}</button>)}
-        </div><p className="mt-2 text-xs text-muted-foreground">S’applique aux tableaux de bord. Laissez cette option désactivée pendant une saisie.</p></fieldset>
-        <label className="mt-5 flex cursor-pointer items-center justify-between gap-3 rounded-xl border bg-background px-4 py-3">
-          <span><span className="block text-sm font-bold">Animations discrètes</span><span className="block text-xs text-muted-foreground">Désactivez les transitions décoratives si vous le souhaitez.</span></span>
-          <input type="checkbox" checked={preferences.motion} onChange={(event) => save({ motion: event.target.checked })} className="h-5 w-5 accent-primary" />
-        </label>
-      </section>
-      <p className="text-center text-xs text-muted-foreground">Vos préférences sont enregistrées automatiquement sur cet appareil.</p>
+
+        <p className="flex items-center justify-center gap-1.5 text-center text-xs text-muted-foreground"><Square className="h-3 w-3" aria-hidden /><Maximize className="h-3 w-3" aria-hidden />Plein écran : <kbd className="rounded border bg-muted px-1 font-mono text-[10px]">⇧ F</kbd></p>
+      </aside>
     </div>
   );
 }

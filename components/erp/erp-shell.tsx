@@ -8,7 +8,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { AppearanceBootstrap } from "@/components/erp/appearance-controls";
 import { Kente } from "@/components/erp/kente";
-import { Logo, LogoMark } from "@/components/erp/logo";
+import { LogoMark, LogoWord } from "@/components/erp/logo";
 import { MegaNav } from "@/components/erp/navbar/mega-menu";
 import { locate, quickActionsFor, sectionsOf, typing, useNavMemory, type ShellGroup, type ShellNotice } from "@/components/erp/navbar/model";
 import {
@@ -152,7 +152,7 @@ export function ErpShell({ groups, establishments, current, user, search, notice
 
   const unseen = notices.filter((n) => !memory.seen.includes(`${n.id}:${n.text}`)).length;
   const trialSoon = current.trial && new Date(current.trial).getTime() - Date.now() < 1000 * 60 * 60 * 24 * 31 && !current.demo;
-  const firstName = user.name.split(/\s+/).slice(-1)[0] ?? user.name;
+  const firstName = user.name.trim().split(/\s+/)[0] || "et bienvenue";
 
   return (
     <TooltipProvider delayDuration={250}>
@@ -175,14 +175,16 @@ export function ErpShell({ groups, establishments, current, user, search, notice
           {/* Ligne 1 : identité, recherche, outils */}
           <div className={cn("mx-auto flex max-w-[1600px] items-center gap-2 px-3 transition-[height] duration-300 ease-out sm:gap-2.5 sm:px-5 lg:px-8", scrolled ? "h-14" : "h-16 lg:h-[4.5rem]")}>
             <button type="button" onClick={() => setMenu(true)} aria-label="Ouvrir le menu" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-muted-foreground hover:bg-muted hover:text-foreground lg:hidden"><Menu className="h-5 w-5" /></button>
-            <Link href={home} aria-label="GNOSIS, tableau de bord" className="shrink-0 rounded-lg transition-transform duration-300 hover:scale-[1.03]">
-              <LogoMark className="h-9 w-auto sm:hidden" /><span className={cn("hidden origin-left transition-transform duration-300 sm:block", scrolled ? "text-[16px]" : "text-[18px]")}><Logo tagline={false} /></span>
+            {/* Symbole et mot à hauteurs fixes, centrés sur la même ligne : le logo ne flotte plus. */}
+            <Link href={home} aria-label="GNOSIS, tableau de bord" className="group flex shrink-0 items-center gap-2.5 rounded-xl py-1 pr-1 transition-transform duration-300 hover:scale-[1.02]">
+              <LogoMark className={cn("w-auto shrink-0 transition-[height] duration-300", scrolled ? "h-9" : "h-10 lg:h-11")} />
+              <LogoWord className={cn("hidden w-auto transition-[height] duration-300 sm:block", scrolled ? "h-[0.95rem]" : "h-[1.05rem] lg:h-[1.15rem]")} />
             </Link>
             <span aria-hidden className="mx-1.5 hidden h-8 w-px bg-border md:block" />
-            <div className="hidden min-w-0 md:block"><EstablishmentSwitcher establishments={establishments} current={current} /></div>
+            <div className="hidden shrink-0 md:block"><EstablishmentSwitcher establishments={establishments} current={current} /></div>
 
             <button type="button" onClick={() => setSearching(true)}
-              className="group mx-auto hidden h-11 w-full max-w-xl items-center gap-3 rounded-2xl border bg-muted/50 px-4 text-[0.95rem] text-muted-foreground shadow-inner transition-all duration-200 hover:border-primary/40 hover:bg-background hover:shadow-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 md:flex">
+              className="group mx-auto hidden h-11 min-w-0 max-w-xl flex-1 items-center gap-3 rounded-2xl border bg-muted/50 px-4 text-[0.95rem] text-muted-foreground shadow-inner transition-all duration-200 hover:border-primary/40 hover:bg-background hover:shadow-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 md:flex">
               <Search aria-hidden className="h-5 w-5 transition-all duration-300 group-hover:scale-110 group-hover:text-primary" /><span className="truncate">Rechercher un écran, une action, un élève…</span>
               <kbd className="ml-auto shrink-0 rounded-md border bg-background px-2 py-0.5 font-mono text-[11px] shadow-sm">Ctrl K</kbd>
             </button>
@@ -204,7 +206,7 @@ export function ErpShell({ groups, establishments, current, user, search, notice
 
           {/* Ligne 2 : sections et raccourcis personnels (grand écran) */}
           <div className="hidden border-t border-border/60 lg:block">
-            <div className={cn("mx-auto flex max-w-[1600px] items-center gap-3 px-8 transition-[height] duration-300 ease-out", scrolled ? "h-12" : "h-14")}>
+            <div className={cn("mx-auto flex max-w-[1600px] items-center gap-3 px-5 transition-[height] xl:px-8 duration-300 ease-out", scrolled ? "h-12" : "h-14")}>
               <MegaNav direct={direct} sections={sections} activeHref={here?.link.href} activeSection={here?.group.section || undefined} hrefs={hrefs}
                 isFavorite={memory.isFavorite} toggleFavorite={memory.toggleFavorite} />
               <div className="flex shrink-0 items-center gap-2">
@@ -235,7 +237,7 @@ export function ErpShell({ groups, establishments, current, user, search, notice
         </Sheet>
 
         <main id="contenu" tabIndex={-1} className="px-3 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-4 outline-none sm:px-6 sm:pt-5 lg:px-8 lg:pb-10">
-          <div className="mx-auto max-w-[1400px]">
+          <div className="erp-content mx-auto max-w-[1400px] transition-[max-width] duration-300">
             <Breadcrumbs home={home} here={here} groups={groups} firstName={firstName} isFavorite={memory.isFavorite} toggleFavorite={memory.toggleFavorite} />
             {children}
           </div>

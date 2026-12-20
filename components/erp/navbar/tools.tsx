@@ -53,7 +53,7 @@ export function EstablishmentSwitcher({ establishments, current, compact }: { es
         <button type="button" className="group flex min-w-0 items-center gap-2.5 rounded-xl px-1.5 py-1 text-left transition-colors hover:bg-muted disabled:cursor-default disabled:hover:bg-transparent">
           {badge}
           {!compact && (
-            <span className="hidden min-w-0 max-w-[13rem] xl:block">
+            <span className="hidden min-w-0 max-w-[9rem] xl:block 2xl:max-w-[13rem]">
               <span className="block truncate text-[0.95rem] font-bold leading-tight">{current.name}</span>
               <span className="block truncate text-xs text-muted-foreground">{current.year ? `Année ${current.year}` : "Aucune année en cours"}</span>
             </span>
@@ -126,7 +126,7 @@ export function SyncStatus({ syncedAt }: { syncedAt: number }) {
   return (
     <span role="status" className={cn("hidden h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-bold xl:inline-flex",
       online ? "border-success/30 bg-success/10 text-success" : "border-destructive/30 bg-destructive/10 text-destructive")}>
-      {online ? <><span aria-hidden className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-current opacity-50" /><span className="relative h-2 w-2 rounded-full bg-current" /></span>Synchronisé · {relative(syncedAt)}</>
+      {online ? <><span aria-hidden className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-current opacity-50" /><span className="relative h-2 w-2 rounded-full bg-current" /></span><span className="2xl:hidden">En ligne</span><span className="hidden 2xl:inline">Synchronisé · {relative(syncedAt)}</span></>
         : <><WifiOff aria-hidden className="h-3.5 w-3.5" />Hors connexion</>}
     </span>
   );

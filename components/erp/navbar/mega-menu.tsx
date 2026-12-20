@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, ChevronDown, Search, Star } from "lucide-react";
+import { ArrowRight, ChevronDown, ChevronLeft, ChevronRight, Search, Star } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -50,6 +50,24 @@ export function MegaNav({ direct, sections, activeHref, activeSection, hrefs, is
   }, [open]);
 
   // Trait coulissant sous la section de la page courante (ou sous le menu ouvert).
+  // Sections trop nombreuses pour l'écran : fondus et flèches de défilement.
+  const [edges, setEdges] = useState({ left: false, right: false });
+  useEffect(() => {
+    const el = bar.current;
+    if (!el) return;
+    const check = () => setEdges({ left: el.scrollLeft > 4, right: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 });
+    check();
+    el.addEventListener("scroll", check, { passive: true });
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    return () => { el.removeEventListener("scroll", check); ro.disconnect(); };
+  }, [direct.length, sections.length]);
+  const slide = (d: number) => bar.current?.scrollBy({ left: d * Math.max(200, (bar.current?.clientWidth ?? 600) * 0.6), behavior: "smooth" });
+  // La section de la page courante reste visible si la barre défile.
+  useEffect(() => { if (activeSection) triggers.current[activeSection]?.scrollIntoView({ block: "nearest", inline: "nearest" }); }, [activeSection]);
+  /** Position horizontale de la flèche du panneau, sous la section ouverte. */
+  const caret = (() => { const el = open ? triggers.current[open] : null; if (!el) return null; const r = el.getBoundingClientRect(); return r.left + r.width / 2; })();
+
   const marked = open ?? activeSection ?? (direct.find((g) => g.links.some((l) => l.href === activeHref))?.title);
   useLayoutEffect(() => {
     const el = marked ? triggers.current[marked] : null;
@@ -85,11 +103,21 @@ export function MegaNav({ direct, sections, activeHref, activeSection, hrefs, is
   const sectionHrefs = new Set(section?.groups.flatMap((g) => g.links.map((l) => l.href)) ?? []);
   const quick = QUICK_ACTIONS.filter((a) => hrefs.has(a.needs) && sectionHrefs.has(a.needs));
   const pageCount = section?.groups.reduce((n, g) => n + g.links.length, 0) ?? 0;
+  /** Section d'un seul module (Administration, par exemple) : ses écrans s'étalent sur plusieurs colonnes. */
+  const single = groups.length === 1;
 
   return (
     <div ref={region} className="relative min-w-0 flex-1" onPointerLeave={(e) => { if (e.pointerType === "mouse" && open) schedule(() => setOpen(null), CLOSE_DELAY); }}
       onPointerEnter={() => clearTimeout(timer.current)}>
-      <div ref={bar} role="menubar" aria-label="Menu principal" className="no-scrollbar relative flex h-full items-center gap-1 overflow-x-auto"
+      {edges.left && (
+        <button type="button" tabIndex={-1} aria-hidden onClick={() => slide(-1)}
+          className="absolute inset-y-0 left-0 z-[3] flex w-12 items-center bg-gradient-to-r from-background via-background/90 to-transparent text-muted-foreground hover:text-foreground"><ChevronLeft className="h-5 w-5" /></button>
+      )}
+      {edges.right && (
+        <button type="button" tabIndex={-1} aria-hidden onClick={() => slide(1)}
+          className="absolute inset-y-0 right-0 z-[3] flex w-12 items-center justify-end bg-gradient-to-l from-background via-background/90 to-transparent text-muted-foreground hover:text-foreground"><ChevronRight className="h-5 w-5" /></button>
+      )}
+      <div ref={bar} role="menubar" aria-label="Menu principal" onPointerEnter={() => { if (open) clearTimeout(timer.current); }} className="no-scrollbar relative flex h-full items-center gap-0.5 overflow-x-auto 2xl:gap-1"
         onPointerOver={(e) => { if (e.pointerType === "mouse") follow((e.target as HTMLElement).closest<HTMLElement>("[data-trigger]")); }}
         onPointerLeave={() => setHover(null)} onFocus={(e) => follow((e.target as HTMLElement).closest<HTMLElement>("[data-trigger]"))} onBlur={() => setHover(null)}>
         <span aria-hidden className="erp-hover" style={hover ? { left: hover.left, width: hover.width, top: hover.top, height: hover.height, opacity: 1 } : { opacity: 0 }} />
@@ -121,9 +149,14 @@ export function MegaNav({ direct, sections, activeHref, activeSection, hrefs, is
       </div>
 
       {section && (
-        <div id="erp-mega-panel" data-panel role="menu" aria-label={section.name}
-          className="fixed inset-x-0 top-[var(--erp-header,6.25rem)] z-40 border-b bg-popover/[0.98] shadow-lift backdrop-blur-xl animate-in fade-in-0 slide-in-from-top-2 duration-200">
-          <div className="mx-auto flex max-h-[min(74dvh,44rem)] max-w-[1600px] gap-8 overflow-y-auto px-6 py-6 lg:px-8">
+        <>
+        {/* Voile sous le panneau : il assombrit la page et ferme le menu au clic. */}
+        <div aria-hidden onPointerDown={close} onPointerEnter={(e) => { if (e.pointerType === "mouse") schedule(() => setOpen(null), CLOSE_DELAY + 150); }} className="erp-veil fixed inset-x-0 top-[var(--erp-header,6.25rem)] z-30 h-[100dvh] bg-foreground/15 backdrop-blur-[2px]" />
+        <div id="erp-mega-panel" data-panel role="menu" aria-label={section.name} onPointerEnter={() => clearTimeout(timer.current)}
+          className="erp-drop fixed inset-x-0 top-[var(--erp-header,6.25rem)] z-40 border-b bg-popover shadow-[0_30px_60px_-30px_hsl(var(--foreground)/0.45)]">
+          {caret != null && <span aria-hidden className="absolute -top-[7px] h-3.5 w-3.5 rotate-45 rounded-[3px] border-l border-t bg-popover transition-[left] duration-300 ease-out" style={{ left: caret - 7 }} />}
+          <span aria-hidden className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-primary/60 to-transparent" />
+          <div key={section.name} className="mx-auto flex max-h-[min(74dvh,44rem)] max-w-[1600px] gap-8 overflow-y-auto px-6 py-6 animate-in fade-in-0 duration-300 lg:px-8">
             <div className="min-w-0 flex-1">
               <div className="mb-4 flex flex-wrap items-center gap-3">
                 <span className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-primary to-primary/70 text-primary-foreground shadow-soft"><section.icon aria-hidden className="h-6 w-6" /></span>
@@ -137,13 +170,13 @@ export function MegaNav({ direct, sections, activeHref, activeSection, hrefs, is
                   </label>
                 )}
               </div>
-              <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+              <div className={cn("grid gap-x-6 gap-y-5", single ? "grid-cols-1" : "sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4")}>
                 {groups.map((g, i) => {
                   const Icon = ICONS[g.icon];
                   return (
-                    <div key={g.title} className="stagger min-w-0" style={{ ["--i" as string]: i }}>
+                    <div key={g.title} className="erp-col min-w-0 rounded-xl p-2 transition-colors hover:bg-muted/40" style={{ ["--i" as string]: i }}>
                       <p className="mb-2 flex items-center gap-2.5 text-[0.95rem] font-bold"><span className="grid h-8 w-8 place-items-center rounded-lg bg-primary/10 text-primary"><Icon aria-hidden className="h-4 w-4" /></span>{g.title}</p>
-                      <ul className="space-y-0.5 border-l border-border pl-3">
+                      <ul className={cn(single ? "grid gap-x-4 gap-y-0.5 sm:grid-cols-2 xl:grid-cols-3" : "space-y-0.5 border-l border-border pl-3")}>
                         {g.links.map((l) => {
                           const fav = isFavorite(l.href);
                           const current = l.href === activeHref;
@@ -176,7 +209,7 @@ export function MegaNav({ direct, sections, activeHref, activeSection, hrefs, is
               </div>
             </div>
             {quick.length > 0 && (
-              <aside className="hidden w-64 shrink-0 rounded-xl border bg-muted/40 p-4 lg:block">
+              <aside className="erp-col hidden w-72 shrink-0 self-start rounded-2xl border bg-gradient-to-b from-primary/[0.06] to-muted/30 p-4 lg:block" style={{ ["--i" as string]: groups.length }}>
                 <p className="text-xs font-bold uppercase tracking-[0.14em] text-muted-foreground">Actions rapides</p>
                 <ul className="mt-3 space-y-1">
                   {quick.map(({ href, label, icon: Icon }) => (
@@ -192,6 +225,7 @@ export function MegaNav({ direct, sections, activeHref, activeSection, hrefs, is
             )}
           </div>
         </div>
+        </>
       )}
     </div>
   );
