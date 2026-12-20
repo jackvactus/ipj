@@ -7,7 +7,7 @@ import {
 } from "@/components/erp/screens/academics";
 import { CashSessionScreen, CollectPaymentScreen, PayrollScreen, TrialBalanceScreen } from "@/components/erp/screens/finance-ops";
 import { IntegrationsScreen, LibraryLoansScreen, ScanBadgeScreen } from "@/components/erp/screens/services";
-import { AccountsScreen, DataScreen, EstablishmentScreen, RolesScreen } from "@/components/erp/screens/settings";
+import { AccountsScreen, DataScreen, EstablishmentScreen, ImportScreen, RolesScreen } from "@/components/erp/screens/settings";
 
 type Params = Record<string, string | string[] | undefined>;
 type Screen = (p: { id: string; searchParams: Params }) => React.ReactNode | Promise<React.ReactNode>;
@@ -30,6 +30,7 @@ export const SPECIAL_PAGES: Record<string, Screen> = {
   "parametres/etablissement": () => <EstablishmentScreen />,
   "parametres/integrations": () => <IntegrationsScreen />,
   "parametres/donnees": () => <DataScreen />,
+  "parametres/importation": () => <ImportScreen />,
 };
 
 /** Accueil dédié d'un module (/erp/{module}). */

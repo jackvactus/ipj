@@ -1,4 +1,5 @@
 import { AccountsManager, type Account, type Candidate, type InvitationRow } from "@/components/erp/accounts-manager";
+import { ImportWizard } from "@/components/erp/import-wizard";
 import { EstablishmentForm } from "@/components/erp/establishment-form";
 import { PurgePanel } from "@/components/erp/purge-panel";
 import { RolesMatrix, type MatrixModule, type MatrixRole } from "@/components/erp/roles-matrix";
@@ -113,6 +114,17 @@ export async function DataScreen() {
     <>
       <ErpHeader eyebrow="Admin · Données" title="Données et réinitialisation" description="Videz l’établissement pour quitter la démonstration ou repartir de zéro. L’opération est tracée dans le journal d’audit." />
       <PurgePanel estId={est.id} code={est.code} name={est.name} admin={est.roles.includes("admin")} counts={counts} />
+    </>
+  );
+}
+
+export async function ImportScreen() {
+  const { est } = await requireErp();
+  return (
+    <>
+      <ErpHeader eyebrow="Admin · Données" title="Importation des données"
+        description="Chargez un fichier CSV, Excel, JSON ou un export SQL : GNOSIS associe les colonnes, vérifie chaque ligne et n'insère que les lignes valides dans la table choisie." />
+      <ImportWizard caps={est.caps} />
     </>
   );
 }
