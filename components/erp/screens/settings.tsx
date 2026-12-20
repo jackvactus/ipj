@@ -132,7 +132,7 @@ export async function EstablishmentScreen() {
   const { est } = await requireErp("establishment.manage");
   const supabase = await createClient();
   const [{ data: row }, { data: mods }] = await Promise.all([
-    supabase.from("establishments").select("name, code, kind, motto, address, city, phone, email, head_name, head_title, absence_threshold, library_penalty_per_day, discount_limit_percent").eq("id", est.id).single(),
+    supabase.from("establishments").select("name, code, kind, motto, address, city, country, phone, email, website, head_name, head_title, brand_color, currency, locale, timezone, reminder_steps, absence_threshold, absence_window_days, library_penalty_per_day, library_max_loans, discount_limit_percent").eq("id", est.id).single(),
     supabase.from("establishment_modules").select("module, enabled, erp_modules(label, phase, position)").eq("establishment_id", est.id),
   ]);
   const modules = ((mods ?? []) as unknown as { module: string; enabled: boolean; erp_modules: { label: string; phase: number; position: number } | null }[])

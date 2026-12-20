@@ -92,10 +92,39 @@ export async function saveEstablishment(form: FormData): Promise<ActionResult> {
   const { est, can } = await requireErp("establishment.manage");
   if (!can("establishment.manage")) return { ok: false, message: "Droit manquant." };
   const supabase = await createClient();
-  const fields = ["name", "motto", "address", "city", "phone", "email", "head_name", "head_title"] as const;
-  const values = Object.fromEntries(fields.map((f) => [f, String(form.get(f) ?? "").trim() || null]));
-  const numbers = { absence_threshold: form.get("absence_threshold"), library_penalty_per_day: form.get("library_penalty_per_day"), discount_limit_percent: form.get("discount_limit_percent") };
-  for (const [k, v] of Object.entries(numbers)) if (v !== null && String(v).trim() !== "") (values as Record<string, unknown>)[k] = Number(v);
+  const fields = ["name", "motto", "address", "city", "country", "phone", "email", "website", "head_name", "head_title", "kind", "brand_color", "currency", "locale", "timezone"] as const;
+  const values: Record<string, unknown> = Object.fromEntries(fields.map((field) => [field, String(form.get(field) ?? "").trim() || null]));
+  const ranges: Record<string, [number, number]> = {
+    absence_threshold: [1, 30], absence_window_days: [7, 180], library_penalty_per_day: [0, 1000000000], library_max_loans: [1, 20], discount_limit_percent: [0, 100],
+  };
+  for (const [field, [min, max]] of Object.entries(ranges)) {
+    const raw = String(form.get(field) ?? "").trim();
+    if (!raw) continue;
+    const value = Number(raw);
+    if (!Number.isInteger(value) || value < min || value > max) return { ok: false, message: `Valeur invalide pour « ${field} » (attendu : ${min} à ${max}).` };
+    values[field] = value;
+  }
+  if (!String(values.name ?? "").trim() || String(values.name).length > 160) return { ok: false, message: "Le nom de l’établissement est obligatoire (160 caractères maximum)." };
+  if (!String(values.country ?? "").trim() || !String(values.head_title ?? "").trim()) return { ok: false, message: "Le pays et le titre de signature sont obligatoires." };
+  if (!new Set(["XOF", "XAF", "GHS", "NGN", "USD", "EUR"]).has(String(values.currency ?? ""))) return { ok: false, message: "Choisissez une devise prise en charge." };
+  if (!/^#[0-9A-Fa-f]{6}$/.test(String(values.brand_color ?? ""))) return { ok: false, message: "La couleur doit être un code hexadécimal valide." };
+  if (values.website) {
+    try {
+      const website = new URL(String(values.website));
+      if (website.protocol !== "https:" && website.protocol !== "http:") throw new Error("scheme");
+    } catch { return { ok: false, message: "Saisissez une adresse de site valide, commençant par https:// ou http://." }; }
+  }
+  const timezones = new Set(["Africa/Lome", "Africa/Abidjan", "Africa/Dakar", "Africa/Accra", "Africa/Lagos", "Africa/Douala", "Europe/Paris", "UTC"]);
+  if (!timezones.has(String(values.timezone ?? ""))) return { ok: false, message: "Choisissez un fuseau horaire pris en charge." };
+  const kinds = new Set(["maternelle", "primaire", "secondaire", "superieur", "professionnel", "groupe"]);
+  if (!kinds.has(String(values.kind ?? ""))) return { ok: false, message: "Choisissez un type d’établissement valide." };
+  const locales = new Set(["fr-TG", "fr-FR", "en-GH", "en-NG"]);
+  if (!locales.has(String(values.locale ?? ""))) return { ok: false, message: "Choisissez une langue et région prises en charge." };
+  const reminders = String(form.get("reminder_steps") ?? "").split(/[,;\s]+/).filter(Boolean).map(Number);
+  if (reminders.length < 1 || reminders.length > 10 || reminders.some((value) => !Number.isInteger(value) || value < 1 || value > 365)) {
+    return { ok: false, message: "Les jours de relance doivent contenir entre 1 et 10 nombres compris entre 1 et 365." };
+  }
+  values.reminder_steps = Array.from(new Set(reminders)).sort((a, b) => a - b);
   const { error } = await supabase.from("establishments").update(values).eq("id", est.id);
   if (error) return { ok: false, message: explain(error) };
   const modules = form.getAll("modules").map(String);

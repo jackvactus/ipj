@@ -2,6 +2,7 @@
 
 import { Check, Monitor, Moon, Sparkles, Sun, Type } from "lucide-react";
 import { useTheme } from "next-themes";
+import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 
@@ -15,8 +16,8 @@ const PALETTES = [
   { id: "rose", name: "Corail", color: "#bd4f67", soft: "#faeaf0" },
 ] as const;
 
-type Preferences = { palette: string; density: "comfortable" | "compact"; font: "small" | "normal" | "large"; motion: boolean };
-const DEFAULTS: Preferences = { palette: "gnosis", density: "comfortable", font: "normal", motion: true };
+type Preferences = { palette: string; density: "comfortable" | "compact"; font: "small" | "normal" | "large"; motion: boolean; refresh: "off" | "1" | "5" | "15" };
+const DEFAULTS: Preferences = { palette: "gnosis", density: "comfortable", font: "normal", motion: true, refresh: "off" };
 
 function applyPreferences(preferences: Preferences) {
   const root = document.documentElement;
@@ -34,6 +35,7 @@ function readPreferences(): Preferences {
       density: stored?.density === "compact" ? "compact" : "comfortable",
       font: stored?.font === "small" || stored?.font === "large" ? stored.font : "normal",
       motion: stored?.motion !== false,
+      refresh: stored?.refresh === "1" || stored?.refresh === "5" || stored?.refresh === "15" ? stored.refresh : "off",
     };
   } catch {
     return DEFAULTS;
@@ -41,12 +43,25 @@ function readPreferences(): Preferences {
 }
 
 export function AppearanceBootstrap() {
+  const router = useRouter();
+  const pathname = usePathname();
   useEffect(() => {
-    const sync = () => applyPreferences(readPreferences());
+    let timer: ReturnType<typeof setInterval> | undefined;
+    const sync = () => {
+      const preferences = readPreferences();
+      applyPreferences(preferences);
+      if (timer) clearInterval(timer);
+      const isDashboard = pathname === "/erp" || pathname === "/erp/analytique";
+      const minutes = preferences.refresh === "off" ? 0 : Number(preferences.refresh);
+      if (isDashboard && minutes > 0) timer = setInterval(() => router.refresh(), minutes * 60_000);
+    };
     sync();
     window.addEventListener("gnosis:appearance", sync);
-    return () => window.removeEventListener("gnosis:appearance", sync);
-  }, []);
+    return () => {
+      if (timer) clearInterval(timer);
+      window.removeEventListener("gnosis:appearance", sync);
+    };
+  }, [pathname, router]);
   return null;
 }
 
@@ -136,6 +151,9 @@ export function AppearanceControls() {
             {([{ id: "small", label: "Petite" }, { id: "normal", label: "Normale" }, { id: "large", label: "Grande" }] as const).map((item) => <button key={item.id} type="button" onClick={() => save({ font: item.id })} aria-pressed={mounted && preferences.font === item.id} className={cn("rounded-lg border px-2 py-2.5 text-sm font-semibold transition-colors", mounted && preferences.font === item.id ? "border-primary bg-accent text-accent-foreground" : "bg-background hover:bg-muted")}>{item.label}</button>)}
           </div></fieldset>
         </div>
+        <fieldset className="mt-5"><legend className="mb-2 text-sm font-bold">Actualisation du tableau de bord</legend><div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {([{ id: "off", label: "Désactivée" }, { id: "1", label: "Chaque minute" }, { id: "5", label: "Toutes les 5 min" }, { id: "15", label: "Toutes les 15 min" }] as const).map((item) => <button key={item.id} type="button" onClick={() => save({ refresh: item.id })} aria-pressed={mounted && preferences.refresh === item.id} className={cn("rounded-lg border px-2 py-2.5 text-xs font-semibold transition-colors sm:text-sm", mounted && preferences.refresh === item.id ? "border-primary bg-accent text-accent-foreground" : "bg-background hover:bg-muted")}>{item.label}</button>)}
+        </div><p className="mt-2 text-xs text-muted-foreground">S’applique aux tableaux de bord. Laissez cette option désactivée pendant une saisie.</p></fieldset>
         <label className="mt-5 flex cursor-pointer items-center justify-between gap-3 rounded-xl border bg-background px-4 py-3">
           <span><span className="block text-sm font-bold">Animations discrètes</span><span className="block text-xs text-muted-foreground">Désactivez les transitions décoratives si vous le souhaitez.</span></span>
           <input type="checkbox" checked={preferences.motion} onChange={(event) => save({ motion: event.target.checked })} className="h-5 w-5 accent-primary" />
