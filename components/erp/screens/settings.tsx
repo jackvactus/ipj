@@ -1,3 +1,7 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { ArrowUpRight, Building2, Database, FileUp, KeyRound, Palette, PlugZap, ScrollText, Users } from "lucide-react";
+import { AppearanceControls } from "@/components/erp/appearance-controls";
 import { AccountsManager, type Account, type Candidate, type InvitationRow } from "@/components/erp/accounts-manager";
 import { ImportWizard } from "@/components/erp/import-wizard";
 import { EstablishmentForm } from "@/components/erp/establishment-form";
@@ -9,6 +13,51 @@ import { MODULES } from "@/lib/erp/modules";
 import { createClient } from "@/lib/supabase/server";
 
 const EXTRA_MODULES: Record<string, string> = { analytique: "Tableaux de bord et analyses", integrations: "API et paiements en ligne", parametres: "Administration" };
+
+const SETTINGS_LINKS = [
+  { slug: "apparence", title: "Apparence", description: "Palette, thème, taille du texte et animations.", icon: Palette, cap: "settings.manage", tone: "bg-violet-500/10 text-violet-700 dark:text-violet-300" },
+  { slug: "etablissement", title: "Établissement et modules", description: "Coordonnées, identité et modules activés.", icon: Building2, cap: "establishment.manage", tone: "bg-primary/10 text-primary" },
+  { slug: "comptes", title: "Comptes et invitations", description: "Accès du personnel, des élèves et des familles.", icon: Users, cap: "settings.manage", tone: "bg-success/10 text-success" },
+  { slug: "roles", title: "Rôles et permissions", description: "Contrôlez les accès aux fonctions de l’ERP.", icon: KeyRound, cap: "settings.manage", tone: "bg-highlight/20 text-foreground" },
+  { slug: "audit", title: "Journal d’audit", description: "Consultez les opérations sensibles et leur historique.", icon: ScrollText, cap: "audit.view", tone: "bg-warning/10 text-warning" },
+  { slug: "integrations", title: "API et paiements en ligne", description: "Gérez les connexions avec vos services externes.", icon: PlugZap, cap: "integrations.manage", tone: "bg-cyan-500/10 text-cyan-700 dark:text-cyan-300" },
+  { slug: "importation", title: "Importation des données", description: "Importez les listes et données de votre établissement.", icon: FileUp, cap: "settings.manage", tone: "bg-orange-500/10 text-orange-700 dark:text-orange-300" },
+  { slug: "donnees", title: "Données et réinitialisation", description: "Suivez les données et les opérations de réinitialisation.", icon: Database, cap: "establishment.manage", tone: "bg-destructive/10 text-destructive" },
+];
+
+export async function SettingsHomeScreen() {
+  const { est, staff } = await requireErp();
+  if (!staff) redirect("/erp/famille");
+  const links = SETTINGS_LINKS.filter((item) => est.caps.includes(item.cap));
+  return (
+    <>
+      <ErpHeader eyebrow="Administration · Centre de contrôle" title="Paramètres de l’établissement"
+        description="Personnalisez votre espace et pilotez les accès, les modules et les données de l’établissement." />
+      <div className="mb-5 grid gap-3 sm:grid-cols-3">
+        {[
+          { label: "Établissement", value: est.name, hint: est.year?.label ? `Année scolaire ${est.year.label}` : "Configuration générale" },
+          { label: "Votre rôle", value: est.roles.length ? est.roles.join(" · ") : "Membre", hint: "Droits appliqués à votre compte" },
+          { label: "Modules activés", value: String(est.modules.length), hint: "Fonctions disponibles dans votre espace" },
+        ].map((item) => <div key={item.label} className="rounded-2xl border bg-card p-4 shadow-soft sm:p-5"><p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{item.label}</p><p className="mt-2 truncate text-lg font-extrabold">{item.value}</p><p className="mt-1 text-xs text-muted-foreground">{item.hint}</p></div>)}
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {links.map(({ slug, title, description, icon: Icon, tone }, index) => (
+          <Link key={slug} href={`/erp/parametres/${slug}`} style={{ ["--i" as string]: index }} className="stagger group relative flex min-h-40 flex-col rounded-2xl border bg-card p-5 shadow-soft transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-lift">
+            <span className={`grid h-11 w-11 place-items-center rounded-xl ${tone}`}><Icon aria-hidden className="h-5 w-5" /></span>
+            <span className="mt-4 flex items-center justify-between gap-2 font-bold"><span>{title}</span><ArrowUpRight aria-hidden className="h-4 w-4 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary" /></span>
+            <span className="mt-1 text-sm leading-relaxed text-muted-foreground">{description}</span>
+          </Link>
+        ))}
+      </div>
+      {links.length === 0 && <p className="rounded-xl border border-dashed bg-card p-8 text-center text-sm text-muted-foreground">Aucun réglage n’est disponible pour votre rôle.</p>}
+    </>
+  );
+}
+
+export async function AppearanceScreen() {
+  await requireErp("settings.manage");
+  return <><ErpHeader eyebrow="Administration · Personnalisation" title="Apparence" description="Adaptez l’interface de GNOSIS à votre établissement et à vos préférences de lecture." /><AppearanceControls /></>;
+}
 
 export async function RolesScreen() {
   const { est, can } = await requireErp("settings.manage");

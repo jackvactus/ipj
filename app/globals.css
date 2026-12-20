@@ -94,6 +94,30 @@
     --chart-4: 8 65% 57%;
   }
 
+  /* Palettes sélectionnables dans Administration → Apparence. */
+  :root[data-palette="forest"] { --primary: 155 67% 31%; --primary-foreground: 0 0% 100%; --accent: 150 44% 92%; --accent-foreground: 155 70% 22%; --ring: 155 67% 38%; }
+  :root.dark[data-palette="forest"] { --primary: 153 58% 55%; --primary-foreground: 160 45% 8%; --accent: 155 31% 18%; --accent-foreground: 150 65% 82%; --ring: 153 58% 55%; }
+  :root[data-palette="violet"] { --primary: 258 52% 49%; --primary-foreground: 0 0% 100%; --accent: 258 55% 94%; --accent-foreground: 258 55% 31%; --ring: 258 52% 52%; }
+  :root.dark[data-palette="violet"] { --primary: 258 78% 72%; --primary-foreground: 258 40% 10%; --accent: 258 32% 21%; --accent-foreground: 258 85% 87%; --ring: 258 78% 72%; }
+  :root[data-palette="gold"] { --primary: 39 85% 39%; --primary-foreground: 0 0% 100%; --accent: 41 83% 91%; --accent-foreground: 37 85% 25%; --ring: 39 85% 43%; }
+  :root.dark[data-palette="gold"] { --primary: 42 88% 62%; --primary-foreground: 35 55% 10%; --accent: 39 32% 20%; --accent-foreground: 42 90% 82%; --ring: 42 88% 62%; }
+  :root[data-palette="teal"] { --primary: 184 91% 29%; --primary-foreground: 0 0% 100%; --accent: 183 54% 92%; --accent-foreground: 184 87% 22%; --ring: 184 91% 35%; }
+  :root.dark[data-palette="teal"] { --primary: 183 72% 55%; --primary-foreground: 184 55% 8%; --accent: 184 34% 19%; --accent-foreground: 183 80% 82%; --ring: 183 72% 55%; }
+  :root[data-palette="rose"] { --primary: 345 54% 47%; --primary-foreground: 0 0% 100%; --accent: 344 62% 94%; --accent-foreground: 345 54% 30%; --ring: 345 54% 51%; }
+  :root.dark[data-palette="rose"] { --primary: 345 72% 68%; --primary-foreground: 345 45% 10%; --accent: 345 32% 21%; --accent-foreground: 345 80% 86%; --ring: 345 72% 68%; }
+
+  :root[data-font-size="small"] { font-size: 93.75%; }
+  :root[data-font-size="large"] { font-size: 106.25%; }
+
+  html[data-motion="false"] *,
+  html[data-motion="false"] *::before,
+  html[data-motion="false"] *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
   * {
     @apply border-border;
   }
@@ -390,6 +414,19 @@
     background-image:
       radial-gradient(24rem 18rem at 120% -8%, hsl(202 89% 42% / 0.5), transparent 68%),
       radial-gradient(20rem 16rem at -30% 106%, hsl(var(--highlight) / 0.16), transparent 66%);
+  }
+
+  .erp-sidebar {
+    background:
+      radial-gradient(28rem 16rem at 0% 0%, hsl(var(--primary) / 0.045), transparent 70%),
+      hsl(var(--card));
+  }
+
+  html[data-density="compact"] .erp-sidebar nav a,
+  html[data-density="compact"] .erp-sidebar nav button {
+    min-height: 2.25rem;
+    padding-top: 0.35rem;
+    padding-bottom: 0.35rem;
   }
 
   /* Défilement sans barre visible : la molette et le tactile continuent de fonctionner. */

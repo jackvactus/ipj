@@ -10,6 +10,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { Kente } from "@/components/erp/kente";
 import { Logo, LogoMark } from "@/components/erp/logo";
+import { AppearanceBootstrap } from "@/components/erp/appearance-controls";
 import { InstallButton } from "@/components/pwa/install";
 import { CommandPalette, type SearchEntry } from "@/components/student/command-palette";
 import { ThemeMenuItem, ThemeToggle } from "@/components/theme-toggle";
@@ -52,15 +53,15 @@ function Sidebar({ groups, establishments, current, user, onNavigate }: {
   let section = "";
 
   return (
-    <div className="flex h-full flex-col">
-      <div className="px-5 pb-3 pt-5">
-        <Link href="/erp" onClick={onNavigate} className="block text-[17px]"><Logo /></Link>
+    <div className="erp-sidebar flex h-full flex-col">
+      <div className="px-4 pb-3 pt-4">
+        <Link href="/erp" onClick={onNavigate} className="flex min-h-[4.5rem] items-center rounded-2xl border bg-card px-3 py-2.5 text-[17px] shadow-soft transition-all hover:border-primary/30 hover:shadow-lift"><Logo /></Link>
       </div>
       <div className="px-3">
         <DropdownMenu>
           <DropdownMenuTrigger asChild disabled={establishments.length < 2}>
-            <button type="button" className="flex w-full items-center gap-3 rounded-lg border bg-background px-3 py-2 text-left transition-colors hover:border-primary/40 disabled:cursor-default">
-              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-ink text-[11px] font-bold tracking-wide text-ink-foreground">{current.code.slice(0, 4)}</span>
+            <button type="button" className="flex w-full items-center gap-3 rounded-xl border bg-background px-3 py-3 text-left shadow-sm transition-all hover:border-primary/40 hover:bg-accent/40 disabled:cursor-default">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary text-[11px] font-extrabold tracking-wide text-primary-foreground shadow-soft">{current.code.slice(0, 4)}</span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-bold leading-tight">{current.name}</span>
                 <span className="block truncate text-xs text-muted-foreground">{current.year ? `Année ${current.year}` : "Aucune année en cours"}</span>
@@ -78,36 +79,37 @@ function Sidebar({ groups, establishments, current, user, onNavigate }: {
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
-      <nav aria-label="Menu principal" className="mt-3 flex-1 overflow-y-auto px-3 pb-4">
+      <nav aria-label="Menu principal" className="no-scrollbar mt-4 flex-1 overflow-y-auto px-3 pb-5">
         {groups.map((g) => {
           const Icon = ICONS[g.icon];
           const header = g.section !== section ? (section = g.section) : null;
           const single = g.links.length === 1;
           const isOpen = open[g.title];
+          const groupActive = g.links.some((link) => link.href === best);
           return (
             <div key={g.title}>
-              {header && <p className="mb-1 mt-4 px-3 text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground first:mt-0">{header}</p>}
+              {header && <p className="mb-2 mt-5 flex items-center gap-2 px-3 text-[10px] font-extrabold uppercase tracking-[0.18em] text-muted-foreground first:mt-0"><span className="h-px flex-1 bg-border" />{header}<span className="h-px flex-1 bg-border" /></p>}
               {single ? (
                 <Link href={g.links[0].href} onClick={onNavigate} aria-current={best === g.links[0].href ? "page" : undefined}
-                  className={cn("group relative flex items-center gap-3 rounded-md px-3 py-2 text-[0.94rem] font-medium transition-colors", best === g.links[0].href ? "bg-accent font-bold text-accent-foreground" : "text-foreground/80 hover:bg-muted hover:text-foreground")}>
-                  {best === g.links[0].href && <span aria-hidden className="absolute inset-y-1.5 left-0 w-[3px] rounded-full bg-highlight" />}
-                  <Icon aria-hidden className="h-[18px] w-[18px] shrink-0 opacity-80" /> {g.title}
+                  className={cn("group relative flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-[0.94rem] font-semibold transition-[background,color,box-shadow,transform] duration-200 hover:translate-x-0.5", best === g.links[0].href ? "bg-accent font-bold text-accent-foreground shadow-sm ring-1 ring-primary/10" : "text-foreground/80 hover:bg-muted hover:text-foreground")}>
+                  {best === g.links[0].href && <span aria-hidden className="absolute inset-y-2 left-0 w-1 rounded-full bg-primary" />}
+                  <span className={cn("grid h-8 w-8 shrink-0 place-items-center rounded-lg transition-colors", best === g.links[0].href ? "bg-primary/10 text-primary" : "bg-muted/70 text-muted-foreground group-hover:bg-background group-hover:text-primary")}><Icon aria-hidden className="h-[17px] w-[17px]" /></span> {g.title}
                 </Link>
               ) : (
                 <>
                   <button type="button" onClick={() => setOpen((o) => ({ ...o, [g.title]: !o[g.title] }))} aria-expanded={isOpen}
-                    className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-[0.94rem] font-medium text-foreground/80 transition-colors hover:bg-muted hover:text-foreground">
-                    <Icon aria-hidden className="h-[18px] w-[18px] shrink-0 opacity-80" />
+                    className={cn("group flex min-h-11 w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[0.94rem] font-semibold transition-[background,color,transform] duration-200 hover:translate-x-0.5 hover:bg-muted hover:text-foreground", groupActive ? "bg-accent/70 text-accent-foreground" : "text-foreground/80")}>
+                    <span className={cn("grid h-8 w-8 shrink-0 place-items-center rounded-lg transition-colors", groupActive ? "bg-primary/10 text-primary" : "bg-muted/70 text-muted-foreground group-hover:text-primary")}><Icon aria-hidden className="h-[17px] w-[17px]" /></span>
                     <span className="flex-1 truncate">{g.title}</span>
                     <ChevronDown aria-hidden className={cn("h-4 w-4 opacity-50 transition-transform", isOpen && "rotate-180")} />
                   </button>
                   <div className={cn("grid transition-[grid-template-rows] duration-300 ease-out", isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}>
-                    <ul className="ml-[1.35rem] overflow-hidden border-l pl-3">
+                    <ul className="ml-4 overflow-hidden border-l-2 border-primary/15 py-1 pl-3">
                       {g.links.map((l) => (
                         <li key={l.href}>
                           <Link href={l.href} onClick={onNavigate} tabIndex={isOpen ? undefined : -1} aria-current={best === l.href ? "page" : undefined}
-                            className={cn("relative block truncate rounded-md px-2.5 py-1.5 text-sm transition-colors", best === l.href ? "bg-accent font-bold text-accent-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground")}>
-                            {best === l.href && <span aria-hidden className="absolute -left-[13.5px] inset-y-1.5 w-[3px] rounded-full bg-highlight" />}
+                            className={cn("relative block min-h-9 truncate rounded-lg px-3 py-2 text-sm transition-[background,color,transform] duration-200 hover:translate-x-0.5", best === l.href ? "bg-accent font-bold text-accent-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground")}>
+                            {best === l.href && <span aria-hidden className="absolute -left-[14.5px] inset-y-2 w-[3px] rounded-full bg-primary" />}
                             {l.label}
                           </Link>
                         </li>
@@ -120,15 +122,15 @@ function Sidebar({ groups, establishments, current, user, onNavigate }: {
           );
         })}
       </nav>
-      <div className="border-t p-3">
-        <div className="flex items-center gap-3 rounded-lg border bg-background p-2.5">
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground">{initials(user.name)}</span>
+      <div className="border-t bg-muted/20 p-3">
+        <div className="flex items-center gap-3 rounded-xl border bg-card p-3 shadow-sm">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary text-xs font-extrabold text-primary-foreground shadow-soft">{initials(user.name)}</span>
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-bold leading-tight">{user.name}</span>
             <span className="block truncate font-mono text-[11px] text-muted-foreground">{user.role}</span>
           </span>
         </div>
-        <p className="mt-2 px-1 text-[11px] text-muted-foreground">GNOSIS · INOV AFRIK · Lomé</p>
+        <p className="mt-2 px-1 text-center text-[10px] font-semibold tracking-wide text-muted-foreground">GNOSIS · INOV AFRIK</p>
       </div>
       <Kente seed={current.code} height={6} />
     </div>
@@ -204,7 +206,8 @@ export function ErpShell({ groups, establishments, current, user, search, notice
   const sidebar = <Sidebar groups={groups} establishments={establishments} current={current} user={user} onNavigate={() => setMenu(false)} />;
 
   return (
-    <div className="min-h-dvh bg-background lg:grid lg:grid-cols-[17.5rem_minmax(0,1fr)]">
+    <div className="min-h-dvh bg-background lg:grid lg:grid-cols-[18.5rem_minmax(0,1fr)] xl:grid-cols-[19rem_minmax(0,1fr)]">
+      <AppearanceBootstrap />
       <aside className="sticky top-0 hidden h-dvh border-r bg-card lg:block">{sidebar}</aside>
       <Sheet open={menu} onOpenChange={setMenu}>
         <SheetContent side="left" className="w-80 max-w-[88vw] p-0"><SheetTitle className="sr-only">Menu</SheetTitle>{sidebar}</SheetContent>

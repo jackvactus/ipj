@@ -7,7 +7,7 @@ import {
 } from "@/components/erp/screens/academics";
 import { CashSessionScreen, CollectPaymentScreen, PayrollScreen, TrialBalanceScreen } from "@/components/erp/screens/finance-ops";
 import { IntegrationsScreen, LibraryLoansScreen, ScanBadgeScreen } from "@/components/erp/screens/services";
-import { AccountsScreen, DataScreen, EstablishmentScreen, ImportScreen, RolesScreen } from "@/components/erp/screens/settings";
+import { AccountsScreen, AppearanceScreen, DataScreen, EstablishmentScreen, ImportScreen, RolesScreen, SettingsHomeScreen } from "@/components/erp/screens/settings";
 
 type Params = Record<string, string | string[] | undefined>;
 type Screen = (p: { id: string; searchParams: Params }) => React.ReactNode | Promise<React.ReactNode>;
@@ -26,6 +26,7 @@ export const SPECIAL_PAGES: Record<string, Screen> = {
   "securite/scan": () => <ScanBadgeScreen />,
   "bibliotheque/prets": () => <LibraryLoansScreen />,
   "parametres/roles": () => <RolesScreen />,
+  "parametres/apparence": () => <AppearanceScreen />,
   "parametres/comptes": () => <AccountsScreen />,
   "parametres/etablissement": () => <EstablishmentScreen />,
   "parametres/integrations": () => <IntegrationsScreen />,
@@ -35,6 +36,7 @@ export const SPECIAL_PAGES: Record<string, Screen> = {
 
 /** Accueil dédié d'un module (/erp/{module}). */
 export const SPECIAL_ROOTS: Record<string, (p: { searchParams: Params }) => React.ReactNode | Promise<React.ReactNode>> = {
+  parametres: () => <SettingsHomeScreen />,
   admissions: () => <AdmissionsPipelineScreen />,
   "emplois-du-temps": ({ searchParams }) => <TimetableScreen searchParams={searchParams} />,
   paie: () => <PayrollScreen />,
