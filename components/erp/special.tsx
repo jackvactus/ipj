@@ -11,6 +11,7 @@ import { AccountsScreen, AppearanceScreen, BackupScreen, DataScreen, Establishme
 import { SiteScreen } from "@/components/erp/screens/site";
 import { DiagnosticScreen } from "@/components/erp/screens/diagnostic";
 import { MediathequeScreen } from "@/components/erp/screens/mediatheque";
+import { DocumentSettingsScreen, ExpenseScreen, InvoiceDocumentScreen, JournalEntryScreen, QuoteScreen, ReceiptScreen, StatementScreen } from "@/components/erp/screens/finance-documents";
 
 type Params = Record<string, string | string[] | undefined>;
 type Screen = (p: { id: string; searchParams: Params }) => React.ReactNode | Promise<React.ReactNode>;
@@ -26,10 +27,17 @@ export const SPECIAL_PAGES: Record<string, Screen> = {
   "finances/encaisser": ({ searchParams }) => <CollectPaymentScreen searchParams={searchParams} />,
   "finances/caisse": () => <CashSessionScreen />,
   "finances/balance": () => <TrialBalanceScreen />,
+  "finances/factures/:id": ({ id, searchParams }) => <InvoiceDocumentScreen id={id} searchParams={searchParams} />,
+  "finances/paiements/:id": ({ id }) => <ReceiptScreen id={id} />,
+  "finances/devis/:id": ({ id, searchParams }) => <QuoteScreen id={id} edit={searchParams.modifier === "1"} />,
+  "finances/ecritures/:id": ({ id }) => <JournalEntryScreen id={id} />,
+  "finances/depenses/:id": ({ id, searchParams }) => <ExpenseScreen id={id} searchParams={searchParams} />,
+  "finances/releves": ({ searchParams }) => <StatementScreen searchParams={searchParams} />,
   "securite/scan": () => <ScanBadgeScreen />,
   "bibliotheque/prets": () => <LibraryLoansScreen />,
   "parametres/roles": () => <RolesScreen />,
   "parametres/apparence": () => <AppearanceScreen />,
+  "parametres/documents": () => <DocumentSettingsScreen />,
   "parametres/comptes": () => <AccountsScreen />,
   "parametres/etablissement": () => <EstablishmentScreen />,
   "parametres/integrations": () => <IntegrationsScreen />,

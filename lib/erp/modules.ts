@@ -36,11 +36,11 @@ export const MODULES: ErpModule[] = [
     { slug: "appreciations", label: "Appréciations", caps: ["grades.validate", "grades.publish"] }, { slug: "baremes", label: "Barèmes", caps: ["grades.validate"] }] },
   { code: "finances", label: "Finances", icon: "finance", group: "Gestion", caps: ["finance.collect", "finance.invoice", "finance.accounting", "finance.configure", "finance.refund"], pages: [
     { slug: "encaisser", label: "Encaisser", caps: ["finance.collect"] }, { slug: "caisse", label: "Caisse du jour", caps: ["finance.collect", "finance.accounting"] },
-    { slug: "factures", label: "Factures", caps: ["finance.invoice", "finance.accounting", "finance.collect"] }, { slug: "paiements", label: "Paiements", caps: ["finance.collect", "finance.accounting"] },
-    { slug: "relances", label: "Impayés et relances", caps: ["finance.invoice", "finance.accounting"] }, { slug: "frais", label: "Types de frais", caps: ["finance.configure"] },
+    { slug: "factures", label: "Factures", caps: ["finance.invoice", "finance.accounting", "finance.collect"] }, { slug: "devis", label: "Devis", caps: ["finance.invoice", "finance.accounting"], hint: "Propositions chiffrées, transformées en factures" }, { slug: "paiements", label: "Paiements", caps: ["finance.collect", "finance.accounting"] },
+    { slug: "relances", label: "Impayés et relances", caps: ["finance.invoice", "finance.accounting"] }, { slug: "releves", label: "Relevés de compte", caps: ["finance.invoice", "finance.collect", "finance.accounting"], hint: "Factures, règlements et solde d’un élève" }, { slug: "frais", label: "Types de frais", caps: ["finance.configure"] },
     { slug: "echeanciers", label: "Échéanciers", caps: ["finance.configure"] }, { slug: "tranches", label: "Tranches des échéanciers", caps: ["finance.configure"] },
     { slug: "bourses", label: "Bourses et remises", caps: ["finance.configure"] }, { slug: "depenses", label: "Dépenses", caps: ["finance.accounting"] },
-    { slug: "budgets", label: "Budgets", caps: ["finance.accounting"] }, { slug: "balance", label: "Balance et journal", caps: ["finance.accounting"] },
+    { slug: "budgets", label: "Budgets", caps: ["finance.accounting"] }, { slug: "balance", label: "Balance et journal", caps: ["finance.accounting"] }, { slug: "ecritures", label: "Écritures comptables", caps: ["finance.accounting"], hint: "Pièces comptables et opérations diverses" },
     { slug: "comptes", label: "Plan comptable", caps: ["finance.accounting"] }, { slug: "centres", label: "Centres de coût", caps: ["finance.accounting"] },
     { slug: "remboursements", label: "Remboursements", caps: ["finance.refund", "finance.accounting"] }] },
   { code: "rh", label: "Ressources humaines", icon: "hr", group: "Gestion", caps: ["hr.manage"], pages: [
@@ -81,6 +81,7 @@ export const MODULES: ErpModule[] = [
   { code: "parametres", label: "Administration", icon: "settings", group: "Administration", caps: ["settings.manage", "establishment.manage", "audit.view", "integrations.manage"], pages: [
     { slug: "", label: "Vue d'ensemble", hint: "Réglages, état de la configuration, activité" },
     { slug: "apparence", label: "Apparence", caps: ["settings.manage"], hint: "Thème, palette et confort de lecture" },
+    { slug: "documents", label: "Factures, devis et reçus", caps: ["establishment.manage"], hint: "Logo, mentions légales, banque" },
     { slug: "etablissement", label: "Établissement et modules", caps: ["establishment.manage"] }, { slug: "comptes", label: "Comptes et invitations", caps: ["settings.manage"] },
     { slug: "roles", label: "Rôles et permissions", caps: ["settings.manage"] }, { slug: "audit", label: "Journal d'audit", caps: ["audit.view"] },
     { slug: "integrations", label: "API et paiements en ligne", caps: ["integrations.manage"] }, { slug: "champs", label: "Champs personnalisés", caps: ["settings.manage"] },

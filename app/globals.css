@@ -1123,9 +1123,40 @@ html[data-splash="off"] .splash {
   }
 }
 
+/* Documents financiers : couleurs conservées à l'impression, une feuille A4 nette. */
+.doc-sheet {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
 @media print {
   .no-print {
     display: none !important;
+  }
+
+  @page {
+    size: A4;
+    margin: 10mm;
+  }
+
+  body:has(.doc-print) main#contenu {
+    padding: 0 !important;
+  }
+
+  body:has(.doc-print) main#contenu > :not(.doc-print):not(:has(.doc-print)) {
+    display: none !important;
+  }
+
+  .doc-sheet {
+    max-width: none !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .doc-sheet tr,
+  .doc-sheet dl {
+    break-inside: avoid;
   }
 
   body {

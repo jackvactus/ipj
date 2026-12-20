@@ -59,6 +59,7 @@ export const COLUMN_LABELS: Record<string, string> = {
   unit_amount: "Prix unitaire", net_amount: "Net", exemption_amount: "Exonération", discount_amount: "Remise", scholarship_amount: "Bourse", choice: "Choix",
   remark: "Appréciation", created_at: "Créé le", updated_at: "Modifié le", visible_to_teachers: "Visible des enseignants", other_establishment: "Autre établissement",
   verify_token: "Code de vérification", content_hash: "Empreinte", prefix: "Préfixe", scopes: "Accès", last_used_at: "Dernière utilisation", template: "Modèle",
+  client_name: "Destinataire", client_phone: "Téléphone du client", client_email: "Email du client", client_address: "Adresse du client", valid_until: "Valable jusqu'au", source_type: "Origine",
   sent_at: "Envoyé le", not_before: "Pas avant", attempts: "Essais", last_error: "Dernière erreur", read_at: "Lu le", trial_ends_on: "Fin d'essai",
 };
 
@@ -81,7 +82,7 @@ export const VALUE_LABELS: Record<string, string> = {
   maternelle: "Maternelle", primaire: "Primaire", secondaire: "Secondaire", superieur: "Supérieur", professionnel: "Professionnel", groupe: "Groupe scolaire",
   classroom: "Salle de classe", lab: "Laboratoire", computer: "Salle informatique", gym: "Terrain de sport", library: "Bibliothèque",
   tuition: "Scolarité", registration: "Inscription", transport: "Transport", canteen: "Cantine", boarding: "Internat",
-  scholarship: "Bourse", discount: "Remise", exemption: "Exonération", invoice: "Facture", credit_note: "Avoir",
+  scholarship: "Bourse", discount: "Remise", exemption: "Exonération", invoice: "Facture", credit_note: "Avoir", invoiced: "Facturé", manual: "Saisie manuelle",
   cash: "Espèces", bank: "Virement", cheque: "Chèque", mobile_money: "Mobile Money", card: "Carte",
   yas: "Yas (Togocom)", moov: "Moov Africa", orange: "Orange Money", wave: "Wave", mtn: "MTN MoMo", autre: "Autre",
   income: "Recette", expense: "Dépense", asset: "Actif", liability: "Passif", cdi: "CDI", cdd: "CDD", vacataire: "Vacataire", stage: "Stage", prestation: "Prestation",

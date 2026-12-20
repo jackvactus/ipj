@@ -1,14 +1,14 @@
 "use client";
 
 import {
-  ArrowUpRight, Building2, CheckCircle2, Circle, Database, FileUp, Globe, HardDriveDownload, History, KeyRound, ListPlus, Palette, PlugZap, ScrollText, Search, Users, X,
+  ArrowUpRight, Building2, CheckCircle2, Circle, Database, FileText, FileUp, Globe, HardDriveDownload, History, KeyRound, ListPlus, Palette, PlugZap, ScrollText, Search, Users, X,
 } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { normalize, relative } from "@/components/erp/navbar/model";
 import { cn } from "@/lib/utils";
 
-const ICONS = { apparence: Palette, etablissement: Building2, comptes: Users, roles: KeyRound, audit: ScrollText, integrations: PlugZap, importation: FileUp, sauvegardes: HardDriveDownload, site: Globe, donnees: Database, champs: ListPlus } as const;
+const ICONS = { documents: FileText, apparence: Palette, etablissement: Building2, comptes: Users, roles: KeyRound, audit: ScrollText, integrations: PlugZap, importation: FileUp, sauvegardes: HardDriveDownload, site: Globe, donnees: Database, champs: ListPlus } as const;
 
 export type SettingsLink = { slug: keyof typeof ICONS; title: string; description: string; tone: string; group: string; keywords: string };
 export type SetupStep = { label: string; done: boolean; href: string; hint: string };
