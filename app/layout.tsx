@@ -5,6 +5,7 @@ import { ServiceWorker } from "@/components/pwa/install";
 import { Splash } from "@/components/splash";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
+import { APPEARANCE_BOOT } from "@/lib/appearance";
 import { INSTALL_CAPTURE, THEME_COLORS } from "@/lib/pwa";
 import { SITE } from "@/lib/site";
 import "./globals.css";
@@ -53,6 +54,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="fr" suppressHydrationWarning className={`${sans.variable} ${display.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: INSTALL_CAPTURE }} />
+        <script dangerouslySetInnerHTML={{ __html: APPEARANCE_BOOT }} />
       </head>
       <body className="font-sans">
         <Splash />

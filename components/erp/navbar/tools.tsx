@@ -319,7 +319,8 @@ export const SHORTCUTS: { keys: string[]; label: string }[] = [
   { keys: ["Ctrl", "K"], label: "Rechercher un écran, une action" }, { keys: ["/"], label: "Rechercher" }, { keys: ["N"], label: "Menu « Nouveau »" },
   { keys: ["G", "D"], label: "Tableau de bord" }, { keys: ["G", "F"], label: "Favoris" }, { keys: ["G", "N"], label: "Notifications" },
   { keys: ["G", "P"], label: "Paramètres" }, { keys: ["G", "C"], label: "Comptes et utilisateurs" }, { keys: ["G", "S"], label: "Sauvegardes" },
-  { keys: ["G", "A"], label: "Apparence" }, { keys: ["G", "R"], label: "Actualiser les données" }, { keys: ["Alt", "1…9"], label: "Ouvrir le favori n°" },
+  { keys: ["G", "A"], label: "Apparence" }, { keys: ["G", "R"], label: "Actualiser les données" }, { keys: ["G", "M"], label: "Médiathèque" },
+  { keys: ["G", "B"], label: "Menu en haut ou sur le côté" }, { keys: ["["], label: "Réduire ou déplier la barre latérale" }, { keys: ["Alt", "1…9"], label: "Ouvrir le favori n°" },
   { keys: ["⇧", "F"], label: "Plein écran" }, { keys: ["⇧", "D"], label: "Thème clair ou sombre" }, { keys: ["?"], label: "Afficher cette aide" }, { keys: ["Échap"], label: "Fermer un menu" },
 ];
 

@@ -1,99 +1,48 @@
 "use client";
 
 import {
-  Check, Contrast, Download, LayoutDashboard, Maximize, Monitor, Moon, MousePointerClick, Navigation, Paintbrush, PanelTop, Pipette, RotateCcw, Sparkles, Square, Sun, Type, Upload,
+  BookOpenText, Check, Clock3, Contrast, Download, Grip, LayoutDashboard, Link2, Maximize, Monitor, Moon, MousePointerClick, Navigation, Paintbrush, PanelLeft, PanelTop, Pipette,
+  RotateCcw, Search, Shuffle, Sparkles, Square, Sun, Type, Upload,
 } from "lucide-react";
 import { useTheme } from "next-themes";
 import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
+import {
+  DEFAULTS, PALETTES, STORAGE_KEY, applyPreferences, isHex, readPreferences, sanitize, softOf, type NavLayout, type PaletteGroup, type Preferences,
+} from "@/lib/appearance";
 import { cn } from "@/lib/utils";
 
-const STORAGE_KEY = "gnosis-appearance-v1";
-const PALETTES = [
-  { id: "gnosis", name: "Bleu GNOSIS", color: "#1764b1", soft: "#e8f1fc" },
-  { id: "forest", name: "Forêt", color: "#16805d", soft: "#e6f5ee" },
-  { id: "violet", name: "Violet", color: "#7653c8", soft: "#f0ebfb" },
-  { id: "gold", name: "Soleil", color: "#b67a11", soft: "#fbf2df" },
-  { id: "teal", name: "Lagune", color: "#087f8c", soft: "#e3f4f4" },
-  { id: "rose", name: "Corail", color: "#bd4f67", soft: "#faeaf0" },
-] as const;
-
-type Preferences = {
-  palette: string; custom: string; density: "comfortable" | "compact"; font: "small" | "normal" | "large"; motion: boolean; refresh: "off" | "1" | "5" | "15";
-  radius: "sharp" | "soft" | "round"; contrast: boolean; width: "standard" | "wide" | "full"; navIcons: boolean; sticky: boolean;
-};
-const DEFAULTS: Preferences = {
-  palette: "gnosis", custom: "#0e7490", density: "comfortable", font: "normal", motion: true, refresh: "off",
-  radius: "soft", contrast: false, width: "standard", navIcons: true, sticky: true,
-};
-
-/** #rrggbb → teinte, saturation, luminosité (0-360, 0-100, 0-100). */
-function hexToHsl(hex: string): [number, number, number] {
-  const n = parseInt(hex.slice(1), 16);
-  const r = ((n >> 16) & 255) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
-  const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2;
-  if (max === min) return [0, 0, Math.round(l * 100)];
-  const d = max - min;
-  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-  const h = max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
-  return [Math.round(h * 60), Math.round(s * 100), Math.round(l * 100)];
-}
-
-/** Couleur personnalisée : variantes claire et sombre lisibles, quelle que soit la couleur choisie. */
-function customVariables(hex: string) {
-  const [h, s] = hexToHsl(hex);
-  const sat = Math.max(45, Math.min(s, 90));
-  return {
-    "--cp-light": `${h} ${sat}% 36%`, "--ca-light": `${h} ${Math.min(sat, 80)}% 94%`, "--caf-light": `${h} ${sat}% 24%`,
-    "--cp-dark": `${h} ${Math.min(sat, 80)}% 66%`, "--ca-dark": `${h} 32% 20%`, "--caf-dark": `${h} 80% 85%`,
-  };
-}
-
-const isHex = (v: unknown): v is string => typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v);
-
-function applyPreferences(p: Preferences) {
-  const root = document.documentElement;
-  root.dataset.palette = p.palette;
-  root.dataset.density = p.density;
-  root.dataset.fontSize = p.font;
-  root.dataset.motion = String(p.motion);
-  root.dataset.radius = p.radius;
-  root.dataset.contrast = p.contrast ? "high" : "normal";
-  root.dataset.width = p.width;
-  root.dataset.navIcons = String(p.navIcons);
-  root.dataset.sticky = String(p.sticky);
-  for (const [k, v] of Object.entries(customVariables(p.custom))) root.style.setProperty(k, v);
-}
-
-function sanitize(stored: Partial<Preferences> | null): Preferences {
-  const pick = <T extends string>(value: unknown, allowed: readonly T[], fallback: T): T => (allowed.includes(value as T) ? (value as T) : fallback);
-  return {
-    palette: stored?.palette === "custom" || PALETTES.some((item) => item.id === stored?.palette) ? stored!.palette! : DEFAULTS.palette,
-    custom: isHex(stored?.custom) ? stored!.custom! : DEFAULTS.custom,
-    density: pick(stored?.density, ["comfortable", "compact"], "comfortable"),
-    font: pick(stored?.font, ["small", "normal", "large"], "normal"),
-    motion: stored?.motion !== false,
-    refresh: pick(stored?.refresh, ["off", "1", "5", "15"], "off"),
-    radius: pick(stored?.radius, ["sharp", "soft", "round"], "soft"),
-    contrast: stored?.contrast === true,
-    width: pick(stored?.width, ["standard", "wide", "full"], "standard"),
-    navIcons: stored?.navIcons !== false,
-    sticky: stored?.sticky !== false,
-  };
-}
-
-function readPreferences(): Preferences {
-  try {
-    return sanitize(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null"));
-  } catch {
-    return DEFAULTS;
-  }
+/** Disposition du menu (barre du haut, barre latérale, rail d'icônes), suivie en direct. */
+export function useNavLayout(): NavLayout {
+  const [nav, setNav] = useState<NavLayout>("top");
+  useEffect(() => {
+    const sync = () => setNav(readPreferences().nav);
+    sync();
+    window.addEventListener("gnosis:appearance", sync);
+    window.addEventListener("storage", sync);
+    return () => { window.removeEventListener("gnosis:appearance", sync); window.removeEventListener("storage", sync); };
+  }, []);
+  return nav;
 }
 
 export function AppearanceBootstrap() {
   const router = useRouter();
   const pathname = usePathname();
+  const { resolvedTheme, setTheme } = useTheme();
+  // Mode sombre programmé : sombre de 19 h à 7 h, clair le reste de la journée.
+  useEffect(() => {
+    const check = () => {
+      if (!readPreferences().autoDark) return;
+      const h = new Date().getHours();
+      const want = h >= 19 || h < 7 ? "dark" : "light";
+      if (resolvedTheme && resolvedTheme !== want) setTheme(want);
+    };
+    check();
+    const t = setInterval(check, 60_000);
+    window.addEventListener("gnosis:appearance", check);
+    return () => { clearInterval(t); window.removeEventListener("gnosis:appearance", check); };
+  }, [resolvedTheme, setTheme]);
   useEffect(() => {
     let timer: ReturnType<typeof setInterval> | undefined;
     const sync = () => {
@@ -118,7 +67,7 @@ export function AppearanceBootstrap() {
 
 /* ─── Petits éléments de formulaire ─────────────────────────────────────── */
 
-function Section({ id, icon: Icon, tone, title, text, children }: { id: string; icon: React.ElementType; tone: string; title: string; text: string; children: React.ReactNode }) {
+function Section({ id, icon: Icon, tone, title, text, children }: { id: string; icon: React.ElementType; tone: string; title: string; text: React.ReactNode; children: React.ReactNode }) {
   return (
     <section className="erp-col rounded-2xl border bg-card p-5 shadow-soft sm:p-6" aria-labelledby={id}>
       <div className="flex items-start gap-3">
@@ -172,6 +121,16 @@ export function AppearanceControls() {
   const [preferences, setPreferences] = useState<Preferences>(DEFAULTS);
   const [mounted, setMounted] = useState(false);
   const file = useRef<HTMLInputElement>(null);
+  const [paletteQuery, setPaletteQuery] = useState("");
+  const paletteGroups = useMemo(() => {
+    const q = paletteQuery.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+    const map = new Map<PaletteGroup, typeof PALETTES>();
+    for (const p of PALETTES) {
+      if (q && !`${p.name} ${p.group} ${p.color}`.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(q)) continue;
+      map.set(p.group, [...(map.get(p.group) ?? []), p]);
+    }
+    return [...map.entries()];
+  }, [paletteQuery]);
 
   useEffect(() => {
     setPreferences(readPreferences());
@@ -184,13 +143,19 @@ export function AppearanceControls() {
     window.dispatchEvent(new Event("gnosis:appearance"));
   }, []);
 
+  // Hors du rendu : l'événement envoyé met aussi à jour le menu et la barre latérale.
   const save = useCallback((patch: Partial<Preferences>) => {
-    setPreferences((current) => {
-      const next = { ...current, ...patch };
-      commit(next);
-      return next;
-    });
+    const next = sanitize({ ...readPreferences(), ...patch });
+    setPreferences(next);
+    commit(next);
   }, [commit]);
+
+  const surprise = () => {
+    const others = PALETTES.filter((p) => p.id !== preferences.palette);
+    const pick = others[Math.floor(Math.random() * others.length)];
+    save({ palette: pick.id });
+    toast.success(`Palette « ${pick.name} » appliquée.`);
+  };
 
   const reset = () => {
     setPreferences(DEFAULTS);
@@ -242,24 +207,44 @@ export function AppearanceControls() {
               </button>
             ))}
           </div>
+          <div className="mt-3"><Toggle icon={Clock3} label="Mode sombre programmé" hint="Sombre automatiquement de 19 h à 7 h, clair en journée." checked={preferences.autoDark} onChange={(autoDark) => save({ autoDark })} /></div>
           <p className="mt-3 text-xs text-muted-foreground">Affichage actif : {mounted ? (resolvedTheme === "dark" ? "sombre" : "clair") : "chargement…"} · raccourci <kbd className="rounded border bg-muted px-1 font-mono text-[10px]">⇧ D</kbd></p>
         </Section>
 
-        <Section id="appearance-colors-title" icon={Sparkles} tone="bg-highlight/20 text-foreground" title="Palette de couleurs" text="La couleur choisie s’applique aux menus, boutons, liens et indicateurs.">
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {PALETTES.map((palette) => (
-              <button type="button" key={palette.id} onClick={() => save({ palette: palette.id })} aria-pressed={mounted && preferences.palette === palette.id}
-                className={cn("group flex min-h-[76px] items-center gap-3 rounded-xl border p-3 text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-soft", mounted && preferences.palette === palette.id ? "border-primary bg-accent/50 ring-1 ring-primary/30" : "bg-background hover:border-primary/40")}>
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl shadow-inner" style={{ backgroundColor: palette.soft }}>
-                  <span className="h-5 w-5 rounded-full ring-4 ring-white/80 transition-transform duration-300 group-hover:scale-110" style={{ backgroundColor: palette.color }} />
-                </span>
-                <span className="min-w-0 flex-1"><span className="block truncate text-sm font-bold">{palette.name}</span><span className="mt-1 flex gap-1"><i className="h-1.5 w-5 rounded-full" style={{ backgroundColor: palette.color }} /><i className="h-1.5 w-5 rounded-full" style={{ backgroundColor: palette.soft }} /><i className="h-1.5 w-5 rounded-full bg-foreground/15" /></span></span>
-                {mounted && preferences.palette === palette.id && <Check className="h-4 w-4 shrink-0 text-primary" aria-hidden />}
-              </button>
+        <Section id="appearance-colors-title" icon={Sparkles} tone="bg-highlight/20 text-foreground" title="Palette de couleurs" text={`${PALETTES.length} palettes et une couleur libre, appliquées aux menus, boutons, liens et indicateurs.`}>
+          <div className="mb-4 flex flex-wrap items-center gap-2">
+            <label className="relative min-w-[12rem] flex-1">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+              <input value={paletteQuery} onChange={(e) => setPaletteQuery(e.target.value)} placeholder={`Rechercher parmi ${PALETTES.length} palettes…`} aria-label="Rechercher une palette"
+                className="h-10 w-full rounded-xl border bg-background pl-9 pr-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-ring/20" />
+            </label>
+            <button type="button" onClick={surprise} className="inline-flex h-10 items-center gap-1.5 rounded-xl border bg-background px-3 text-sm font-semibold transition-all hover:-translate-y-px hover:border-primary/40"><Shuffle className="h-4 w-4 text-primary" aria-hidden />Surprenez-moi</button>
+          </div>
+          <div className="space-y-4">
+            {paletteGroups.map(([group, list]) => (
+              <div key={group}>
+                <p className="mb-2 text-xs font-bold uppercase tracking-[0.14em] text-muted-foreground">{group} <span className="font-normal normal-case tracking-normal">· {list.length}</span></p>
+                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 2xl:grid-cols-4">
+                  {list.map((palette) => {
+                    const on = mounted && preferences.palette === palette.id;
+                    return (
+                      <button type="button" key={palette.id} onClick={() => save({ palette: palette.id })} aria-pressed={on} title={palette.color.toUpperCase()}
+                        className={cn("group flex min-h-[64px] items-center gap-3 rounded-xl border p-2.5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-soft", on ? "border-primary bg-accent/50 ring-1 ring-primary/30" : "bg-background hover:border-primary/40")}>
+                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl shadow-inner" style={{ backgroundColor: softOf(palette.color) }}>
+                          <span className="h-5 w-5 rounded-full ring-4 ring-white/80 transition-transform duration-300 group-hover:scale-110" style={{ backgroundColor: palette.color }} />
+                        </span>
+                        <span className="min-w-0 flex-1"><span className="block truncate text-sm font-bold">{palette.name}</span><span className="mt-1 flex gap-1"><i className="h-1.5 w-5 rounded-full" style={{ backgroundColor: palette.color }} /><i className="h-1.5 w-5 rounded-full" style={{ backgroundColor: softOf(palette.color) }} /><i className="h-1.5 w-5 rounded-full bg-foreground/15" /></span></span>
+                        {on && <Check className="h-4 w-4 shrink-0 text-primary" aria-hidden />}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             ))}
+            {paletteGroups.length === 0 && <p className="py-4 text-center text-sm text-muted-foreground">Aucune palette ne correspond à « {paletteQuery} ».</p>}
           </div>
           {/* Couleur libre : la teinte est reprise, la luminosité est ajustée pour rester lisible en clair comme en sombre. */}
-          <div className={cn("mt-3 flex flex-wrap items-center gap-3 rounded-xl border p-3 transition-colors", mounted && preferences.palette === "custom" ? "border-primary bg-accent/50 ring-1 ring-primary/30" : "bg-background")}>
+          <div className={cn("mt-4 flex flex-wrap items-center gap-3 rounded-xl border p-3 transition-colors", mounted && preferences.palette === "custom" ? "border-primary bg-accent/50 ring-1 ring-primary/30" : "bg-background")}>
             <label className="relative grid h-10 w-10 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-xl shadow-inner ring-1 ring-border" style={{ backgroundColor: preferences.custom }}>
               <Pipette className="h-4 w-4 text-white drop-shadow" aria-hidden />
               <input type="color" value={preferences.custom} onChange={(e) => save({ custom: e.target.value, palette: "custom" })} aria-label="Choisir une couleur personnalisée" className="absolute inset-0 cursor-pointer opacity-0" />
@@ -271,12 +256,42 @@ export function AppearanceControls() {
           </div>
         </Section>
 
-        <Section id="appearance-layout-title" icon={LayoutDashboard} tone="bg-sky-500/10 text-sky-700 dark:text-sky-300" title="Mise en page" text="Formes, largeur de l’écran et comportement de la barre de navigation.">
+        <Section id="appearance-nav-title" icon={Navigation} tone="bg-violet-500/10 text-violet-700 dark:text-violet-300" title="Navigation" text="Placez le menu en haut ou sur le côté. Le changement est immédiat, sur grand écran.">
+          <div className="grid gap-3 sm:grid-cols-3">
+            {([
+              { id: "top", label: "Barre du haut", note: "Sections et grands menus déroulants", icon: PanelTop },
+              { id: "side", label: "Barre latérale", note: "Tous les écrans listés à gauche", icon: PanelLeft },
+              { id: "rail", label: "Latérale réduite", note: "Icônes seules, menus au survol", icon: Grip },
+            ] as const).map(({ id, label, note, icon: Icon }) => {
+              const on = mounted && preferences.nav === id;
+              return (
+                <button key={id} type="button" onClick={() => save({ nav: id })} aria-pressed={on}
+                  className={cn("group rounded-2xl border p-3 text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-soft", on ? "border-primary bg-primary/5 ring-1 ring-primary/25" : "bg-background hover:border-primary/40")}>
+                  {/* Miniature de la disposition */}
+                  <span aria-hidden className="mb-3 flex h-20 overflow-hidden rounded-xl border bg-muted/40">
+                    {id !== "top" && <span className={cn("flex flex-col gap-1 border-r bg-card p-1.5", id === "rail" ? "w-5" : "w-14")}>{[0, 1, 2, 3, 4].map((i) => <i key={i} className={cn("h-1.5 rounded-full", i === 1 ? "bg-primary" : "bg-foreground/15", id === "rail" && "w-2")} />)}</span>}
+                    <span className="flex flex-1 flex-col">
+                      <span className="flex h-4 items-center gap-1 border-b bg-card px-1.5"><i className="h-1.5 w-3 rounded-full bg-primary" />{id === "top" && [0, 1, 2, 3].map((i) => <i key={i} className="h-1 w-4 rounded-full bg-foreground/15" />)}</span>
+                      <span className="grid flex-1 grid-cols-3 gap-1 p-1.5">{[0, 1, 2].map((i) => <i key={i} className="rounded bg-card shadow-sm" />)}</span>
+                    </span>
+                  </span>
+                  <span className="flex items-center justify-between gap-2 font-bold"><span className="flex items-center gap-2"><Icon className="h-4 w-4 text-primary" aria-hidden />{label}</span>{on && <Check className="h-4 w-4 text-primary" aria-hidden />}</span>
+                  <span className="mt-0.5 block text-xs text-muted-foreground">{note}</span>
+                </button>
+              );
+            })}
+          </div>
+          <p className="mt-3 text-xs text-muted-foreground">Raccourci : <kbd className="rounded border bg-muted px-1 font-mono text-[10px]">[</kbd> réduit ou déplie la barre latérale. Sur téléphone, le menu reste dans le tiroir et la barre basse.</p>
+        </Section>
+
+        <Section id="appearance-layout-title" icon={LayoutDashboard} tone="bg-sky-500/10 text-sky-700 dark:text-sky-300" title="Mise en page" text="Formes, largeur, fond des pages et comportement de la barre.">
           <div className="grid gap-5 md:grid-cols-2">
             <Segmented legend="Arrondis" value={preferences.radius} mounted={mounted} columns="grid-cols-3" onChange={(radius) => save({ radius })}
               options={[{ id: "sharp", label: "Nets", hint: "Angles fins" }, { id: "soft", label: "Doux", hint: "Par défaut" }, { id: "round", label: "Ronds", hint: "Très arrondis" }]} />
             <Segmented legend="Largeur du contenu" value={preferences.width} mounted={mounted} columns="grid-cols-3" onChange={(width) => save({ width })}
               options={[{ id: "standard", label: "Standard", hint: "1400 px" }, { id: "wide", label: "Large", hint: "1700 px" }, { id: "full", label: "Plein", hint: "Tout l’écran" }]} />
+            <Segmented legend="Fond des pages" value={preferences.background} mounted={mounted} columns="grid-cols-3" onChange={(background) => save({ background })}
+              options={[{ id: "plain", label: "Uni", hint: "Sobre" }, { id: "soft", label: "Dégradé", hint: "Aux couleurs" }, { id: "pattern", label: "Motif", hint: "Points discrets" }]} />
           </div>
           <div className="mt-5 grid gap-3 md:grid-cols-2">
             <Toggle icon={PanelTop} label="Barre de navigation fixe" hint="Elle reste visible pendant le défilement." checked={preferences.sticky} onChange={(sticky) => save({ sticky })} />
@@ -299,6 +314,8 @@ export function AppearanceControls() {
           <div className="mt-5 grid gap-3 md:grid-cols-2">
             <Toggle icon={Contrast} label="Contraste renforcé" hint="Textes secondaires et bordures plus marqués." checked={preferences.contrast} onChange={(contrast) => save({ contrast })} />
             <Toggle icon={MousePointerClick} label="Animations" hint="Transitions des menus et des cartes." checked={preferences.motion} onChange={(motion) => save({ motion })} />
+            <Toggle icon={BookOpenText} label="Police très lisible" hint="Lettres espacées, adaptée à la dyslexie." checked={preferences.readable} onChange={(readable) => save({ readable })} />
+            <Toggle icon={Link2} label="Liens soulignés" hint="Repérez les liens sans dépendre de la couleur." checked={preferences.underline} onChange={(underline) => save({ underline })} />
           </div>
         </Section>
       </div>

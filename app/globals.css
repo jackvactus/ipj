@@ -505,7 +505,48 @@
   html[data-width="wide"] .erp-content { max-width: 1700px; }
   html[data-width="full"] .erp-content { max-width: none; }
   html[data-nav-icons="false"] .erp-trigger > svg:first-child { display: none; }
+  /* Place réduite : le menu masque ses icônes avant de replier des sections dans « Plus ». */
+  .erp-tight .erp-trigger { gap: 0.3rem; padding-left: 0.7rem; padding-right: 0.7rem; }
+  .erp-tight .erp-trigger > svg:first-child { display: none; }
   html[data-sticky="false"] .erp-navbar { position: relative; }
+
+  /* Disposition du menu : barre du haut (défaut), barre latérale ou rail d'icônes. */
+  .erp-sidebar { display: none; }
+  @media (min-width: 1024px) {
+    html[data-nav="side"] .erp-sidebar,
+    html[data-nav="rail"] .erp-sidebar { display: flex; }
+    html[data-nav="side"] .erp-row2,
+    html[data-nav="rail"] .erp-row2 { display: none; }
+    html[data-nav="side"] .erp-sidebar { width: 17.5rem; }
+    html[data-nav="rail"] .erp-sidebar { width: 4.75rem; }
+  }
+  .erp-sidebar {
+    position: sticky;
+    top: var(--erp-header, 4.5rem);
+    height: calc(100dvh - var(--erp-header, 4.5rem));
+  }
+  html[data-sticky="false"] .erp-sidebar { top: 0; height: 100dvh; }
+
+  /* Fond des pages : dégradé aux couleurs de la palette ou motif de points. */
+  html[data-bg="soft"] .erp-frame {
+    background-image: radial-gradient(60rem 30rem at 100% 0%, hsl(var(--primary) / 0.07), transparent 70%),
+      radial-gradient(50rem 26rem at 0% 100%, hsl(var(--highlight) / 0.06), transparent 70%);
+    background-attachment: fixed;
+  }
+  html[data-bg="pattern"] .erp-frame {
+    background-image: radial-gradient(hsl(var(--foreground) / 0.07) 1px, transparent 1.2px);
+    background-size: 18px 18px;
+    background-attachment: fixed;
+  }
+
+  /* Police très lisible et liens soulignés. */
+  html[data-readable="true"] body {
+    font-family: "Atkinson Hyperlegible", Verdana, "Segoe UI", Tahoma, sans-serif;
+    letter-spacing: 0.012em;
+    word-spacing: 0.08em;
+  }
+  html[data-readable="true"] main p { line-height: 1.7; }
+  html[data-links="underline"] main a:not([role="menuitem"]):not([data-link]) { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 
   /* Arrondis « nets » ou « ronds » : les cartes de l'ERP suivent aussi le réglage. */
   html[data-radius="sharp"] .erp-hero,

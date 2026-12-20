@@ -2,7 +2,7 @@
 
 import {
   BedDouble, BookMarked, Building2, Bus, CalendarClock, ClipboardCheck, Coins, FileBadge, FileUp, Gauge, Globe, GraduationCap, HandCoins, HardDriveDownload,
-  HeartPulse, Home, Landmark, LayoutDashboard, Megaphone, NotebookPen, Package, PartyPopper, PlugZap, School, Settings, ShieldCheck, Trophy, UserPlus,
+  HeartPulse, Home, Images, Landmark, LayoutDashboard, Megaphone, NotebookPen, Package, PartyPopper, PlugZap, School, Settings, ShieldCheck, Trophy, UserPlus,
   Users, Utensils, type LucideIcon,
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
@@ -12,7 +12,7 @@ export const ICONS: Record<ErpIcon, LucideIcon> = {
   dashboard: LayoutDashboard, admissions: ClipboardCheck, students: GraduationCap, pedagogy: NotebookPen, timetable: CalendarClock, attendance: ClipboardCheck,
   grades: Trophy, finance: Coins, hr: Users, payroll: HandCoins, discipline: ShieldCheck, health: HeartPulse, library: BookMarked, transport: Bus,
   boarding: BedDouble, canteen: Utensils, inventory: Package, communication: Megaphone, documents: FileBadge, events: PartyPopper, alumni: Landmark,
-  security: ShieldCheck, analytics: Gauge, integrations: PlugZap, settings: Settings, family: Home, teacher: School, platform: Building2,
+  security: ShieldCheck, analytics: Gauge, integrations: PlugZap, settings: Settings, family: Home, teacher: School, platform: Building2, media: Images,
 };
 
 export const SECTION_ICONS: Record<string, LucideIcon> = {

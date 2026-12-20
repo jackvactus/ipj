@@ -6,10 +6,11 @@ import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { AppearanceBootstrap } from "@/components/erp/appearance-controls";
+import { AppearanceBootstrap, useNavLayout } from "@/components/erp/appearance-controls";
 import { Kente } from "@/components/erp/kente";
 import { LogoMark, LogoWord } from "@/components/erp/logo";
 import { MegaNav } from "@/components/erp/navbar/mega-menu";
+import { ErpSidebar } from "@/components/erp/navbar/sidebar";
 import { locate, quickActionsFor, sectionsOf, typing, useNavMemory, type ShellGroup, type ShellNotice } from "@/components/erp/navbar/model";
 import {
   BackToTop, Breadcrumbs, EstablishmentSwitcher, FavoritesMenu, FullscreenButton, LiveClock, MobileMenu, NotificationsMenu, QuickCreate, RecentMenu,
@@ -19,6 +20,7 @@ import { CommandPalette, type SearchEntry } from "@/components/student/command-p
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { readPreferences, setAppearance } from "@/lib/appearance";
 import { cn } from "@/lib/utils";
 
 export type { ShellGroup, ShellLink, ShellNotice } from "@/components/erp/navbar/model";
@@ -58,6 +60,7 @@ export function ErpShell({ groups, establishments, current, user, search, notice
   const { resolvedTheme, setTheme } = useTheme();
   const { toggle: toggleFullscreen } = useFullscreen();
   const memory = useNavMemory(current.id);
+  const nav = useNavLayout();
   const [menu, setMenu] = useState(false);
   const [searching, setSearching] = useState(false);
   const [help, setHelp] = useState(false);
@@ -132,7 +135,8 @@ export function ErpShell({ groups, establishments, current, user, search, notice
         clearTimeout(timer);
         const map: Record<string, () => void> = {
           d: () => go(home), p: () => go("/erp/parametres"), c: () => go("/erp/parametres/comptes"), s: () => go("/erp/parametres/sauvegardes"),
-          a: () => go("/erp/parametres/apparence"), f: () => setFavOpen(true), n: () => setBellOpen(true),
+          a: () => go("/erp/parametres/apparence"), f: () => setFavOpen(true), n: () => setBellOpen(true), m: () => go("/erp/mediatheque"),
+          b: () => { const side = readPreferences().nav === "top"; setAppearance({ nav: side ? "side" : "top" }); toast.success(side ? "Menu placé sur le côté." : "Menu placé en haut."); },
           r: () => { router.refresh(); setSyncedAt(Date.now()); toast.success("Données actualisées."); },
         };
         const action = map[k.toLowerCase()];
@@ -143,6 +147,7 @@ export function ErpShell({ groups, establishments, current, user, search, notice
       else if (k === "?") { e.preventDefault(); setHelp(true); }
       else if (k === "g" || k === "G") { pending = true; timer = setTimeout(() => (pending = false), 1200); }
       else if (k === "n" || k === "N") { if (quick.length) { e.preventDefault(); setCreating(true); } }
+      else if (k === "[") { const n = readPreferences().nav; if (n !== "top") { e.preventDefault(); setAppearance({ nav: n === "rail" ? "side" : "rail" }); } }
       else if (k === "F" && e.shiftKey) { e.preventDefault(); toggleFullscreen(); }
       else if (k === "D" && e.shiftKey) { e.preventDefault(); setTheme(resolvedTheme === "dark" ? "light" : "dark"); }
     };
@@ -198,6 +203,7 @@ export function ErpShell({ groups, establishments, current, user, search, notice
               <span className="hidden sm:contents"><RefreshButton onRefreshed={() => setSyncedAt(Date.now())} /></span>
               <FullscreenButton />
               <ThemeToggle className="hidden h-10 w-10 rounded-xl text-muted-foreground transition-all hover:-translate-y-px md:inline-flex" />
+              {desktop && nav !== "top" && <span className="hidden lg:contents"><QuickCreate actions={quick} open={creating} onOpenChange={setCreating} /></span>}
               <NotificationsMenu notices={notices} seen={memory.seen} markSeen={memory.markSeen} open={bellOpen} onOpenChange={setBellOpen} />
               <span aria-hidden className="mx-1 hidden h-8 w-px bg-border sm:block" />
               <UserMenu user={user} onShortcuts={() => setHelp(true)} canAppearance={hrefs.has("/erp/parametres/apparence")} />
@@ -205,14 +211,14 @@ export function ErpShell({ groups, establishments, current, user, search, notice
           </div>
 
           {/* Ligne 2 : sections et raccourcis personnels (grand écran) */}
-          <div className="hidden border-t border-border/60 lg:block">
+          <div className="erp-row2 hidden border-t border-border/60 lg:block">
             <div className={cn("mx-auto flex max-w-[1600px] items-center gap-3 px-5 transition-[height] xl:px-8 duration-300 ease-out", scrolled ? "h-12" : "h-14")}>
               <MegaNav direct={direct} sections={sections} activeHref={here?.link.href} activeSection={here?.group.section || undefined} hrefs={hrefs}
                 isFavorite={memory.isFavorite} toggleFavorite={memory.toggleFavorite} />
               <div className="flex shrink-0 items-center gap-2">
                 <FavoritesMenu fav={memory.fav} moveFavorite={memory.moveFavorite} toggleFavorite={memory.toggleFavorite} open={favOpen} onOpenChange={setFavOpen} />
                 <RecentMenu recent={memory.recent} clear={memory.clearRecent} />
-                {desktop && <QuickCreate actions={quick} open={creating} onOpenChange={setCreating} />}
+                {desktop && nav === "top" && <QuickCreate actions={quick} open={creating} onOpenChange={setCreating} />}
               </div>
             </div>
           </div>
@@ -236,12 +242,15 @@ export function ErpShell({ groups, establishments, current, user, search, notice
           </SheetContent>
         </Sheet>
 
-        <main id="contenu" tabIndex={-1} className="px-3 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-4 outline-none sm:px-6 sm:pt-5 lg:px-8 lg:pb-10">
+        <div className="erp-frame lg:flex">
+        <ErpSidebar layout={nav} direct={direct} sections={sections} activeHref={here?.link.href} fav={memory.fav} recent={memory.recent} />
+        <main id="contenu" tabIndex={-1} className="min-w-0 flex-1 px-3 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-4 outline-none sm:px-6 sm:pt-5 lg:px-8 lg:pb-10">
           <div className="erp-content mx-auto max-w-[1400px] transition-[max-width] duration-300">
             <Breadcrumbs home={home} here={here} groups={groups} firstName={firstName} isFavorite={memory.isFavorite} toggleFavorite={memory.toggleFavorite} />
             {children}
           </div>
         </main>
+        </div>
 
         <MobileDock home={home} onSearch={() => setSearching(true)} onMenu={() => setMenu(true)} notices={unseen} />
         {/* Une seule instance du menu « Nouveau » : dans la barre sur grand écran, en bouton flottant sinon. */}

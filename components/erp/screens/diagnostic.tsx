@@ -33,12 +33,13 @@ export async function DiagnosticScreen() {
   const ping = await supabase.from("establishments").select("id", { count: "exact", head: true }).eq("id", est.id);
   const latency = Date.now() - started;
 
-  const [content, rights, storage, backups, siteEditor] = await Promise.all([
+  const [content, rights, storage, backups, siteEditor, media] = await Promise.all([
     supabase.from("site_settings").select("hero_title, banner_active").limit(1),
     supabase.rpc("can_edit_site"),
     supabase.storage.from("site-branding").list("site", { limit: 1 }),
     supabase.from("audit_logs").select("created_at").eq("establishment_id", est.id).eq("action", "sauvegarde").order("created_at", { ascending: false }).limit(1),
     canEditSite(),
+    supabase.from("media_assets").select("id", { count: "exact", head: true }).eq("establishment_id", est.id),
   ]);
   const full = fullBackupStatus();
   const lastBackup = (backups.data as { created_at: string }[] | null)?.[0]?.created_at;
@@ -57,6 +58,9 @@ export async function DiagnosticScreen() {
         missing(rights.error)
           ? { label: "Migration 023 : droits du site", state: "bad", detail: "L’administrateur de la plateforme ne peut pas encore enregistrer le site.", fix: "Lancez npm run db:migrate." }
           : { label: "Migration 023 : droits du site", state: rights.error ? "warn" : "ok", detail: rights.error ? rights.error.message : rights.data ? "Vous pouvez modifier le site public." : "Appliquée. Le site est réservé à l’administrateur de la plateforme." },
+        media.error && (missing(media.error) || /media_assets|relation|42P01/i.test(`${media.error.message} ${media.error.code}`))
+          ? { label: "Migration 024 : médiathèque", state: "bad", detail: "La médiathèque n’est pas installée : l’écran Médiathèque reste vide.", fix: "Lancez npm run db:migrate." }
+          : { label: "Migration 024 : médiathèque", state: media.error ? "warn" : "ok", detail: media.error ? media.error.message : `Installée · ${media.count ?? 0} fichier${(media.count ?? 0) > 1 ? "s" : ""} dans la médiathèque.` },
       ],
     },
     {

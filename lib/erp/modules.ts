@@ -5,7 +5,7 @@
 export type ErpIcon =
   | "dashboard" | "admissions" | "students" | "pedagogy" | "timetable" | "attendance" | "grades" | "finance" | "hr" | "payroll" | "discipline"
   | "health" | "library" | "transport" | "boarding" | "canteen" | "inventory" | "communication" | "documents" | "events" | "alumni" | "security"
-  | "analytics" | "integrations" | "settings" | "family" | "teacher" | "platform";
+  | "analytics" | "integrations" | "settings" | "family" | "teacher" | "platform" | "media";
 
 export type ErpPage = { slug: string; label: string; caps?: string[]; hint?: string };
 export type ErpModule = { code: string; label: string; icon: ErpIcon; caps: string[]; group: string; pages: ErpPage[] };
@@ -69,6 +69,8 @@ export const MODULES: ErpModule[] = [
     { slug: "notifications", label: "Messages envoyés" }, { slug: "modeles", label: "Modèles de messages" }] },
   { code: "documents", label: "Documents", icon: "documents", group: "Relations", caps: ["documents.issue"], pages: [
     { slug: "emis", label: "Documents émis" }, { slug: "demandes", label: "Demandes des familles" }, { slug: "archives", label: "Archives" }] },
+  { code: "mediatheque", label: "Médiathèque", icon: "media", group: "Relations", caps: ["media.manage", "communications.send", "attendance.take", "grades.enter"], pages: [
+    { slug: "", label: "Photos, vidéos et documents", hint: "Dossiers, aperçus et liens de partage" }] },
   { code: "evenements", label: "Événements et clubs", icon: "events", group: "Relations", caps: ["events.manage"], pages: [
     { slug: "evenements", label: "Événements" }, { slug: "inscriptions", label: "Inscriptions" }, { slug: "clubs", label: "Clubs" }, { slug: "membres", label: "Membres des clubs" }] },
   { code: "anciens", label: "Anciens et stages", icon: "alumni", group: "Relations", caps: ["alumni.manage"], pages: [
@@ -116,6 +118,9 @@ export const DASHBOARDS: { role: string; label: string; cap: string | null }[] =
   { role: "security_officer", label: "Sécurité", cap: "access.manage" },
   { role: "service_staff", label: "Services", cap: "inventory.manage" },
 ];
+
+/** Droits qui ouvrent la consultation de la médiathèque ; media.manage seul permet d'y déposer. */
+export const MEDIA_READ_CAPS = ["media.manage", "communications.send", "attendance.take", "grades.enter"];
 
 export const pageHref = (module: string, slug: string) => (slug ? `/erp/${module}/${slug}` : `/erp/${module}`);
 

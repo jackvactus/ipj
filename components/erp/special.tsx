@@ -10,6 +10,7 @@ import { IntegrationsScreen, LibraryLoansScreen, ScanBadgeScreen } from "@/compo
 import { AccountsScreen, AppearanceScreen, BackupScreen, DataScreen, EstablishmentScreen, ImportScreen, RolesScreen, SettingsHomeScreen } from "@/components/erp/screens/settings";
 import { SiteScreen } from "@/components/erp/screens/site";
 import { DiagnosticScreen } from "@/components/erp/screens/diagnostic";
+import { MediathequeScreen } from "@/components/erp/screens/mediatheque";
 
 type Params = Record<string, string | string[] | undefined>;
 type Screen = (p: { id: string; searchParams: Params }) => React.ReactNode | Promise<React.ReactNode>;
@@ -45,4 +46,5 @@ export const SPECIAL_ROOTS: Record<string, (p: { searchParams: Params }) => Reac
   admissions: () => <AdmissionsPipelineScreen />,
   "emplois-du-temps": ({ searchParams }) => <TimetableScreen searchParams={searchParams} />,
   paie: () => <PayrollScreen />,
+  mediatheque: () => <MediathequeScreen />,
 };
