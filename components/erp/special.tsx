@@ -7,7 +7,8 @@ import {
 } from "@/components/erp/screens/academics";
 import { CashSessionScreen, CollectPaymentScreen, PayrollScreen, TrialBalanceScreen } from "@/components/erp/screens/finance-ops";
 import { IntegrationsScreen, LibraryLoansScreen, ScanBadgeScreen } from "@/components/erp/screens/services";
-import { AccountsScreen, AppearanceScreen, DataScreen, EstablishmentScreen, ImportScreen, RolesScreen, SettingsHomeScreen } from "@/components/erp/screens/settings";
+import { AccountsScreen, AppearanceScreen, BackupScreen, DataScreen, EstablishmentScreen, ImportScreen, RolesScreen, SettingsHomeScreen } from "@/components/erp/screens/settings";
+import { SiteScreen } from "@/components/erp/screens/site";
 
 type Params = Record<string, string | string[] | undefined>;
 type Screen = (p: { id: string; searchParams: Params }) => React.ReactNode | Promise<React.ReactNode>;
@@ -32,6 +33,8 @@ export const SPECIAL_PAGES: Record<string, Screen> = {
   "parametres/integrations": () => <IntegrationsScreen />,
   "parametres/donnees": () => <DataScreen />,
   "parametres/importation": () => <ImportScreen />,
+  "parametres/sauvegardes": () => <BackupScreen />,
+  "parametres/site": ({ searchParams }) => <SiteScreen tab={typeof searchParams?.onglet === "string" ? searchParams.onglet : undefined} />,
 };
 
 /** Accueil dédié d'un module (/erp/{module}). */

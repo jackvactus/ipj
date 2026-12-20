@@ -1,6 +1,7 @@
 "use client";
 
-import { Check, Copy, KeyRound, Loader2, MessageCircle, Search, Ticket, UserPlus, X } from "lucide-react";
+import { Check, Copy, KeyRound, Loader2, MessageCircle, Plus, RefreshCw, Search, Ticket, UserPlus, X } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -13,11 +14,20 @@ import { ROLE_LABELS } from "@/lib/erp/modules";
 import { cn } from "@/lib/utils";
 
 export type Account = { person_id: string; name: string; email: string; active: boolean; last_login: string | null; kind: "personnel" | "eleve" | "famille"; roles: { role: string; status: string; extra: string[] }[] };
-export type Candidate = { id: string; name: string; kind: "personnel" | "eleve" | "famille"; sub: string; has: boolean };
+export type Candidate = { id: string; name: string; kind: "personnel" | "eleve" | "famille"; sub: string; email?: string | null; has: boolean };
 export type InvitationRow = { id: string; person_id: string; name: string; role: string | null; code_hint: string; expires_at: string; used_at: string | null; revoked_at: string | null; created_at: string };
 
 const KINDS = { personnel: "Personnel", eleve: "Élève", famille: "Famille" } as const;
 const norm = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
+/** Mot de passe provisoire lisible : sans 0/O, 1/l/I, pour le dicter ou le recopier sans erreur. */
+function generatePassword() {
+  const alphabet = "ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
+  const bytes = crypto.getRandomValues(new Uint32Array(12));
+  const raw = Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("");
+  return `${raw.slice(0, 4)}-${raw.slice(4, 8)}-${raw.slice(8)}`;
+}
 
 function Tabs({ value, onChange, items }: { value: string; onChange: (v: string) => void; items: { id: string; label: string; count?: number }[] }) {
   return (
@@ -32,8 +42,8 @@ function Tabs({ value, onChange, items }: { value: string; onChange: (v: string)
   );
 }
 
-export function AccountsManager({ estId, estName, accounts, invitations, candidates, roles, admin }: {
-  estId: string; estName: string; accounts: Account[]; invitations: InvitationRow[]; candidates: Candidate[]; roles: { code: string; label: string }[]; admin: boolean;
+export function AccountsManager({ estName, accounts, invitations, candidates, roles, admin, canAddStaff = false }: {
+  estId: string; estName: string; accounts: Account[]; invitations: InvitationRow[]; candidates: Candidate[]; roles: { code: string; label: string }[]; admin: boolean; canAddStaff?: boolean;
 }) {
   const router = useRouter();
   const [tab, setTab] = useState("inviter");
@@ -44,6 +54,10 @@ export function AccountsManager({ estId, estName, accounts, invitations, candida
   const [role, setRole] = useState("teacher");
   const [days, setDays] = useState("30");
   const [issued, setIssued] = useState<{ code: string; name: string; days: string } | null>(null);
+  const [mode, setMode] = useState<"compte" | "code">("compte");
+  const [email, setEmail] = useState("");
+  const [secret, setSecret] = useState("");
+  const [created, setCreated] = useState<{ name: string; email: string; password: string; existing: boolean } | null>(null);
   const [password, setPassword] = useState<{ id: string; value: string } | null>(null);
   const [adding, setAdding] = useState<Record<string, string>>({});
 
@@ -52,6 +66,11 @@ export function AccountsManager({ estId, estName, accounts, invitations, candida
     return candidates.filter((c) => !c.has && (kind === "tous" || c.kind === kind) && words.every((w) => norm(`${c.name} ${c.sub}`).includes(w))).slice(0, 60);
   }, [candidates, query, kind]);
   const pendingInvites = invitations.filter((i) => !i.used_at && !i.revoked_at && new Date(i.expires_at) > new Date());
+  const origin = typeof window !== "undefined" ? window.location.origin : "";
+  const credentials = created && (created.existing
+    ? `Bonjour ${created.name}, votre accès GNOSIS pour ${estName} est ouvert. Connectez-vous sur ${origin}/connexion avec votre adresse ${created.email} et votre mot de passe habituel.`
+    : `Bonjour ${created.name}, votre compte GNOSIS pour ${estName} est prêt.\nAdresse : ${created.email}\nMot de passe provisoire : ${created.password}\nConnectez-vous sur ${origin}/connexion, puis changez ce mot de passe depuis « Mon profil ».`);
+  const choose = (c: Candidate) => { setPerson(c); setIssued(null); setCreated(null); setEmail(c.email ?? ""); setSecret(generatePassword()); };
   const message = issued && `Bonjour ${issued.name}, voici votre code d'accès GNOSIS pour ${estName} : ${issued.code}\nOuvrez ${typeof window !== "undefined" ? window.location.origin : ""}/demarrage, choisissez « Rejoindre » (personnel) ou « Accès parent », puis saisissez ce code. Il est valable ${issued.days} jours et ne sert qu'une fois.`;
 
   const run = (name: string, args: Record<string, unknown>, ok: string, after?: (data: unknown) => void) => start(async () => {
@@ -64,7 +83,7 @@ export function AccountsManager({ estId, estName, accounts, invitations, candida
 
   return (
     <div>
-      <Tabs value={tab} onChange={setTab} items={[{ id: "inviter", label: "Inviter" }, { id: "invitations", label: "Codes en cours", count: pendingInvites.length }, { id: "comptes", label: "Comptes", count: accounts.length }]} />
+      <Tabs value={tab} onChange={setTab} items={[{ id: "inviter", label: "Créer ou inviter" }, { id: "invitations", label: "Codes en cours", count: pendingInvites.length }, { id: "comptes", label: "Comptes", count: accounts.length }]} />
 
       {tab === "inviter" && (
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
@@ -82,7 +101,7 @@ export function AccountsManager({ estId, estName, accounts, invitations, candida
             <ul className="max-h-[460px] divide-y overflow-y-auto">
               {open.map((c) => (
                 <li key={c.id}>
-                  <button type="button" onClick={() => { setPerson(c); setIssued(null); }} aria-pressed={person?.id === c.id}
+                  <button type="button" onClick={() => choose(c)} aria-pressed={person?.id === c.id}
                     className={cn("flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors", person?.id === c.id ? "bg-accent" : "hover:bg-muted/60")}>
                     <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{c.name}</span><span className="block truncate text-xs text-muted-foreground">{c.sub}</span></span>
                     <Status value={c.kind} label={KINDS[c.kind]} tone={c.kind === "personnel" ? "info" : c.kind === "famille" ? "accent" : "muted"} />
@@ -91,11 +110,35 @@ export function AccountsManager({ estId, estName, accounts, invitations, candida
               ))}
               {open.length === 0 && <li className="px-4 py-10 text-center text-sm text-muted-foreground">Personne ne correspond. Ajoutez d’abord la personne (fiche personnel, élève ou responsable).</li>}
             </ul>
+            {canAddStaff && (
+              <div className="border-t p-3">
+                <Button size="sm" variant="outline" asChild><Link href="/erp/rh/personnel/nouveau"><Plus className="h-4 w-4" /> Nouvelle fiche personnel</Link></Button>
+                <span className="ml-2 text-xs text-muted-foreground">La personne apparaîtra ensuite dans cette liste.</span>
+              </div>
+            )}
           </section>
 
-          <section className="h-fit rounded-lg border bg-card p-5 lg:sticky lg:top-20">
+          <section className="h-fit rounded-lg border bg-card p-5 lg:sticky lg:top-[calc(var(--erp-header,6.5rem)+1rem)]">
             {!person ? (
-              <div className="py-8 text-center text-sm text-muted-foreground"><Ticket className="mx-auto mb-2 h-8 w-8 text-primary/60" />Choisissez une personne pour lui préparer un code d’accès.</div>
+              <div className="py-8 text-center text-sm text-muted-foreground"><UserPlus className="mx-auto mb-2 h-8 w-8 text-primary/60" />Choisissez une personne pour lui créer un compte ou lui préparer un code d’accès.</div>
+            ) : created ? (
+              <div>
+                <p className="text-sm font-semibold text-success"><Check className="mr-1 inline h-4 w-4" />{created.existing ? `Accès ouvert pour ${created.name}` : `Compte créé pour ${created.name}`}</p>
+                {created.existing ? (
+                  <p className="mt-3 rounded-md bg-muted px-3 py-2 text-sm">L’adresse <strong>{created.email}</strong> avait déjà un compte GNOSIS : il a été rattaché à cette fiche. La personne se connecte avec son mot de passe habituel ; le mot de passe saisi n’a pas été appliqué.</p>
+                ) : (
+                  <dl className="mt-3 space-y-2 rounded-md border-2 border-dashed border-primary/40 bg-primary/5 p-3 text-sm">
+                    <div><dt className="text-xs font-semibold text-muted-foreground">Adresse</dt><dd className="select-all break-all font-mono">{created.email}</dd></div>
+                    <div><dt className="text-xs font-semibold text-muted-foreground">Mot de passe provisoire</dt><dd className="select-all font-mono text-lg font-bold tracking-wider">{created.password}</dd></div>
+                  </dl>
+                )}
+                {!created.existing && <p className="mt-2 text-xs text-muted-foreground">Notez-le maintenant : il ne pourra plus être réaffiché. Transmettez-le en main propre et demandez à la personne de le changer à sa première connexion.</p>}
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <Button size="sm" variant="outline" onClick={() => { navigator.clipboard.writeText(credentials ?? ""); toast.success("Message copié."); }}><Copy className="h-4 w-4" /> Copier le message</Button>
+                  <Button size="sm" variant="outline" asChild><a href={`https://wa.me/?text=${encodeURIComponent(credentials ?? "")}`} target="_blank" rel="noreferrer"><MessageCircle className="h-4 w-4" /> WhatsApp</a></Button>
+                  <Button size="sm" variant="ghost" onClick={() => { setPerson(null); setCreated(null); }}>Suivant</Button>
+                </div>
+              </div>
             ) : issued ? (
               <div>
                 <p className="text-sm font-semibold text-success"><Check className="mr-1 inline h-4 w-4" />Code créé pour {issued.name}</p>
@@ -110,6 +153,14 @@ export function AccountsManager({ estId, estName, accounts, invitations, candida
             ) : (
               <div className="space-y-4">
                 <div><p className="font-bold">{person.name}</p><p className="text-sm text-muted-foreground">{person.sub}</p></div>
+                <div role="radiogroup" aria-label="Mode d’accès" className="grid grid-cols-2 gap-1 rounded-lg border bg-muted/40 p-1">
+                  {([["compte", "Créer le compte", UserPlus], ["code", "Code d’invitation", Ticket]] as const).map(([id, label, Icon]) => (
+                    <button key={id} type="button" role="radio" aria-checked={mode === id} onClick={() => setMode(id)}
+                      className={cn("inline-flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-semibold transition-colors", mode === id ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}>
+                      <Icon className="h-3.5 w-3.5" />{label}
+                    </button>
+                  ))}
+                </div>
                 {person.kind === "personnel" && (
                   <label className="block text-sm font-semibold">Rôle
                     <select value={role} onChange={(e) => setRole(e.target.value)} className={cn(fieldClass, "mt-1.5")}>
@@ -118,6 +169,26 @@ export function AccountsManager({ estId, estName, accounts, invitations, candida
                   </label>
                 )}
                 {person.kind !== "personnel" && <p className="rounded-md bg-muted px-3 py-2 text-xs text-muted-foreground">{person.kind === "famille" ? "Le compte parent verra uniquement ses enfants : notes publiées, absences, factures, messages." : "Le compte élève verra son emploi du temps, ses notes publiées et ses absences."}</p>}
+                {mode === "compte" ? (
+                  <>
+                    <label className="block text-sm font-semibold">Adresse e-mail
+                      <input type="email" autoComplete="off" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="prenom.nom@exemple.com" className={cn(fieldClass, "mt-1.5")} />
+                    </label>
+                    <label className="block text-sm font-semibold">Mot de passe provisoire
+                      <span className="mt-1.5 flex gap-1.5">
+                        <input type="text" autoComplete="off" spellCheck={false} value={secret} onChange={(e) => setSecret(e.target.value)} className={cn(fieldClass, "font-mono")} />
+                        <Button type="button" size="icon" variant="outline" title="Générer un autre mot de passe" aria-label="Générer un autre mot de passe" onClick={() => setSecret(generatePassword())}><RefreshCw className="h-4 w-4" /></Button>
+                      </span>
+                      <span className="mt-1 block text-xs font-normal text-muted-foreground">10 caractères minimum. L’adresse est considérée comme vérifiée : aucun e-mail n’est envoyé.</span>
+                    </label>
+                    <Button className="w-full" disabled={pending || !admin || !EMAIL.test(email.trim()) || secret.length < 10 || secret.length > 72}
+                      onClick={() => run("create_person_account", { p_person: person.id, p_email: email.trim().toLowerCase(), p_password: secret, p_role: person.kind === "personnel" ? role : null }, "Compte créé.",
+                        (data) => { const d = data as { existing?: boolean }; setCreated({ name: person.name, email: email.trim().toLowerCase(), password: secret, existing: !!d?.existing }); })}>
+                      {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserPlus className="h-4 w-4" />} Créer le compte
+                    </Button>
+                  </>
+                ) : (
+                <>
                 <label className="block text-sm font-semibold">Validité
                   <select value={days} onChange={(e) => setDays(e.target.value)} className={cn(fieldClass, "mt-1.5")}>
                     <option value="7">7 jours</option><option value="30">30 jours</option><option value="60">60 jours</option>
@@ -125,8 +196,10 @@ export function AccountsManager({ estId, estName, accounts, invitations, candida
                 </label>
                 <Button className="w-full" disabled={pending || !admin} onClick={() => run("create_invitation", { p_person: person.id, p_role: person.kind === "personnel" ? role : null, p_days: Number(days) }, "Code d'invitation créé.",
                   (data) => { const d = data as { code: string; name: string }; setIssued({ code: d.code, name: d.name ?? person.name, days }); })}>
-                  {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserPlus className="h-4 w-4" />} Générer le code
+                  {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Ticket className="h-4 w-4" />} Générer le code
                 </Button>
+                </>
+                )}
               </div>
             )}
           </section>

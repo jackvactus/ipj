@@ -117,7 +117,7 @@ export function RolesMatrix({ estId, roles, modules, canEdit }: { estId: string;
 
   return (
     <div className="grid gap-6 xl:grid-cols-[270px_minmax(0,1fr)]">
-      <aside className="h-fit rounded-lg border bg-card xl:sticky xl:top-20">
+      <aside className="h-fit rounded-lg border bg-card xl:sticky xl:top-[calc(var(--erp-header,6.5rem)+1rem)]">
         <div className="flex items-center justify-between border-b px-4 py-3">
           <p className="text-sm font-bold">Rôles</p>
           {canEdit && <Button size="sm" variant="outline" onClick={() => { setCreating(true); setOpen(null); }}><Plus className="h-4 w-4" /> Rôle personnalisé</Button>}

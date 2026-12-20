@@ -14,6 +14,7 @@ import {
   Smartphone,
   Sparkles,
 } from "lucide-react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Fragment } from "react";
 import { Kente } from "@/components/erp/kente";
@@ -29,8 +30,15 @@ import { MODULES } from "@/lib/erp/modules";
 import { plural } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { getPublicProgram, programStats } from "@/lib/public-program";
+import { contentOf, getSiteSettings } from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
+
+/** Description des moteurs de recherche, réglable depuis ERP → Site public. */
+export async function generateMetadata(): Promise<Metadata> {
+  const { seo_description } = contentOf(await getSiteSettings());
+  return seo_description ? { description: seo_description, openGraph: { description: seo_description } } : {};
+}
 
 const PILLARS = [
   {
@@ -135,11 +143,16 @@ const FAQ = [
   },
 ];
 
-const HEADLINE = "L’école tenue d’une seule main, de l’inscription au bulletin.".split(" ");
+const DEFAULT_HEADLINE = "L’école tenue d’une seule main, de l’inscription au bulletin.";
+const DEFAULT_TEXT = "GNOSIS réunit la scolarité, les présences, les notes, les finances en FCFA, les ressources humaines et les portails parents-élèves dans un outil conçu pour la réalité des établissements d’Afrique de l’Ouest.";
 
 export default async function HomePage() {
-  const program = await getPublicProgram();
+  const [program, settings] = await Promise.all([getPublicProgram(), getSiteSettings()]);
   const stats = program ? programStats(program) : null;
+  // Le texte d'accroche se règle depuis ERP → Site public ; vide, le texte d'origine reste affiché.
+  const content = contentOf(settings);
+  const HEADLINE = (content.hero_title || DEFAULT_HEADLINE).split(/\s+/);
+  const highlighted = HEADLINE.length - 1;
 
   return (
     <>
@@ -152,26 +165,25 @@ export default async function HomePage() {
           <div>
             <p className="stagger inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-highlight sm:text-xs sm:tracking-[0.22em]" style={{ ["--i" as string]: 0 }}>
               <Sparkles aria-hidden className="h-3.5 w-3.5 animate-pulse" />
-              INOV AFRIK · Smart School ERP · UEMOA
+              {content.hero_eyebrow || "INOV AFRIK · Smart School ERP · UEMOA"}
             </p>
             <h1 className="mt-5 font-display text-[2.1rem] font-extrabold leading-[1.05] [font-stretch:106%] min-[400px]:text-[2.35rem] sm:text-5xl sm:[font-stretch:110%] lg:text-[3.75rem]">
               {HEADLINE.map((word, i) => (
                 <Fragment key={i}>
                   <span className="inline-block animate-word-up" style={{ animationDelay: `${120 + i * 70}ms` }}>
-                    {word === "bulletin." ? <span className="animate-gradient-pan bg-gradient-to-r from-highlight via-[#ffd77a] to-highlight bg-[length:200%_auto] bg-clip-text text-transparent">{word}</span> : word}
+                    {i === highlighted ? <span className="animate-gradient-pan bg-gradient-to-r from-highlight via-[#ffd77a] to-highlight bg-[length:200%_auto] bg-clip-text text-transparent">{word}</span> : word}
                   </span>
                   {i < HEADLINE.length - 1 && " "}
                 </Fragment>
               ))}
             </h1>
             <p className="stagger mt-6 max-w-xl text-base leading-relaxed text-ink-foreground/80 sm:text-lg" style={{ ["--i" as string]: 9 }}>
-              GNOSIS réunit la scolarité, les présences, les notes, les finances en FCFA, les ressources humaines et les
-              portails parents-élèves dans un outil conçu pour la réalité des établissements d’Afrique de l’Ouest.
+              {content.hero_text || DEFAULT_TEXT}
             </p>
             <div className="stagger mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap" style={{ ["--i" as string]: 10 }}>
               <Button asChild size="lg" variant="warm" className="shine group">
                 <Link href="/demarrage?choix=ecole">
-                  Créer mon établissement <ArrowRight aria-hidden className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
+                  {content.hero_cta || "Créer mon établissement"} <ArrowRight aria-hidden className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
                 </Link>
               </Button>
               <Button asChild size="lg" variant="outline-light">

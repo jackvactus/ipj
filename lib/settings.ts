@@ -12,7 +12,33 @@ export type SiteSettings = {
   logo_path: string | null;
   registrations_open: boolean;
   notice: string;
+  updated_at?: string;
+} & Partial<SiteContent>;
+
+/** Contenu éditorial du site public (migration 022). Vide = texte d'origine conservé. */
+export type SiteContent = {
+  hero_eyebrow: string;
+  hero_title: string;
+  hero_text: string;
+  hero_cta: string;
+  banner_active: boolean;
+  banner_text: string;
+  banner_link: string;
+  banner_tone: "info" | "success" | "warning" | "highlight";
+  seo_description: string;
+  social_facebook: string;
+  social_linkedin: string;
+  social_whatsapp: string;
 };
+
+export const EMPTY_CONTENT: SiteContent = {
+  hero_eyebrow: "", hero_title: "", hero_text: "", hero_cta: "", banner_active: false, banner_text: "", banner_link: "",
+  banner_tone: "info", seo_description: "", social_facebook: "", social_linkedin: "", social_whatsapp: "",
+};
+
+export function contentOf(settings: SiteSettings): SiteContent {
+  return Object.fromEntries(Object.entries(EMPTY_CONTENT).map(([k, v]) => [k, (settings as Record<string, unknown>)[k] ?? v])) as SiteContent;
+}
 
 /** Valeurs de secours : le site reste utilisable tant que les réglages sont illisibles. */
 const FALLBACK: SiteSettings = {

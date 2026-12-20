@@ -68,7 +68,7 @@ export async function archiveRecord(module: string, slug: string, id: string, re
 
 /** Fonctions métier appelables depuis l'interface. Chacune vérifie elle-même les droits en base. */
 const RPCS = new Set([
-  "save_role", "reset_role", "create_invitation", "revoke_invitation", "accept_invitation", "create_school", "save_membership", "reset_person_password",
+  "save_role", "reset_role", "create_invitation", "revoke_invitation", "accept_invitation", "create_school", "create_person_account", "save_membership", "reset_person_password",
   "enroll_student", "change_enrollment", "set_application_status", "enroll_application", "open_attendance", "save_attendance", "correct_attendance",
   "review_justification", "save_grade_item", "save_grades", "set_grade_item_status", "revise_grade", "save_remark", "publish_report_cards", "void_report_card",
   "apply_council", "save_timetable", "issue_document", "revoke_document", "create_invoice", "generate_invoices", "credit_invoice", "record_payment",

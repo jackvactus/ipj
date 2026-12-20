@@ -51,6 +51,14 @@ export default async function ErpLayout({ children }: { children: React.ReactNod
       links.forEach((l) => search.push({ label: l.label, hint: m.label, href: l.href, kind: "page" }));
     }
   }
+  // Le site vitrine relève de l'administrateur de la plateforme (RLS is_admin sur site_settings).
+  if (staff && profile.role === "admin") {
+    const link = { href: "/erp/parametres/site", label: "Site public" };
+    const admin = groups.find((g) => g.icon === "settings");
+    if (admin) admin.links.push(link);
+    else groups.push({ title: "Administration", icon: "settings", section: "Administration", links: [link] });
+    search.push({ label: "Site public", hint: "Logo, page d’accueil, bandeau, médias, messages", href: link.href, kind: "page" });
+  }
   if (est.students.length > 0) {
     groups.push({ title: est.students.some((s) => s.self) && est.students.length === 1 ? "Mon espace" : "Ma famille", icon: "family", section: staff ? "Famille" : "", links: [{ href: "/erp/famille", label: "Suivi scolaire" }] });
   }

@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowUpRight, Building2, Database, FileUp, KeyRound, Palette, PlugZap, ScrollText, Users } from "lucide-react";
+import { ArrowUpRight, Building2, Database, FileUp, Globe, HardDriveDownload, KeyRound, Palette, PlugZap, ScrollText, Users } from "lucide-react";
+import { BackupPanel, type BackupEntry } from "@/components/erp/backup-panel";
+import { requireUser } from "@/lib/auth";
+import { fullBackupStatus } from "@/lib/backup";
 import { AppearanceControls } from "@/components/erp/appearance-controls";
 import { AccountsManager, type Account, type Candidate, type InvitationRow } from "@/components/erp/accounts-manager";
 import { ImportWizard } from "@/components/erp/import-wizard";
@@ -8,7 +11,7 @@ import { EstablishmentForm } from "@/components/erp/establishment-form";
 import { PurgePanel } from "@/components/erp/purge-panel";
 import { RolesMatrix, type MatrixModule, type MatrixRole } from "@/components/erp/roles-matrix";
 import { ErpHeader } from "@/components/erp/ui";
-import { requireErp } from "@/lib/erp/context";
+import { getErpContext, requireErp } from "@/lib/erp/context";
 import { MODULES } from "@/lib/erp/modules";
 import { createClient } from "@/lib/supabase/server";
 
@@ -22,13 +25,17 @@ const SETTINGS_LINKS = [
   { slug: "audit", title: "Journal d’audit", description: "Consultez les opérations sensibles et leur historique.", icon: ScrollText, cap: "audit.view", tone: "bg-warning/10 text-warning" },
   { slug: "integrations", title: "API et paiements en ligne", description: "Gérez les connexions avec vos services externes.", icon: PlugZap, cap: "integrations.manage", tone: "bg-cyan-500/10 text-cyan-700 dark:text-cyan-300" },
   { slug: "importation", title: "Importation des données", description: "Importez les listes et données de votre établissement.", icon: FileUp, cap: "settings.manage", tone: "bg-orange-500/10 text-orange-700 dark:text-orange-300" },
+  { slug: "sauvegardes", title: "Sauvegardes", description: "Téléchargez vos données en .sql et la base complète en .dump.", icon: HardDriveDownload, cap: "establishment.manage", tone: "bg-sky-500/10 text-sky-700 dark:text-sky-300" },
+  { slug: "site", title: "Site public", description: "Logo, page d’accueil, bandeau, médias et messages du site vitrine.", icon: Globe, cap: "site.admin", tone: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300" },
   { slug: "donnees", title: "Données et réinitialisation", description: "Suivez les données et les opérations de réinitialisation.", icon: Database, cap: "establishment.manage", tone: "bg-destructive/10 text-destructive" },
 ];
 
 export async function SettingsHomeScreen() {
   const { est, staff } = await requireErp();
   if (!staff) redirect("/erp/famille");
-  const links = SETTINGS_LINKS.filter((item) => est.caps.includes(item.cap));
+  const profile = await requireUser();
+  // « site.admin » n'est pas une capacité d'établissement : le site vitrine relève de l'administrateur de la plateforme.
+  const links = SETTINGS_LINKS.filter((item) => (item.cap === "site.admin" ? profile.role === "admin" : est.caps.includes(item.cap)));
   return (
     <>
       <ErpHeader eyebrow="Administration · Centre de contrôle" title="Paramètres de l’établissement"
@@ -101,29 +108,29 @@ export async function AccountsScreen() {
   const [{ data: accounts }, { data: invites }, { data: staff }, { data: students }, { data: guardians }, { data: roleRows }] = await Promise.all([
     supabase.rpc("list_accounts", { p_est: est.id }),
     supabase.from("invitations").select("id, person_id, role, code_hint, expires_at, used_at, revoked_at, created_at, person:person_id(full_name)").eq("establishment_id", est.id).order("created_at", { ascending: false }).limit(60),
-    supabase.from("staff_records").select("person_id, full_name, job_title, person:person_id(profile_id)").eq("establishment_id", est.id).is("archived_at", null).order("full_name"),
-    supabase.from("student_records").select("person_id, full_name, person:person_id(profile_id)").eq("establishment_id", est.id).is("archived_at", null).eq("status", "active").order("full_name").limit(1500),
-    supabase.from("guardian_links").select("guardian:guardian_person_id(id, full_name, profile_id), student:student_record_id(full_name)").eq("establishment_id", est.id).limit(3000),
+    supabase.from("staff_records").select("person_id, full_name, job_title, person:person_id(profile_id, email)").eq("establishment_id", est.id).is("archived_at", null).order("full_name"),
+    supabase.from("student_records").select("person_id, full_name, person:person_id(profile_id, email)").eq("establishment_id", est.id).is("archived_at", null).eq("status", "active").order("full_name").limit(1500),
+    supabase.from("guardian_links").select("guardian:guardian_person_id(id, full_name, profile_id, email), student:student_record_id(full_name)").eq("establishment_id", est.id).limit(3000),
     supabase.from("staff_roles").select("code, label").order("position"),
   ]);
-  type P = { profile_id: string | null } | null;
+  type P = { profile_id: string | null; email: string | null } | null;
   const candidates: Candidate[] = [
-    ...((staff ?? []) as unknown as { person_id: string; full_name: string; job_title: string | null; person: P }[]).map((s) => ({ id: s.person_id, name: s.full_name, kind: "personnel" as const, sub: s.job_title ?? "Personnel", has: !!s.person?.profile_id })),
-    ...((students ?? []) as unknown as { person_id: string; full_name: string; person: P }[]).map((s) => ({ id: s.person_id, name: s.full_name, kind: "eleve" as const, sub: "Élève", has: !!s.person?.profile_id })),
+    ...((staff ?? []) as unknown as { person_id: string; full_name: string; job_title: string | null; person: P }[]).map((s) => ({ id: s.person_id, name: s.full_name, kind: "personnel" as const, sub: s.job_title ?? "Personnel", email: s.person?.email ?? null, has: !!s.person?.profile_id })),
+    ...((students ?? []) as unknown as { person_id: string; full_name: string; person: P }[]).map((s) => ({ id: s.person_id, name: s.full_name, kind: "eleve" as const, sub: "Élève", email: s.person?.email ?? null, has: !!s.person?.profile_id })),
   ];
   const seen = new Set<string>();
-  for (const g of (guardians ?? []) as unknown as { guardian: { id: string; full_name: string; profile_id: string | null } | null; student: { full_name: string } | null }[]) {
+  for (const g of (guardians ?? []) as unknown as { guardian: { id: string; full_name: string; profile_id: string | null; email: string | null } | null; student: { full_name: string } | null }[]) {
     if (!g.guardian || seen.has(g.guardian.id)) continue;
     seen.add(g.guardian.id);
-    candidates.push({ id: g.guardian.id, name: g.guardian.full_name, kind: "famille", sub: g.student ? `Responsable de ${g.student.full_name}` : "Responsable légal", has: !!g.guardian.profile_id });
+    candidates.push({ id: g.guardian.id, name: g.guardian.full_name, kind: "famille", sub: g.student ? `Responsable de ${g.student.full_name}` : "Responsable légal", email: g.guardian.email, has: !!g.guardian.profile_id });
   }
   const invitations: InvitationRow[] = ((invites ?? []) as unknown as (Omit<InvitationRow, "name"> & { person: { full_name: string } | null })[]).map((i) => ({ ...i, name: i.person?.full_name ?? "—" }));
   return (
     <>
       <ErpHeader eyebrow="Admin · Accès" title="Comptes et invitations"
-        description="Invitez le personnel et les familles avec un code à usage unique : la personne crée elle-même son mot de passe depuis « Démarrage du compte »." />
+        description="Créez directement un compte (adresse et mot de passe provisoire) ou envoyez un code à usage unique : la personne crée alors elle-même son mot de passe depuis « Démarrage du compte »." />
       <AccountsManager estId={est.id} estName={est.name} accounts={(accounts ?? []) as Account[]} invitations={invitations} candidates={candidates}
-        roles={((roleRows ?? []) as { code: string; label: string }[]).filter((r) => r.code !== "support")} admin={can("settings.manage")} />
+        roles={((roleRows ?? []) as { code: string; label: string }[]).filter((r) => r.code !== "support")} admin={can("settings.manage")} canAddStaff={est.modules.includes("rh")} />
     </>
   );
 }
@@ -174,6 +181,26 @@ export async function ImportScreen() {
       <ErpHeader eyebrow="Admin · Données" title="Importation des données"
         description="Chargez un fichier CSV, Excel, JSON ou un export SQL : GNOSIS associe les colonnes, vérifie chaque ligne et n'insère que les lignes valides dans la table choisie." />
       <ImportWizard caps={est.caps} />
+    </>
+  );
+}
+
+export async function BackupScreen() {
+  const { est } = await requireErp();
+  const profile = await requireUser();
+  const ctx = await getErpContext();
+  const canFull = ctx.platform_admin || profile.role === "admin";
+  const supabase = await createClient();
+  let query = supabase.from("audit_logs").select("id, created_at, details, actor:actor_id(full_name)").eq("action", "sauvegarde").order("created_at", { ascending: false }).limit(15);
+  query = canFull ? query.or(`establishment_id.eq.${est.id},entity_id.in.(complete,comptes)`) : query.eq("establishment_id", est.id);
+  const { data } = await query;
+  const history: BackupEntry[] = ((data ?? []) as unknown as { id: number; created_at: string; details: { title?: string } | null; actor: { full_name: string } | null }[])
+    .map((h) => ({ id: h.id, at: h.created_at, by: h.actor?.full_name ?? "—", title: h.details?.title ?? "Sauvegarde" }));
+  return (
+    <>
+      <ErpHeader eyebrow="Admin · Données" title="Sauvegardes"
+        description="Une sauvegarde régulière protège l’établissement contre une erreur de saisie, une suppression ou une panne. Chaque téléchargement est inscrit au journal d’audit." />
+      <BackupPanel estCode={est.code} canEstablishment={est.caps.includes("establishment.manage")} canFull={canFull} full={canFull ? fullBackupStatus() : { ok: false }} history={history} />
     </>
   );
 }

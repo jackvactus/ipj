@@ -1,4 +1,4 @@
-import { Menu } from "lucide-react";
+import { ArrowRight, Facebook, Linkedin, Menu, MessageCircle } from "lucide-react";
 import Link from "next/link";
 import { Kente } from "@/components/erp/kente";
 import { SiteLogo } from "@/components/site-logo";
@@ -7,7 +7,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { getProfile } from "@/lib/auth";
-import { getSiteSettings, publisherOf } from "@/lib/settings";
+import { contentOf, getSiteSettings, publisherOf } from "@/lib/settings";
 import { SITE } from "@/lib/site";
 
 const LINKS = [
@@ -51,8 +51,22 @@ const FOOTER = [
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
   const [profile, settings] = await Promise.all([getProfile(), getSiteSettings()]);
   const publisher = publisherOf(settings);
+  const content = contentOf(settings);
+  const tones = { info: "bg-primary text-primary-foreground", success: "bg-success text-success-foreground", warning: "bg-warning text-warning-foreground", highlight: "bg-highlight text-highlight-foreground" } as const;
+  const socials = [
+    content.social_facebook && { href: content.social_facebook, label: "Facebook", icon: Facebook },
+    content.social_linkedin && { href: content.social_linkedin, label: "LinkedIn", icon: Linkedin },
+    content.social_whatsapp && { href: `https://wa.me/${content.social_whatsapp.replace(/[^0-9]/g, "")}`, label: "WhatsApp", icon: MessageCircle },
+  ].filter(Boolean) as { href: string; label: string; icon: typeof Facebook }[];
   return (
     <div className="flex min-h-dvh flex-col">
+      {content.banner_active && content.banner_text && (
+        <div className={`px-4 py-2 text-center text-sm font-semibold ${tones[content.banner_tone] ?? tones.info}`}>
+          {content.banner_link ? (
+            <Link href={content.banner_link} className="inline-flex items-center gap-1.5 underline-offset-4 hover:underline">{content.banner_text} <ArrowRight aria-hidden className="h-4 w-4" /></Link>
+          ) : content.banner_text}
+        </div>
+      )}
       <header className="safe-area-top sticky top-0 z-40 border-b bg-background/90 backdrop-blur-xl">
         <div className="container flex h-16 items-center justify-between gap-3 sm:h-[4.5rem]">
           <Link href="/" aria-label="GNOSIS, accueil" className="shrink-0 text-[0.95rem] transition-opacity hover:opacity-90 sm:text-[1.05rem]">
@@ -133,6 +147,13 @@ export default async function PublicLayout({ children }: { children: React.React
               <br />
               {publisher.phone && <a href={`tel:${publisher.phone.replace(/\s/g, "")}`} className="transition-colors hover:text-ink-foreground">{publisher.phone}</a>}
             </address>
+            {socials.length > 0 && (
+              <ul className="mt-4 flex gap-2">
+                {socials.map(({ href, label, icon: Icon }) => (
+                  <li key={label}><a href={href} target="_blank" rel="noreferrer" aria-label={label} className="grid h-9 w-9 place-items-center rounded-full border border-ink-foreground/20 text-ink-foreground/80 transition-colors hover:border-highlight hover:text-highlight"><Icon aria-hidden className="h-4 w-4" /></a></li>
+                ))}
+              </ul>
+            )}
           </div>
           {FOOTER.map((group) => (
             <nav key={group.title} aria-label={group.title}>

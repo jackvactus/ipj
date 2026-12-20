@@ -417,17 +417,30 @@
       radial-gradient(20rem 16rem at -30% 106%, hsl(var(--highlight) / 0.16), transparent 66%);
   }
 
-  .erp-sidebar {
-    background:
-      radial-gradient(28rem 16rem at 0% 0%, hsl(var(--primary) / 0.045), transparent 70%),
-      hsl(var(--card));
+  /* Barre de navigation de l'ERP : sections, pastilles et densité. */
+  .erp-navbar {
+    background-image: linear-gradient(180deg, hsl(var(--primary) / 0.035), transparent 70%);
   }
 
-  html[data-density="compact"] .erp-sidebar nav a,
-  html[data-density="compact"] .erp-sidebar nav button {
-    min-height: 2.25rem;
-    padding-top: 0.35rem;
-    padding-bottom: 0.35rem;
+  .nav-trigger {
+    @apply relative inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3 text-[0.9rem] font-semibold text-muted-foreground outline-none transition-colors hover:bg-muted/70 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40;
+    margin-block: 0.25rem;
+  }
+
+  .nav-trigger-active {
+    @apply text-foreground;
+  }
+
+  .nav-trigger-active > svg:first-child {
+    @apply text-primary;
+  }
+
+  .nav-pill {
+    @apply inline-flex h-8 items-center gap-1.5 rounded-lg border bg-card px-2.5 text-xs font-bold text-muted-foreground shadow-sm transition-colors hover:border-primary/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40;
+  }
+
+  html[data-density="compact"] .erp-navbar .nav-trigger {
+    @apply px-2.5 text-[0.84rem];
   }
 
   /* Défilement sans barre visible : la molette et le tactile continuent de fonctionner. */

@@ -48,3 +48,7 @@ data.db
 
 # Captures du navigateur de test
 .playwright-mcp/
+
+# Sauvegardes de la base (npm run db:backup) : jamais dans le dépôt
+backups/
+*.dump
