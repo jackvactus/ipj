@@ -31,7 +31,7 @@ export function ToolButton({ label, shortcut, className, children, ...props }: R
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label={label} className={cn("relative h-9 w-9 shrink-0 rounded-lg text-muted-foreground hover:text-foreground", className)} {...props}>{children}</Button>
+        <Button variant="ghost" size="icon" aria-label={label} className={cn("relative h-10 w-10 shrink-0 rounded-xl text-muted-foreground transition-all hover:-translate-y-px hover:bg-muted hover:text-foreground [&_svg]:h-[1.15rem] [&_svg]:w-[1.15rem]", className)} {...props}>{children}</Button>
       </TooltipTrigger>
       <TooltipContent side="bottom" className="flex items-center gap-2">{label}{shortcut && <kbd className="rounded border bg-muted px-1 font-mono text-[10px]">{shortcut}</kbd>}</TooltipContent>
     </Tooltip>
@@ -46,7 +46,7 @@ export function EstablishmentSwitcher({ establishments, current, compact }: { es
   const [query, setQuery] = useState("");
   const many = establishments.length > 1;
   const shown = establishments.filter((e) => normalize(`${e.name} ${e.code} ${e.city ?? ""}`).includes(normalize(query.trim())));
-  const badge = <span className={cn("grid shrink-0 place-items-center rounded-lg bg-primary font-extrabold tracking-wide text-primary-foreground shadow-soft", compact ? "h-8 w-8 text-[9px]" : "h-9 w-9 text-[10px]")}>{current.code.slice(0, 4)}</span>;
+  const badge = <span className={cn("grid shrink-0 place-items-center rounded-lg bg-primary font-extrabold tracking-wide text-primary-foreground shadow-soft", compact ? "h-9 w-9 text-[10px]" : "h-10 w-10 text-[11px]")}>{current.code.slice(0, 4)}</span>;
   return (
     <DropdownMenu onOpenChange={(o) => !o && setQuery("")}>
       <DropdownMenuTrigger asChild disabled={!many}>
@@ -54,8 +54,8 @@ export function EstablishmentSwitcher({ establishments, current, compact }: { es
           {badge}
           {!compact && (
             <span className="hidden min-w-0 max-w-[13rem] xl:block">
-              <span className="block truncate text-sm font-bold leading-tight">{current.name}</span>
-              <span className="block truncate text-[11px] text-muted-foreground">{current.year ? `Année ${current.year}` : "Aucune année en cours"}</span>
+              <span className="block truncate text-[0.95rem] font-bold leading-tight">{current.name}</span>
+              <span className="block truncate text-xs text-muted-foreground">{current.year ? `Année ${current.year}` : "Aucune année en cours"}</span>
             </span>
           )}
           {many && <ChevronsUpDown aria-hidden className={cn("h-4 w-4 shrink-0 text-muted-foreground", pending && "animate-pulse")} />}
@@ -92,11 +92,11 @@ export function EstablishmentSwitcher({ establishments, current, compact }: { es
 export function LiveClock() {
   const [now, setNow] = useState<Date | null>(null);
   useEffect(() => { setNow(new Date()); const t = setInterval(() => setNow(new Date()), 15_000); return () => clearInterval(t); }, []);
-  if (!now) return <span className="hidden h-9 w-[4.5rem] 2xl:block" />;
+  if (!now) return <span className="hidden h-10 w-[4.75rem] 2xl:block" />;
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <span className="hidden h-9 items-center gap-1.5 rounded-lg px-2 font-mono text-xs font-bold tabular-nums text-muted-foreground 2xl:inline-flex">
+        <span className="hidden h-10 items-center gap-1.5 rounded-xl px-2.5 font-mono text-sm font-bold tabular-nums text-muted-foreground 2xl:inline-flex">
           <Clock aria-hidden className="h-3.5 w-3.5" />{now.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}
         </span>
       </TooltipTrigger>
@@ -124,7 +124,7 @@ export function SyncStatus({ syncedAt }: { syncedAt: number }) {
     return () => { window.removeEventListener("online", update); window.removeEventListener("offline", update); clearInterval(t); };
   }, []);
   return (
-    <span role="status" className={cn("hidden h-8 items-center gap-1.5 rounded-full border px-2.5 text-xs font-bold xl:inline-flex",
+    <span role="status" className={cn("hidden h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-bold xl:inline-flex",
       online ? "border-success/30 bg-success/10 text-success" : "border-destructive/30 bg-destructive/10 text-destructive")}>
       {online ? <><span aria-hidden className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-current opacity-50" /><span className="relative h-2 w-2 rounded-full bg-current" /></span>Synchronisé · {relative(syncedAt)}</>
         : <><WifiOff aria-hidden className="h-3.5 w-3.5" />Hors connexion</>}
@@ -171,10 +171,10 @@ export function NotificationsMenu({ notices, seen, markSeen, open, onOpenChange 
       <Tooltip>
         <TooltipTrigger asChild>
           <PopoverTrigger asChild>
-            <Button variant="ghost" size="icon" className="relative h-9 w-9 shrink-0 rounded-lg text-muted-foreground hover:text-foreground" aria-label={`Notifications : ${notices.length} à traiter, ${unseen.length} nouvelle(s)`}>
-              <Bell aria-hidden className={cn("h-4 w-4", unseen.length > 0 && "animate-wiggle")} />
+            <Button variant="ghost" size="icon" className="relative h-10 w-10 shrink-0 rounded-xl text-muted-foreground transition-all hover:-translate-y-px hover:text-foreground" aria-label={`Notifications : ${notices.length} à traiter, ${unseen.length} nouvelle(s)`}>
+              <Bell aria-hidden className={cn("h-[1.15rem] w-[1.15rem]", unseen.length > 0 && "animate-wiggle")} />
               {notices.length > 0 && (
-                <span className={cn("absolute -right-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full px-1 text-[10px] font-bold ring-2 ring-background", unseen.length ? "bg-destructive text-destructive-foreground" : "bg-muted-foreground/70 text-background")}>
+                <span className={cn("absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full px-1 text-[10px] font-bold ring-2 ring-background", unseen.length ? "bg-destructive text-destructive-foreground" : "bg-muted-foreground/70 text-background")}>
                   {notices.length > 99 ? "99+" : notices.length}
                 </span>
               )}
@@ -218,7 +218,7 @@ export function FavoritesMenu({ fav, moveFavorite, toggleFavorite, open, onOpenC
   return (
     <DropdownMenu open={open} onOpenChange={onOpenChange}>
       <DropdownMenuTrigger asChild>
-        <button type="button" className="nav-pill"><Star aria-hidden className={cn("h-4 w-4", fav.length && "fill-highlight text-highlight")} /><span className="hidden 2xl:inline">Favoris</span>{fav.length > 0 && <span className="tabular-nums text-muted-foreground">{fav.length}</span>}</button>
+        <button type="button" className="erp-pill"><Star aria-hidden className={cn("h-4 w-4", fav.length && "fill-highlight text-highlight")} /><span className="hidden 2xl:inline">Favoris</span>{fav.length > 0 && <span className="tabular-nums text-muted-foreground">{fav.length}</span>}</button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-80">
         <DropdownMenuLabel className="flex items-center justify-between">Favoris <DropdownMenuShortcut>G F</DropdownMenuShortcut></DropdownMenuLabel>
@@ -241,7 +241,7 @@ export function RecentMenu({ recent, clear }: { recent: (NavItem & { at: number 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <button type="button" className="nav-pill"><History aria-hidden className="h-4 w-4" /><span className="hidden 2xl:inline">Récents</span></button>
+        <button type="button" className="erp-pill"><History aria-hidden className="h-4 w-4" /><span className="hidden 2xl:inline">Récents</span></button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-80">
         <DropdownMenuLabel className="flex items-center justify-between">Consultés récemment
@@ -268,7 +268,7 @@ export function QuickCreate({ actions, open, onOpenChange, fab }: { actions: Qui
             <Plus aria-hidden className={cn("h-6 w-6 transition-transform duration-200", open && "rotate-45")} />
           </button>
         ) : (
-          <Button size="sm" className="h-8 gap-1.5 rounded-lg px-3 shadow-soft"><Plus aria-hidden className="h-4 w-4" />Nouveau<ChevronDown aria-hidden className="h-3.5 w-3.5 opacity-70" /></Button>
+          <Button className="h-10 gap-2 rounded-xl px-4 font-bold shadow-soft transition-all hover:-translate-y-px hover:shadow-lift"><Plus aria-hidden className="h-4 w-4" />Nouveau<ChevronDown aria-hidden className="h-3.5 w-3.5 opacity-70" /></Button>
         )}
       </DropdownMenuTrigger>
       <DropdownMenuContent align={fab ? "start" : "end"} side={fab ? "top" : "bottom"} className="w-72">
@@ -289,8 +289,8 @@ export function UserMenu({ user, onShortcuts, canAppearance }: { user: { name: s
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button type="button" aria-label="Mon compte" className="flex shrink-0 items-center gap-2 rounded-xl py-1 pl-1 pr-1.5 transition-colors hover:bg-muted xl:pr-2.5">
-          <span className="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-primary to-primary/70 text-[11px] font-extrabold text-primary-foreground ring-2 ring-background shadow-soft">{initials(user.name)}</span>
-          <span className="hidden max-w-[9rem] text-left xl:block"><span className="block truncate text-xs font-bold leading-tight">{user.name}</span><span className="block truncate text-[10px] text-muted-foreground">{user.role}</span></span>
+          <span className="grid h-10 w-10 place-items-center rounded-full bg-gradient-to-br from-primary to-primary/70 text-xs font-extrabold text-primary-foreground ring-2 ring-background shadow-soft">{initials(user.name)}</span>
+          <span className="hidden max-w-[10rem] text-left xl:block"><span className="block truncate text-sm font-bold leading-tight">{user.name}</span><span className="block truncate text-[11px] text-muted-foreground">{user.role}</span></span>
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64">

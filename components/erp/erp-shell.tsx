@@ -108,7 +108,8 @@ export function ErpShell({ groups, establishments, current, user, search, notice
     if (!el) return;
     const ro = new ResizeObserver(() => document.documentElement.style.setProperty("--erp-header", `${el.getBoundingClientRect().height}px`));
     ro.observe(el);
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    // Hystérésis : la barre se resserre après 48 px et ne revient qu'en haut de page, sans clignoter.
+    const onScroll = () => setScrolled((was) => (was ? window.scrollY > 4 : window.scrollY > 48));
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => { ro.disconnect(); window.removeEventListener("scroll", onScroll); document.documentElement.style.removeProperty("--erp-header"); };
@@ -169,43 +170,44 @@ export function ErpShell({ groups, establishments, current, user, search, notice
           <div className="border-b bg-ink px-4 py-1.5 text-center text-xs font-medium text-ink-foreground/85">Établissement de démonstration : personnes et chiffres fictifs. Les messages ne partent pas.</div>
         )}
 
-        <header ref={header} className={cn("erp-navbar safe-area-top no-print sticky top-0 z-40 border-b bg-background/85 backdrop-blur-xl transition-shadow duration-300", scrolled && "shadow-[0_8px_30px_-12px_hsl(var(--foreground)/0.25)]")}>
+        <header ref={header} data-scrolled={scrolled || undefined}
+          className={cn("erp-navbar safe-area-top no-print sticky top-0 z-40 border-b bg-background/85 backdrop-blur-xl transition-shadow duration-300", scrolled && "bg-background/95 shadow-[0_10px_34px_-14px_hsl(var(--foreground)/0.3)]")}>
           {/* Ligne 1 : identité, recherche, outils */}
-          <div className="mx-auto flex h-14 max-w-[1600px] items-center gap-1.5 px-3 sm:gap-2 sm:px-5 lg:px-6">
-            <button type="button" onClick={() => setMenu(true)} aria-label="Ouvrir le menu" className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground lg:hidden"><Menu className="h-5 w-5" /></button>
-            <Link href={home} aria-label="GNOSIS, tableau de bord" className="shrink-0 rounded-lg transition-opacity hover:opacity-85">
-              <LogoMark className="h-8 w-auto sm:hidden" /><span className="hidden text-[15px] sm:block"><Logo tagline={false} /></span>
+          <div className={cn("mx-auto flex max-w-[1600px] items-center gap-2 px-3 transition-[height] duration-300 ease-out sm:gap-2.5 sm:px-5 lg:px-8", scrolled ? "h-14" : "h-16 lg:h-[4.5rem]")}>
+            <button type="button" onClick={() => setMenu(true)} aria-label="Ouvrir le menu" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-muted-foreground hover:bg-muted hover:text-foreground lg:hidden"><Menu className="h-5 w-5" /></button>
+            <Link href={home} aria-label="GNOSIS, tableau de bord" className="shrink-0 rounded-lg transition-transform duration-300 hover:scale-[1.03]">
+              <LogoMark className="h-9 w-auto sm:hidden" /><span className={cn("hidden origin-left transition-transform duration-300 sm:block", scrolled ? "text-[16px]" : "text-[18px]")}><Logo tagline={false} /></span>
             </Link>
-            <span aria-hidden className="mx-1 hidden h-7 w-px bg-border md:block" />
+            <span aria-hidden className="mx-1.5 hidden h-8 w-px bg-border md:block" />
             <div className="hidden min-w-0 md:block"><EstablishmentSwitcher establishments={establishments} current={current} /></div>
 
             <button type="button" onClick={() => setSearching(true)}
-              className="group mx-auto hidden h-9 w-full max-w-md items-center gap-2 rounded-xl border bg-muted/50 px-3 text-sm text-muted-foreground shadow-inner transition-all hover:border-primary/40 hover:bg-background md:flex">
-              <Search aria-hidden className="h-4 w-4 transition-colors group-hover:text-primary" /><span className="truncate">Rechercher un écran, une action…</span>
-              <kbd className="ml-auto shrink-0 rounded border bg-background px-1.5 font-mono text-[10px]">Ctrl K</kbd>
+              className="group mx-auto hidden h-11 w-full max-w-xl items-center gap-3 rounded-2xl border bg-muted/50 px-4 text-[0.95rem] text-muted-foreground shadow-inner transition-all duration-200 hover:border-primary/40 hover:bg-background hover:shadow-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 md:flex">
+              <Search aria-hidden className="h-5 w-5 transition-all duration-300 group-hover:scale-110 group-hover:text-primary" /><span className="truncate">Rechercher un écran, une action, un élève…</span>
+              <kbd className="ml-auto shrink-0 rounded-md border bg-background px-2 py-0.5 font-mono text-[11px] shadow-sm">Ctrl K</kbd>
             </button>
             <span className="flex-1 md:hidden" />
 
-            <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
-              <ToolButton label="Rechercher" shortcut="/" className="md:hidden" onClick={() => setSearching(true)}><Search className="h-4 w-4" /></ToolButton>
+            <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+              <ToolButton label="Rechercher" shortcut="/" className="md:hidden" onClick={() => setSearching(true)}><Search /></ToolButton>
               <SyncStatus syncedAt={syncedAt} />
               <LiveClock />
-              <span className="hidden h-8 items-center rounded-full border px-2.5 font-mono text-[11px] font-bold text-muted-foreground 2xl:inline-flex" title="Devise de l’établissement">{current.currency}</span>
+              <span className="hidden h-9 items-center rounded-full border px-3 font-mono text-xs font-bold text-muted-foreground 2xl:inline-flex" title="Devise de l’établissement">{current.currency}</span>
               <span className="hidden sm:contents"><RefreshButton onRefreshed={() => setSyncedAt(Date.now())} /></span>
               <FullscreenButton />
-              <ThemeToggle className="hidden h-9 w-9 rounded-lg text-muted-foreground md:inline-flex" />
+              <ThemeToggle className="hidden h-10 w-10 rounded-xl text-muted-foreground transition-all hover:-translate-y-px md:inline-flex" />
               <NotificationsMenu notices={notices} seen={memory.seen} markSeen={memory.markSeen} open={bellOpen} onOpenChange={setBellOpen} />
-              <span aria-hidden className="mx-1 hidden h-7 w-px bg-border sm:block" />
+              <span aria-hidden className="mx-1 hidden h-8 w-px bg-border sm:block" />
               <UserMenu user={user} onShortcuts={() => setHelp(true)} canAppearance={hrefs.has("/erp/parametres/apparence")} />
             </div>
           </div>
 
           {/* Ligne 2 : sections et raccourcis personnels (grand écran) */}
           <div className="hidden border-t border-border/60 lg:block">
-            <div className="mx-auto flex max-w-[1600px] items-center gap-3 px-6">
+            <div className={cn("mx-auto flex max-w-[1600px] items-center gap-3 px-8 transition-[height] duration-300 ease-out", scrolled ? "h-12" : "h-14")}>
               <MegaNav direct={direct} sections={sections} activeHref={here?.link.href} activeSection={here?.group.section || undefined} hrefs={hrefs}
                 isFavorite={memory.isFavorite} toggleFavorite={memory.toggleFavorite} />
-              <div className="flex shrink-0 items-center gap-1.5">
+              <div className="flex shrink-0 items-center gap-2">
                 <FavoritesMenu fav={memory.fav} moveFavorite={memory.moveFavorite} toggleFavorite={memory.toggleFavorite} open={favOpen} onOpenChange={setFavOpen} />
                 <RecentMenu recent={memory.recent} clear={memory.clearRecent} />
                 {desktop && <QuickCreate actions={quick} open={creating} onOpenChange={setCreating} />}

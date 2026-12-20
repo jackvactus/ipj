@@ -29,6 +29,9 @@ export function MegaNav({ direct, sections, activeHref, activeSection, hrefs, is
   const bar = useRef<HTMLDivElement>(null);
   const region = useRef<HTMLDivElement>(null);
   const [indicator, setIndicator] = useState<{ left: number; width: number } | null>(null);
+  const [hover, setHover] = useState<{ left: number; width: number; top: number; height: number } | null>(null);
+  /** Le fond de survol glisse vers l'entrée pointée ou focalisée. */
+  const follow = (el: HTMLElement | null) => setHover(el ? { left: el.offsetLeft, width: el.offsetWidth, top: el.offsetTop, height: el.offsetHeight } : null);
 
   const schedule = (fn: () => void, delay: number) => { clearTimeout(timer.current); timer.current = setTimeout(fn, delay); };
   const close = () => { clearTimeout(timer.current); setOpen(null); };
@@ -86,15 +89,18 @@ export function MegaNav({ direct, sections, activeHref, activeSection, hrefs, is
   return (
     <div ref={region} className="relative min-w-0 flex-1" onPointerLeave={(e) => { if (e.pointerType === "mouse" && open) schedule(() => setOpen(null), CLOSE_DELAY); }}
       onPointerEnter={() => clearTimeout(timer.current)}>
-      <div ref={bar} role="menubar" aria-label="Menu principal" className="no-scrollbar relative flex h-11 items-stretch gap-0.5 overflow-x-auto">
+      <div ref={bar} role="menubar" aria-label="Menu principal" className="no-scrollbar relative flex h-full items-center gap-1 overflow-x-auto"
+        onPointerOver={(e) => { if (e.pointerType === "mouse") follow((e.target as HTMLElement).closest<HTMLElement>("[data-trigger]")); }}
+        onPointerLeave={() => setHover(null)} onFocus={(e) => follow((e.target as HTMLElement).closest<HTMLElement>("[data-trigger]"))} onBlur={() => setHover(null)}>
+        <span aria-hidden className="erp-hover" style={hover ? { left: hover.left, width: hover.width, top: hover.top, height: hover.height, opacity: 1 } : { opacity: 0 }} />
         {direct.map((g) => {
           const Icon = ICONS[g.icon];
           const here = g.links.some((l) => l.href === activeHref);
           return (
-            <Link key={g.title} ref={(el) => { triggers.current[g.title] = el; }} href={g.links[0].href} role="menuitem" aria-current={here ? "page" : undefined}
+            <Link key={g.title} ref={(el) => { triggers.current[g.title] = el; }} href={g.links[0].href} role="menuitem" data-trigger aria-current={here ? "page" : undefined}
               onKeyDown={(e) => onTriggerKey(e, g.title)} onPointerEnter={(e) => { if (e.pointerType === "mouse" && open) setOpen(null); }}
-              className={cn("nav-trigger", here && "nav-trigger-active")}>
-              <Icon aria-hidden className="h-4 w-4" />{g.title}
+              className={cn("erp-trigger", here && "erp-trigger-active")}>
+              <Icon aria-hidden />{g.title}
             </Link>
           );
         })}
@@ -102,26 +108,26 @@ export function MegaNav({ direct, sections, activeHref, activeSection, hrefs, is
           const Icon = s.icon;
           const isOpen = open === s.name;
           return (
-            <button key={s.name} ref={(el) => { triggers.current[s.name] = el; }} type="button" role="menuitem" aria-haspopup="true" aria-expanded={isOpen} aria-controls="erp-mega-panel"
+            <button key={s.name} ref={(el) => { triggers.current[s.name] = el; }} type="button" role="menuitem" data-trigger aria-haspopup="true" aria-expanded={isOpen} aria-controls="erp-mega-panel"
               onClick={() => setOpen(isOpen ? null : s.name)} onKeyDown={(e) => onTriggerKey(e, s.name)}
               onPointerEnter={(e) => { if (e.pointerType !== "mouse") return; schedule(() => setOpen(s.name), open ? 0 : OPEN_DELAY); }}
-              className={cn("nav-trigger", (activeSection === s.name || isOpen) && "nav-trigger-active")}>
-              <Icon aria-hidden className="h-4 w-4" />{s.name}
-              <ChevronDown aria-hidden className={cn("h-3.5 w-3.5 opacity-60 transition-transform duration-200", isOpen && "rotate-180")} />
+              className={cn("erp-trigger", (activeSection === s.name || isOpen) && "erp-trigger-active")}>
+              <Icon aria-hidden />{s.name}
+              <ChevronDown aria-hidden className={cn("h-4 w-4 opacity-60 transition-transform duration-300", isOpen && "rotate-180")} />
             </button>
           );
         })}
-        {indicator && <span aria-hidden className="pointer-events-none absolute bottom-0 h-[3px] rounded-t-full bg-primary transition-[left,width] duration-300 ease-out" style={{ left: indicator.left + 10, width: Math.max(0, indicator.width - 20) }} />}
+        {indicator && <span aria-hidden className="pointer-events-none absolute bottom-0 z-[2] h-[3px] rounded-t-full bg-gradient-to-r from-primary to-highlight shadow-[0_-2px_10px_hsl(var(--primary)/0.45)] transition-[left,width] duration-300 ease-out" style={{ left: indicator.left + 12, width: Math.max(0, indicator.width - 24) }} />}
       </div>
 
       {section && (
         <div id="erp-mega-panel" data-panel role="menu" aria-label={section.name}
           className="fixed inset-x-0 top-[var(--erp-header,6.25rem)] z-40 border-b bg-popover/[0.98] shadow-lift backdrop-blur-xl animate-in fade-in-0 slide-in-from-top-2 duration-200">
-          <div className="mx-auto flex max-h-[min(72dvh,40rem)] max-w-[1400px] gap-6 overflow-y-auto px-6 py-5 lg:px-8">
+          <div className="mx-auto flex max-h-[min(74dvh,44rem)] max-w-[1600px] gap-8 overflow-y-auto px-6 py-6 lg:px-8">
             <div className="min-w-0 flex-1">
               <div className="mb-4 flex flex-wrap items-center gap-3">
-                <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary"><section.icon aria-hidden className="h-5 w-5" /></span>
-                <div className="mr-auto"><p className="font-display text-lg font-extrabold leading-tight">{section.name}</p><p className="text-xs text-muted-foreground">{section.groups.length} module{section.groups.length > 1 ? "s" : ""} · {pageCount} écran{pageCount > 1 ? "s" : ""}</p></div>
+                <span className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-primary to-primary/70 text-primary-foreground shadow-soft"><section.icon aria-hidden className="h-6 w-6" /></span>
+                <div className="mr-auto"><p className="font-display text-xl font-extrabold leading-tight">{section.name}</p><p className="text-xs text-muted-foreground">{section.groups.length} module{section.groups.length > 1 ? "s" : ""} · {pageCount} écran{pageCount > 1 ? "s" : ""}</p></div>
                 {pageCount > 8 && (
                   <label className="relative w-64">
                     <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -136,7 +142,7 @@ export function MegaNav({ direct, sections, activeHref, activeSection, hrefs, is
                   const Icon = ICONS[g.icon];
                   return (
                     <div key={g.title} className="stagger min-w-0" style={{ ["--i" as string]: i }}>
-                      <p className="mb-1.5 flex items-center gap-2 text-sm font-bold"><span className="grid h-7 w-7 place-items-center rounded-lg bg-muted text-primary"><Icon aria-hidden className="h-4 w-4" /></span>{g.title}</p>
+                      <p className="mb-2 flex items-center gap-2.5 text-[0.95rem] font-bold"><span className="grid h-8 w-8 place-items-center rounded-lg bg-primary/10 text-primary"><Icon aria-hidden className="h-4 w-4" /></span>{g.title}</p>
                       <ul className="space-y-0.5 border-l border-border pl-3">
                         {g.links.map((l) => {
                           const fav = isFavorite(l.href);
@@ -150,7 +156,7 @@ export function MegaNav({ direct, sections, activeHref, activeSection, hrefs, is
                                   if (e.key === "ArrowDown") { e.preventDefault(); links[i + 1]?.focus(); }
                                   if (e.key === "ArrowUp") { e.preventDefault(); (links[i - 1] ?? region.current?.querySelector<HTMLElement>("[data-panel] input"))?.focus(); }
                                 }}
-                                className={cn("min-w-0 flex-1 truncate rounded-md px-2 py-1.5 text-sm transition-colors focus-visible:bg-accent focus-visible:outline-none",
+                                className={cn("min-w-0 flex-1 truncate rounded-lg px-2.5 py-2 text-[0.92rem] transition-all hover:translate-x-0.5 focus-visible:bg-accent focus-visible:outline-none",
                                   current ? "bg-accent font-bold text-accent-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground")}>
                                 {l.label}
                               </Link>

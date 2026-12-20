@@ -417,30 +417,46 @@
       radial-gradient(20rem 16rem at -30% 106%, hsl(var(--highlight) / 0.16), transparent 66%);
   }
 
-  /* Barre de navigation de l'ERP : sections, pastilles et densité. */
+  /* Barre de navigation de l'ERP. Préfixe « erp- » : la barre latérale élève a déjà ses .nav-*. */
   .erp-navbar {
-    background-image: linear-gradient(180deg, hsl(var(--primary) / 0.035), transparent 70%);
+    background-image: linear-gradient(180deg, hsl(var(--primary) / 0.045), transparent 85%);
   }
 
-  .nav-trigger {
-    @apply relative inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3 text-[0.9rem] font-semibold text-muted-foreground outline-none transition-colors hover:bg-muted/70 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40;
-    margin-block: 0.25rem;
+  .erp-trigger {
+    @apply relative z-[1] inline-flex h-10 shrink-0 items-center gap-2.5 whitespace-nowrap rounded-xl px-4 text-[0.95rem] font-semibold text-muted-foreground outline-none transition-colors duration-200 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40;
   }
 
-  .nav-trigger-active {
-    @apply text-foreground;
+  .erp-trigger > svg:first-child {
+    @apply h-[1.15rem] w-[1.15rem] transition-transform duration-300 ease-out;
   }
 
-  .nav-trigger-active > svg:first-child {
-    @apply text-primary;
+  .erp-trigger:hover > svg:first-child {
+    transform: translateY(-1px) scale(1.1);
   }
 
-  .nav-pill {
-    @apply inline-flex h-8 items-center gap-1.5 rounded-lg border bg-card px-2.5 text-xs font-bold text-muted-foreground shadow-sm transition-colors hover:border-primary/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40;
+  .erp-trigger-active {
+    @apply bg-primary/[0.08] text-primary hover:text-primary;
   }
 
-  html[data-density="compact"] .erp-navbar .nav-trigger {
-    @apply px-2.5 text-[0.84rem];
+  /* Fond qui glisse d'une entrée à l'autre au survol. */
+  .erp-hover {
+    position: absolute;
+    z-index: 0;
+    pointer-events: none;
+    border-radius: 0.75rem;
+    background: hsl(var(--muted));
+    transition:
+      left 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+      width 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.18s ease;
+  }
+
+  .erp-pill {
+    @apply inline-flex h-10 items-center gap-2 rounded-xl border bg-card px-3.5 text-sm font-bold text-muted-foreground shadow-sm transition-all duration-200 hover:-translate-y-px hover:border-primary/40 hover:text-foreground hover:shadow-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 data-[state=open]:border-primary/50 data-[state=open]:text-foreground;
+  }
+
+  html[data-density="compact"] .erp-navbar .erp-trigger {
+    @apply h-9 px-3 text-[0.88rem];
   }
 
   /* Défilement sans barre visible : la molette et le tactile continuent de fonctionner. */
