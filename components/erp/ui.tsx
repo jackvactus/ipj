@@ -75,9 +75,13 @@ function kpiIcon(k: Kpi) {
 }
 
 /** Bande d'indicateurs : pastille colorée, chiffre animé, tendance et mini-courbe quand la série existe. */
+/** Colonnes sur grand écran sans carte isolée : 4 → 4, 5 → 3 + 2, 7 → 4 + 3, 8 → 4 + 4. */
+const kpiColumns = (n: number) => (n <= 4 ? n : n === 5 || n % 3 === 0 ? 3 : 4);
+
 export function KpiBand({ items }: { items: Kpi[] }) {
   return (
-    <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 2xl:[grid-template-columns:repeat(var(--n),minmax(0,1fr))]" style={{ ["--n" as string]: Math.min(items.length, 6) }}>
+    <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:[grid-template-columns:repeat(var(--l),minmax(0,1fr))] 2xl:[grid-template-columns:repeat(var(--n),minmax(0,1fr))]"
+      style={{ ["--l" as string]: Math.max(1, kpiColumns(items.length)), ["--n" as string]: items.length <= 6 ? Math.max(1, items.length) : kpiColumns(items.length) }}>
       {items.map((k, i) => {
         const color = k.tone === "bad" ? "rose" : k.tone === "warn" ? "amber" : KPI_COLORS[i % KPI_COLORS.length];
         const style = KPI_STYLE[color];

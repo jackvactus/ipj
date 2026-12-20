@@ -135,7 +135,7 @@ export function MediaLibrary({ assets, establishmentId, canManage }: { assets: M
   return (
     <div className="grid gap-5 lg:grid-cols-[15rem_minmax(0,1fr)]">
       {/* Dossiers et stockage */}
-      <aside className="space-y-4">
+      <aside className="order-2 space-y-4 lg:order-none">
         <div className="rounded-2xl border bg-card p-3 shadow-soft">
           <p className="px-2 pb-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">Dossiers</p>
           <button type="button" onClick={() => setFolder(null)} className={cn("flex w-full items-center gap-2 rounded-lg px-2 py-2 text-sm font-semibold transition-colors", !folder ? "bg-accent text-accent-foreground" : "hover:bg-muted")}>
@@ -165,18 +165,18 @@ export function MediaLibrary({ assets, establishmentId, canManage }: { assets: M
         </div>
       </aside>
 
-      <section className="min-w-0 space-y-4">
+      <section className="order-1 min-w-0 space-y-4 lg:order-none">
         {/* Dépôt par glisser-déposer */}
         {canManage && (
           <div onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={(e) => { e.preventDefault(); setDrag(false); upload(e.dataTransfer.files); }}
-            className={cn("flex flex-wrap items-center gap-4 rounded-2xl border-2 border-dashed p-5 transition-all", drag ? "scale-[1.01] border-primary bg-primary/5" : "border-border bg-card")}>
-            <span className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-primary to-primary/70 text-primary-foreground shadow-soft"><Upload className="h-5 w-5" aria-hidden /></span>
-            <div className="min-w-0 flex-1">
-              <p className="font-bold">Glissez vos fichiers ici</p>
+            className={cn("flex flex-wrap items-center gap-3 rounded-2xl border-2 border-dashed p-4 transition-all sm:gap-4 sm:p-5", drag ? "scale-[1.01] border-primary bg-primary/5" : "border-border bg-card")}>
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-primary to-primary/70 text-primary-foreground shadow-soft"><Upload className="h-5 w-5" aria-hidden /></span>
+            <div className="min-w-[12rem] flex-1">
+              <p className="font-bold"><span className="hidden sm:inline">Glissez vos fichiers ici</span><span className="sm:hidden">Ajouter des fichiers</span></p>
               <p className="text-xs text-muted-foreground">Images, vidéos, sons, PDF et documents Office · 50 Mo par fichier · dossier « {(folder ?? target) || "Général"} »</p>
             </div>
             <input ref={input} type="file" multiple accept={ACCEPT} hidden onChange={(e) => upload(e.target.files)} />
-            <Button onClick={() => input.current?.click()} disabled={uploads.some((u) => u.state === "wait")}><Upload className="h-4 w-4" aria-hidden /> Choisir des fichiers</Button>
+            <Button className="w-full sm:w-auto" onClick={() => input.current?.click()} disabled={uploads.some((u) => u.state === "wait")}><Upload className="h-4 w-4" aria-hidden /> Choisir des fichiers</Button>
             {uploads.length > 0 && (
               <ul className="w-full space-y-1 text-xs">
                 {uploads.map((u, i) => (
@@ -200,7 +200,7 @@ export function MediaLibrary({ assets, establishmentId, canManage }: { assets: M
           ))}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <label className="relative min-w-[14rem] flex-1">
+          <label className="relative min-w-0 basis-full flex-1 sm:basis-auto sm:min-w-[14rem]">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
             <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Rechercher un nom, un dossier, un mot-clé…" aria-label="Rechercher dans la médiathèque"
               className="h-10 w-full rounded-xl border bg-card pl-9 pr-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-ring/20" />
