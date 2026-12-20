@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  BookOpenText, Check, Clock3, Contrast, Download, Grip, LayoutDashboard, Link2, Maximize, Monitor, Moon, MousePointerClick, Navigation, Paintbrush, PanelLeft, PanelTop, Pipette,
+  BookOpenText, Check, Clock3, Contrast, Download, Eye, Grip, LayoutDashboard, Link2, Maximize, Monitor, Moon, MousePointerClick, Navigation, Paintbrush, PanelLeft, PanelTop, Pipette,
   RotateCcw, Search, Shuffle, Sparkles, Square, Sun, Type, Upload,
 } from "lucide-react";
 import { useTheme } from "next-themes";
@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import {
   DEFAULTS, PALETTES, STORAGE_KEY, applyPreferences, isHex, readPreferences, sanitize, softOf, type NavLayout, type PaletteGroup, type Preferences,
 } from "@/lib/appearance";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
 /** Disposition du menu (barre du haut, barre latérale, rail d'icônes), suivie en direct. */
@@ -122,6 +123,7 @@ export function AppearanceControls() {
   const [mounted, setMounted] = useState(false);
   const file = useRef<HTMLInputElement>(null);
   const [paletteQuery, setPaletteQuery] = useState("");
+  const [previewOpen, setPreviewOpen] = useState(false);
   const paletteGroups = useMemo(() => {
     const q = paletteQuery.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
     const map = new Map<PaletteGroup, typeof PALETTES>();
@@ -320,29 +322,39 @@ export function AppearanceControls() {
         </Section>
       </div>
 
-      {/* Aperçu en direct, collant sur grand écran : chaque réglage s'y voit immédiatement. */}
-      <aside className="space-y-4 xl:sticky xl:top-[calc(var(--erp-header,6.5rem)+1rem)] xl:self-start">
-        <div className="erp-col overflow-hidden rounded-2xl border bg-card shadow-soft">
-          <p className="flex items-center gap-2 border-b bg-gradient-to-r from-muted/50 to-transparent px-4 py-3 text-xs font-bold uppercase tracking-wider text-muted-foreground"><Paintbrush className="h-3.5 w-3.5" aria-hidden />Aperçu en direct</p>
-          <div className="space-y-3 bg-background p-4">
-            <div className="flex items-center gap-2 rounded-lg border bg-card px-3 py-2 shadow-sm">
-              <span className="grid h-7 w-7 place-items-center rounded-md bg-primary text-[10px] font-black text-primary-foreground">G</span>
-              <span className="flex flex-1 gap-1 overflow-hidden text-[11px] font-semibold">
-                <span className="rounded-md bg-primary/10 px-2 py-1 text-primary">Accueil</span><span className="px-2 py-1 text-muted-foreground">Scolarité</span><span className="px-2 py-1 text-muted-foreground">Gestion</span>
-              </span>
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              {[["Élèves", "1 248"], ["Présence", "96 %"]].map(([l, v]) => (
-                <div key={l} className="relative overflow-hidden rounded-lg border bg-card p-3"><span className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-primary to-primary/10" /><p className="text-[11px] text-muted-foreground">{l}</p><p className="font-display text-lg font-extrabold">{v}</p></div>
-              ))}
-            </div>
-            <div className="rounded-lg border bg-card p-3">
-              <p className="text-sm font-bold">Bulletin du 1er trimestre</p>
-              <p className="text-xs text-muted-foreground">Texte secondaire pour juger du contraste.</p>
-              <div className="mt-3 flex gap-2"><span className="rounded-md bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground">Valider</span><span className="rounded-md border px-3 py-1.5 text-xs font-bold">Annuler</span><span className="ml-auto rounded-full bg-accent px-2 py-1 text-[10px] font-bold text-accent-foreground">Nouveau</span></div>
-            </div>
-          </div>
+      {/* L'aperçu ne s'affiche qu'à la demande, dans une fenêtre. */}
+      <aside className="space-y-4 xl:self-start">
+        <div className="erp-col overflow-hidden rounded-2xl border bg-card p-4 shadow-soft">
+          <p className="flex items-center gap-2 text-sm font-bold"><Paintbrush className="h-4 w-4 text-primary" aria-hidden />Aperçu en direct</p>
+          <p className="mt-1 text-xs text-muted-foreground">Voyez le rendu de vos réglages sur un menu, des indicateurs et une carte.</p>
+          <button type="button" onClick={() => setPreviewOpen(true)} className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-sm font-bold text-primary-foreground shadow-sm hover:bg-primary/90"><Eye className="h-4 w-4" aria-hidden />Voir l’aperçu</button>
         </div>
+        <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
+          <DialogContent className="max-w-md gap-0 overflow-hidden p-0">
+            <DialogHeader className="border-b bg-gradient-to-r from-muted/50 to-transparent px-4 py-3 text-left">
+              <DialogTitle className="flex items-center gap-2 text-sm"><Paintbrush className="h-4 w-4 text-primary" aria-hidden />Aperçu en direct</DialogTitle>
+              <DialogDescription className="text-xs">Rendu avec la palette, le thème et le confort de lecture choisis.</DialogDescription>
+            </DialogHeader>
+            <div className="space-y-3 bg-background p-4">
+              <div className="flex items-center gap-2 rounded-lg border bg-card px-3 py-2 shadow-sm">
+                <span className="grid h-7 w-7 place-items-center rounded-md bg-primary text-[10px] font-black text-primary-foreground">G</span>
+                <span className="flex flex-1 gap-1 overflow-hidden text-[11px] font-semibold">
+                  <span className="rounded-md bg-primary/10 px-2 py-1 text-primary">Accueil</span><span className="px-2 py-1 text-muted-foreground">Scolarité</span><span className="px-2 py-1 text-muted-foreground">Gestion</span>
+                </span>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                {[["Élèves", "1 248"], ["Présence", "96 %"]].map(([l, v]) => (
+                  <div key={l} className="relative overflow-hidden rounded-lg border bg-card p-3"><span className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-primary to-primary/10" /><p className="text-[11px] text-muted-foreground">{l}</p><p className="font-display text-lg font-extrabold">{v}</p></div>
+                ))}
+              </div>
+              <div className="rounded-lg border bg-card p-3">
+                <p className="text-sm font-bold">Bulletin du 1er trimestre</p>
+                <p className="text-xs text-muted-foreground">Texte secondaire pour juger du contraste.</p>
+                <div className="mt-3 flex gap-2"><span className="rounded-md bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground">Valider</span><span className="rounded-md border px-3 py-1.5 text-xs font-bold">Annuler</span><span className="ml-auto rounded-full bg-accent px-2 py-1 text-[10px] font-bold text-accent-foreground">Nouveau</span></div>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
 
         <div className="erp-col rounded-2xl border bg-card p-4 shadow-soft" style={{ ["--i" as string]: 1 }}>
           <p className="text-sm font-bold">Vos préférences</p>
