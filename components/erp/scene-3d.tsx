@@ -143,7 +143,22 @@ export function Hero3D({ className }: { className?: string }) {
     const onScroll = () => (scroll = Math.min(window.scrollY / 700, 1));
     window.addEventListener("scroll", onScroll, { passive: true });
 
+    // Écran étroit (téléphone) : l'emblème se centre et recule pour rester entier.
+    const place = () => {
+      const narrow = camera.aspect < 1.25;
+      camera.position.set(0, narrow ? 0.7 : 0.4, narrow ? 12.5 / Math.max(camera.aspect, 0.72) : 9.5);
+      camera.lookAt(0, narrow ? 0.15 : 0, 0);
+      return narrow ? 0 : 1.7;
+    };
+    let lastAspect = 0;
+    let logoX = 1.7;
+
     return (t) => {
+      if (camera.aspect !== lastAspect) {
+        lastAspect = camera.aspect;
+        logoX = place();
+        logo.position.x = logoX;
+      }
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
           const x = (c - cols / 2) * size, y = (r - rows / 2) * size;

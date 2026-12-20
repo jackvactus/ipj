@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { LogoMark } from "@/components/erp/logo";
 import { SITE } from "@/lib/site";
 
 /**
@@ -18,7 +18,7 @@ export function Splash() {
         <div className="splash-mark flex flex-col items-center gap-4 text-center">
           <span className="relative grid h-40 w-40 place-items-center">
             <span className="loader-ring absolute inset-0 rounded-full border-[3px] border-ink-foreground/15 border-t-highlight" />
-            <Image src="/ipj/logo-blanc.png" alt="" width={132} height={123} priority className="h-auto w-24" />
+            <LogoMark tone="clair" className="h-20 w-auto" />
           </span>
           <span className="font-display text-xl font-bold">{SITE.name}</span>
           <span className="-mt-3 text-sm text-ink-foreground/70">{SITE.organization}</span>

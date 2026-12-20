@@ -155,7 +155,7 @@ export function GnosisRolesPreview() {
 
   return (
     <div className="mt-10 grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
-      <div role="tablist" aria-label="Rôles GNOSIS" className="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0">
+      <div role="tablist" aria-label="Rôles GNOSIS" className="no-scrollbar -mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0 lg:flex-col lg:overflow-visible lg:pb-0">
         {ROLES.map((role) => {
           const RoleIcon = role.icon;
           const active = role.id === current.id;
@@ -167,7 +167,7 @@ export function GnosisRolesPreview() {
               aria-selected={active}
               onClick={() => setActiveId(role.id)}
               className={cn(
-                "flex shrink-0 items-center gap-3 rounded-xl border px-4 py-3 text-left transition-all",
+                "flex shrink-0 snap-start items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left transition-all duration-300 sm:px-4 sm:py-3 lg:hover:translate-x-1",
                 active
                   ? "border-primary bg-ink text-ink-foreground shadow-soft"
                   : "border-border bg-card text-foreground hover:border-primary/40 hover:bg-muted/50",
@@ -192,8 +192,8 @@ export function GnosisRolesPreview() {
         })}
       </div>
 
-      <div role="tabpanel" className="overflow-hidden rounded-2xl border bg-card shadow-soft">
-        <div className="border-b bg-muted/35 px-6 py-5 sm:px-8">
+      <div role="tabpanel" key={current.id} className="animate-scale-in overflow-hidden rounded-2xl border bg-card shadow-soft">
+        <div className="border-b bg-muted/35 px-5 py-5 sm:px-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="inline-flex items-center gap-2 rounded-full bg-accent px-3 py-1 text-xs font-bold uppercase tracking-wider text-accent-foreground">
               <Icon aria-hidden className="h-3.5 w-3.5" />
@@ -216,24 +216,28 @@ export function GnosisRolesPreview() {
           {current.kpis.map((kpi, idx) => (
             <div
               key={kpi.label}
-              className={cn("px-6 py-4", idx > 0 && "border-t sm:border-l sm:border-t-0")}
+              style={{ ["--i" as string]: idx + 1 }}
+              className={cn("stagger flex items-baseline justify-between gap-3 px-5 py-3 sm:block sm:px-6 sm:py-4", idx > 0 && "border-t sm:border-l sm:border-t-0")}
             >
-              <dt className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{kpi.label}</dt>
+              <dt className="min-w-0">
+                <span className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground">{kpi.label}</span>
+                <span className="mt-0.5 block text-xs text-muted-foreground sm:hidden">{kpi.hint}</span>
+              </dt>
               <dd
                 className={cn(
-                  "mt-1 font-display text-2xl font-extrabold tabular-nums tracking-tight",
+                  "shrink-0 font-display text-xl font-extrabold tabular-nums tracking-tight sm:mt-1 sm:text-2xl",
                   kpi.tone === "accent" && "text-primary",
                   kpi.tone === "warn" && "text-destructive",
                 )}
               >
                 {kpi.value}
+                <span className="mt-0.5 hidden font-sans text-xs font-normal tracking-normal text-muted-foreground sm:block">{kpi.hint}</span>
               </dd>
-              <p className="mt-0.5 text-xs text-muted-foreground">{kpi.hint}</p>
             </div>
           ))}
         </dl>
 
-        <div className="grid gap-6 px-6 py-6 sm:grid-cols-[1.3fr_0.9fr] sm:px-8">
+        <div className="grid gap-6 px-5 py-6 sm:grid-cols-[1.3fr_0.9fr] sm:px-8">
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Opérations clés au quotidien</p>
             <ul className="mt-3 space-y-2.5">

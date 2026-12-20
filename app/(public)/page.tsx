@@ -15,16 +15,19 @@ import {
   Sparkles,
 } from "lucide-react";
 import Link from "next/link";
+import { Fragment } from "react";
 import { Kente } from "@/components/erp/kente";
-import { LogoMark } from "@/components/erp/logo";
 import { LazyHero3D } from "@/components/erp/three-lazy";
+import { DemoFilm } from "@/components/marketing/demo-film";
 import { GnosisRolesPreview } from "@/components/marketing/gnosis-roles-preview";
 import { Counter, Reveal } from "@/components/motion";
+import { InstallButton } from "@/components/pwa/install";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { Photo } from "@/components/ui/photo";
 import { MODULES } from "@/lib/erp/modules";
 import { plural } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import { getPublicProgram, programStats } from "@/lib/public-program";
 
 export const dynamic = "force-dynamic";
@@ -132,6 +135,8 @@ const FAQ = [
   },
 ];
 
+const HEADLINE = "L’école tenue d’une seule main, de l’inscription au bulletin.".split(" ");
+
 export default async function HomePage() {
   const program = await getPublicProgram();
   const stats = program ? programStats(program) : null;
@@ -140,51 +145,56 @@ export default async function HomePage() {
     <>
       {/* Hero plein cadre avec scène 3D GNOSIS */}
       <section className="ink-texture relative isolate overflow-hidden bg-ink text-ink-foreground">
-        <div className="container relative z-10 grid items-center gap-10 py-14 sm:py-20 lg:grid-cols-[1.08fr_0.92fr] lg:py-24">
-          <div className="animate-fade-up">
-            <p className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.22em] text-highlight">
-              <Sparkles aria-hidden className="h-3.5 w-3.5" />
+        {/* Halos lumineux qui dérivent lentement derrière le titre. */}
+        <span aria-hidden className="aurora -left-24 top-10 -z-10 h-72 w-72 bg-primary/35" />
+        <span aria-hidden className="aurora -z-10 bottom-0 right-0 h-80 w-80 bg-highlight/20 [animation-delay:-6s]" />
+        <div className="container relative z-10 grid items-center gap-6 pb-10 pt-12 sm:gap-10 sm:py-20 lg:grid-cols-[1.08fr_0.92fr] lg:py-24">
+          <div>
+            <p className="stagger inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-highlight sm:text-xs sm:tracking-[0.22em]" style={{ ["--i" as string]: 0 }}>
+              <Sparkles aria-hidden className="h-3.5 w-3.5 animate-pulse" />
               INOV AFRIK · Smart School ERP · UEMOA
             </p>
-            <h1 className="mt-5 font-display text-[2.45rem] font-extrabold leading-[1.03] [font-stretch:110%] sm:text-5xl lg:text-[3.75rem]">
-              L’école tenue d’une seule main, de l’inscription au bulletin.
+            <h1 className="mt-5 font-display text-[2.1rem] font-extrabold leading-[1.05] [font-stretch:106%] min-[400px]:text-[2.35rem] sm:text-5xl sm:[font-stretch:110%] lg:text-[3.75rem]">
+              {HEADLINE.map((word, i) => (
+                <Fragment key={i}>
+                  <span className="inline-block animate-word-up" style={{ animationDelay: `${120 + i * 70}ms` }}>
+                    {word === "bulletin." ? <span className="animate-gradient-pan bg-gradient-to-r from-highlight via-[#ffd77a] to-highlight bg-[length:200%_auto] bg-clip-text text-transparent">{word}</span> : word}
+                  </span>
+                  {i < HEADLINE.length - 1 && " "}
+                </Fragment>
+              ))}
             </h1>
-            <p className="mt-6 max-w-xl text-base leading-relaxed text-ink-foreground/80 sm:text-lg">
+            <p className="stagger mt-6 max-w-xl text-base leading-relaxed text-ink-foreground/80 sm:text-lg" style={{ ["--i" as string]: 9 }}>
               GNOSIS réunit la scolarité, les présences, les notes, les finances en FCFA, les ressources humaines et les
               portails parents-élèves dans un outil conçu pour la réalité des établissements d’Afrique de l’Ouest.
             </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <Button asChild size="lg" variant="warm">
+            <div className="stagger mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap" style={{ ["--i" as string]: 10 }}>
+              <Button asChild size="lg" variant="warm" className="shine group">
                 <Link href="/demarrage?choix=ecole">
-                  Créer mon établissement <ArrowRight aria-hidden className="ml-2 h-5 w-5" />
+                  Créer mon établissement <ArrowRight aria-hidden className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
                 </Link>
               </Button>
               <Button asChild size="lg" variant="outline-light">
                 <Link href="/connexion">Se connecter</Link>
               </Button>
             </div>
-            <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-ink-foreground/75">
+            <div className="stagger mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-ink-foreground/75" style={{ ["--i" as string]: 11 }}>
               <Link href="/demarrage" className="inline-flex items-center gap-1.5 font-semibold text-highlight hover:underline">
                 <KeyRound aria-hidden className="h-4 w-4" /> J’ai un code d’invitation
               </Link>
-              <Link href="/#portails" className="inline-flex items-center gap-1.5 font-semibold hover:text-ink-foreground hover:underline">
-                Explorer les tableaux de bord <ArrowRight aria-hidden className="h-4 w-4" />
+              <Link href="/#film" className="inline-flex items-center gap-1.5 font-semibold hover:text-ink-foreground hover:underline">
+                Voir GNOSIS en action <ArrowRight aria-hidden className="h-4 w-4" />
               </Link>
             </div>
           </div>
 
           {/* Scène 3D interactive : symbole GNOSIS extrudé + nappe kente */}
-          <div className="relative h-[340px] sm:h-[420px] lg:h-[460px]">
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-0 grid place-items-center opacity-15"
-            >
-              <LogoMark tone="clair" className="h-44 w-auto" />
-            </div>
-            <LazyHero3D className="relative h-full w-full" />
-            <div className="pointer-events-none absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-ink/75 px-4 py-2.5 text-xs backdrop-blur-md">
+          <div className="relative h-[300px] animate-fade-in [animation-delay:400ms] min-[400px]:h-[330px] sm:h-[420px] lg:h-[460px]">
+            <LazyHero3D className="relative h-full w-full touch-pan-y" />
+            <div className="pointer-events-none absolute bottom-2 left-0 right-0 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl border border-white/10 bg-ink/75 px-4 py-2.5 text-xs backdrop-blur-md sm:bottom-3 sm:left-3 sm:right-3">
               <span className="font-mono uppercase tracking-wider text-highlight">Learn · Manage · Excel</span>
-              <span className="text-ink-foreground/75">Bougez le curseur pour incliner l’emblème</span>
+              <span className="text-ink-foreground/75 [@media(hover:none)]:hidden">Bougez le curseur pour incliner l’emblème</span>
+              <span className="hidden text-ink-foreground/75 [@media(hover:none)]:inline">Faites glisser pour incliner l’emblème</span>
             </div>
           </div>
         </div>
@@ -197,8 +207,8 @@ export default async function HomePage() {
               { value: 12, suffix: "", label: "tableaux de bord par rôle" },
               { value: 100, suffix: " %", label: "isolé par établissement (RLS)" },
               { value: 30, suffix: " j", label: "d’essai gratuit sans carte" },
-            ].map((item) => (
-              <div key={item.label} className="flex flex-col-reverse items-start border-l border-white/10 pl-4 first:border-l-0 first:pl-0 sm:pl-6">
+            ].map((item, i) => (
+              <div key={item.label} className={cn("flex flex-col-reverse items-start border-white/10", i % 2 === 1 && "border-l pl-4 sm:pl-6", i === 2 && "lg:border-l lg:pl-6")}>
                 <dt className="text-xs font-medium text-ink-foreground/70 sm:text-sm">{item.label}</dt>
                 <dd className="font-display text-3xl font-extrabold tabular-nums text-white sm:text-4xl">
                   <Counter value={item.value} />
@@ -208,25 +218,36 @@ export default async function HomePage() {
             ))}
           </dl>
         </div>
+        {/* Bandeau des modules, qui défile en continu. */}
+        <div className="marquee-mask overflow-hidden border-t border-white/10 py-3.5">
+          <ul className="marquee-track flex w-max animate-marquee gap-2.5">
+            {[...MODULES, ...MODULES].map((m, i) => (
+              <li key={`${m.code}-${i}`} aria-hidden={i >= MODULES.length || undefined} className="whitespace-nowrap rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-xs font-semibold text-ink-foreground/80">
+                <span aria-hidden className="mr-2 inline-block h-1.5 w-1.5 rounded-full bg-highlight align-middle" />
+                {m.label}
+              </li>
+            ))}
+          </ul>
+        </div>
         <Kente seed="accueil-hero" height={8} />
       </section>
 
       {/* Ancrage terrain : photographies scolaires authentiques */}
-      <section className="container py-20 lg:py-24">
-        <div className="grid items-center gap-12 lg:grid-cols-[1.02fr_0.98fr]">
-          <Reveal className="grid grid-cols-12 gap-4">
-            <div className="relative col-span-12 aspect-[16/10] overflow-hidden rounded-2xl bg-muted shadow-lift">
+      <section className="container py-16 sm:py-20 lg:py-24">
+        <div className="grid items-center gap-10 lg:grid-cols-[1.02fr_0.98fr] lg:gap-12">
+          <Reveal from="left" className="grid grid-cols-12 gap-3 sm:gap-4">
+            <div className="photo-zoom group relative col-span-12 aspect-[16/10] overflow-hidden rounded-2xl bg-muted shadow-lift">
               <Photo name="classe-table" priority sizes="(min-width: 1024px) 48vw, 100vw" />
             </div>
-            <div className="relative col-span-7 aspect-[4/3] overflow-hidden rounded-2xl bg-muted shadow-soft">
+            <div className="photo-zoom relative col-span-7 aspect-[4/3] overflow-hidden rounded-2xl bg-muted shadow-soft">
               <Photo name="uniformes-sourire" sizes="(min-width: 1024px) 28vw, 58vw" />
             </div>
-            <div className="relative col-span-5 aspect-[4/3] overflow-hidden rounded-2xl bg-muted shadow-soft">
+            <div className="photo-zoom relative col-span-5 aspect-[4/3] overflow-hidden rounded-2xl bg-muted shadow-soft">
               <Photo name="eleve-ordinateur" sizes="(min-width: 1024px) 20vw, 42vw" />
             </div>
           </Reveal>
 
-          <Reveal delay={100}>
+          <Reveal delay={100} from="right">
             <p className="eyebrow">Conçu pour le terrain</p>
             <h2 className="mt-3 font-display text-3xl font-extrabold [font-stretch:106%] sm:text-4xl">
               Moins de cahiers dispersés, plus de temps pour les élèves.
@@ -236,8 +257,8 @@ export default async function HomePage() {
               GNOSIS relie chaque service de l’école autour d’une seule vérité, fiable et vérifiable.
             </p>
             <ul className="mt-7 space-y-4">
-              {FIELD_POINTS.map((point) => (
-                <li key={point.title} className="flex items-start gap-3.5">
+              {FIELD_POINTS.map((point, i) => (
+                <li key={point.title} className="stagger flex items-start gap-3.5" style={{ ["--i" as string]: i + 2 }}>
                   <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-accent text-accent-foreground">
                     <Check aria-hidden className="h-4 w-4" />
                   </span>
@@ -252,8 +273,30 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* Film de démonstration : une journée d'école dans GNOSIS */}
+      <section id="film" className="scroll-mt-20 border-t bg-card/40 py-16 sm:py-20 lg:py-24">
+        <div className="container grid items-center gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
+          <Reveal>
+            <p className="eyebrow">GNOSIS en action</p>
+            <h2 className="mt-3 font-display text-3xl font-extrabold [font-stretch:106%] sm:text-4xl">Une journée d’école, en trente secondes.</h2>
+            <p className="mt-4 text-base leading-relaxed text-muted-foreground sm:text-lg">
+              De l’appel du matin au bulletin du soir : voyez comment chaque service de l’établissement travaille sur
+              les mêmes données, sans ressaisie ni papier perdu.
+            </p>
+            <ul className="mt-6 grid gap-2 text-sm font-semibold sm:grid-cols-2 lg:grid-cols-1">
+              {["Appel sur téléphone, parents prévenus", "Reçus numérotés et Mobile Money", "Moyennes et rangs automatiques", "Bulletins envoyés aux familles"].map((t) => (
+                <li key={t} className="flex items-center gap-2"><Check aria-hidden className="h-4 w-4 shrink-0 text-success" /> {t}</li>
+              ))}
+            </ul>
+          </Reveal>
+          <Reveal delay={120} from="zoom">
+            <DemoFilm />
+          </Reveal>
+        </div>
+      </section>
+
       {/* Aperçu interactif des tableaux de bord par rôle */}
-      <section id="portails" className="soft-texture scroll-mt-20 border-y bg-card/70 py-20 lg:py-24">
+      <section id="portails" className="soft-texture scroll-mt-20 border-y bg-card/70 py-16 sm:py-20 lg:py-24">
         <div className="container">
           <Reveal className="flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-2xl">
@@ -278,7 +321,7 @@ export default async function HomePage() {
       </section>
 
       {/* Catalogue des 22 modules regroupés par domaine */}
-      <section id="domaines" className="container scroll-mt-20 py-20 lg:py-24">
+      <section id="domaines" className="container scroll-mt-20 py-16 sm:py-20 lg:py-24">
         <Reveal className="max-w-2xl">
           <p className="eyebrow">Couverture fonctionnelle</p>
           <h2 className="mt-3 font-display text-3xl font-extrabold [font-stretch:106%] sm:text-4xl">
@@ -290,12 +333,12 @@ export default async function HomePage() {
           </p>
         </Reveal>
 
-        <ul className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+        <ul className="mt-10 grid gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-3">
           {PILLARS.map((pillar, i) => {
             const mods = MODULES.filter((m) => m.group === pillar.group);
             return (
-              <Reveal as="li" key={pillar.group} delay={(i % 3) * 70} className="surface surface-hover flex flex-col p-6">
-                <span className="grid h-11 w-11 place-items-center rounded-xl bg-accent text-accent-foreground">
+              <Reveal as="li" key={pillar.group} delay={(i % 3) * 70} className="surface surface-hover group flex flex-col p-5 sm:p-6">
+                <span className="grid h-11 w-11 place-items-center rounded-xl bg-accent text-accent-foreground transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110">
                   <pillar.icon aria-hidden className="h-5 w-5" />
                 </span>
                 <h3 className="mt-4 font-display text-xl font-bold">{pillar.title}</h3>
@@ -317,7 +360,7 @@ export default async function HomePage() {
       </section>
 
       {/* Mise en route en 3 étapes */}
-      <section className="ink-texture bg-ink py-20 text-ink-foreground">
+      <section className="ink-texture relative overflow-hidden bg-ink py-16 text-ink-foreground sm:py-20">
         <div className="container">
           <Reveal className="flex flex-wrap items-end justify-between gap-6">
             <div className="max-w-2xl">
@@ -333,27 +376,30 @@ export default async function HomePage() {
             </Button>
           </Reveal>
 
-          <ol className="mt-12 grid gap-6 lg:grid-cols-3">
+          <Reveal as="ol" className="relative mt-10 grid gap-4 sm:mt-12 sm:gap-6 lg:grid-cols-3">
+            <span aria-hidden className="steps-line absolute left-[16%] right-[16%] top-[3.1rem] hidden h-px bg-gradient-to-r from-highlight/0 via-highlight/70 to-highlight/0 lg:block" />
             {STEPS.map((step, i) => (
-              <Reveal
-                as="li"
+              <li
                 key={step.num}
-                delay={i * 80}
-                className="rounded-2xl border border-white/10 bg-ink-soft/65 p-7"
+                style={{ ["--i" as string]: i * 2 }}
+                className="stagger relative rounded-2xl border border-white/10 bg-ink-soft/65 p-6 transition-colors hover:border-highlight/40 sm:p-7"
               >
-                <span className="font-mono text-sm font-bold text-highlight">{step.num}</span>
+                <span className="relative grid h-11 w-11 place-items-center rounded-full border border-highlight/40 bg-ink font-mono text-sm font-bold text-highlight">
+                  <span aria-hidden className="absolute inset-0 rounded-full border border-highlight/50 animate-pulse-ring" style={{ animationDelay: `${i * 600}ms` }} />
+                  {step.num}
+                </span>
                 <h3 className="mt-3 font-display text-xl font-bold">{step.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-ink-foreground/75">{step.text}</p>
-              </Reveal>
+              </li>
             ))}
-          </ol>
+          </Reveal>
         </div>
       </section>
 
       {/* Passerelle vers la formation en ligne intégrée (LMS) */}
-      <section className="container py-20 lg:py-24">
-        <div className="grid items-center gap-12 lg:grid-cols-2">
-          <Reveal>
+      <section className="container py-16 sm:py-20 lg:py-24">
+        <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-12">
+          <Reveal from="left">
             <p className="eyebrow">Formation en ligne intégrée</p>
             <h2 className="mt-3 font-display text-3xl font-extrabold [font-stretch:106%] sm:text-4xl">
               L’apprentissage numérique directement dans GNOSIS.
@@ -363,15 +409,15 @@ export default async function HomePage() {
               algorithmique, langage C, bases de données et bac à sable SQL exécutable dans le navigateur, suivi des
               progrès et attestations vérifiables.
             </p>
-            <div className="mt-6 grid grid-cols-3 gap-3">
-              <div className="rounded-xl border bg-card p-4">
+            <div className="mt-6 grid grid-cols-3 gap-2 sm:gap-3">
+              <div className="lift-card p-3 sm:p-4">
                 <Code2 aria-hidden className="h-5 w-5 text-primary" />
                 <p className="mt-2 font-display text-2xl font-extrabold tabular-nums">
                   {stats ? stats.modules : 15}
                 </p>
                 <p className="text-xs text-muted-foreground">modules de cours</p>
               </div>
-              <div className="rounded-xl border bg-card p-4">
+              <div className="lift-card p-3 sm:p-4">
                 <Database aria-hidden className="h-5 w-5 text-primary" />
                 <p className="mt-2 font-display text-2xl font-extrabold tabular-nums">
                   {stats ? stats.lessons : "120+"}
@@ -380,7 +426,7 @@ export default async function HomePage() {
                   {stats ? plural(stats.lessons, "leçon").replace(/^\d+\s*/, "") : "requêtes SQL"}
                 </p>
               </div>
-              <div className="rounded-xl border bg-card p-4">
+              <div className="lift-card p-3 sm:p-4">
                 <BadgeCheck aria-hidden className="h-5 w-5 text-highlight" />
                 <p className="mt-2 font-display text-2xl font-extrabold">QR</p>
                 <p className="text-xs text-muted-foreground">attestations vérifiées</p>
@@ -398,18 +444,18 @@ export default async function HomePage() {
             </div>
           </Reveal>
 
-          <Reveal delay={100} className="grid grid-cols-12 gap-4">
-            <div className="relative col-span-7 aspect-[4/5] overflow-hidden rounded-2xl bg-muted shadow-lift">
+          <Reveal delay={100} from="right" className="grid grid-cols-12 gap-3 sm:gap-4">
+            <div className="photo-zoom relative col-span-7 aspect-[4/5] overflow-hidden rounded-2xl bg-muted shadow-lift">
               <Photo name="laboratoire-sciences" sizes="(min-width: 1024px) 28vw, 58vw" />
             </div>
-            <div className="col-span-5 flex flex-col gap-4">
-              <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-muted shadow-soft">
+            <div className="col-span-5 flex flex-col gap-3 sm:gap-4">
+              <div className="photo-zoom relative aspect-[4/3] overflow-hidden rounded-2xl bg-muted shadow-soft">
                 <Photo name="bureau-direction" sizes="(min-width: 1024px) 20vw, 42vw" />
               </div>
-              <div className="flex flex-1 flex-col justify-between rounded-2xl bg-ink p-5 text-ink-foreground shadow-soft">
-                <LockKeyhole aria-hidden className="h-6 w-6 text-highlight" />
+              <div className="flex flex-1 flex-col justify-between gap-2 rounded-2xl bg-ink p-3.5 text-ink-foreground shadow-soft sm:p-5">
+                <LockKeyhole aria-hidden className="h-6 w-6 animate-float text-highlight" />
                 <div>
-                  <p className="font-display text-base font-bold">Un seul compte sécurisé</p>
+                  <p className="font-display text-sm font-bold sm:text-base">Un seul compte sécurisé</p>
                   <p className="mt-1 text-xs text-ink-foreground/70">
                     Connectez-vous une fois pour accéder à l’ERP de votre école et aux parcours en ligne.
                   </p>
@@ -421,7 +467,7 @@ export default async function HomePage() {
       </section>
 
       {/* Questions fréquentes */}
-      <section className="border-t bg-card/60 py-20">
+      <section className="border-t bg-card/60 py-16 sm:py-20">
         <div className="container max-w-3xl">
           <Reveal className="text-center">
             <p className="eyebrow">Questions fréquentes</p>
@@ -445,13 +491,13 @@ export default async function HomePage() {
       </section>
 
       {/* Appel final */}
-      <section className="container py-20">
-        <Reveal className="relative overflow-hidden rounded-3xl bg-ink text-ink-foreground shadow-lift">
-          <div className="absolute inset-0 opacity-30">
+      <section className="container py-16 sm:py-20">
+        <Reveal from="zoom" className="relative overflow-hidden rounded-3xl bg-ink text-ink-foreground shadow-lift">
+          <div className="photo-zoom absolute inset-0 opacity-30 [&_img]:animate-[float_14s_ease-in-out_infinite] [&_img]:scale-110">
             <Photo name="cahier-regle" alt="" sizes="100vw" />
           </div>
-          <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/92 to-ink/45" />
-          <div className="relative max-w-2xl px-6 py-14 sm:px-12 sm:py-16">
+          <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/90 to-ink/45" />
+          <div className="relative max-w-2xl px-5 py-12 sm:px-12 sm:py-16">
             <p className="font-mono text-xs font-bold uppercase tracking-[0.22em] text-highlight">
               GNOSIS · INOV AFRIK
             </p>
@@ -462,15 +508,16 @@ export default async function HomePage() {
               Créez votre école en quelques minutes ou connectez-vous directement avec votre compte ou votre code
               d’invitation.
             </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Button asChild size="lg" variant="warm">
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <Button asChild size="lg" variant="warm" className="shine group">
                 <Link href="/demarrage?choix=ecole">
-                  Créer mon établissement <ArrowRight aria-hidden className="ml-2 h-5 w-5" />
+                  Créer mon établissement <ArrowRight aria-hidden className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
                 </Link>
               </Button>
               <Button asChild size="lg" variant="outline-light">
                 <Link href="/connexion">Se connecter</Link>
               </Button>
+              <InstallButton variant="light" className="h-12 px-7 text-base" />
             </div>
           </div>
           <Kente seed="appel-final" height={7} className="relative" />

@@ -121,13 +121,13 @@ export async function ResourceList({ moduleCode, slug, params }: { moduleCode: s
       />
       <form className="mb-4 flex flex-wrap items-end gap-2" role="search">
         {(r.search?.length ?? 0) > 0 && (
-          <div className="relative min-w-[220px] flex-1">
+          <div className="relative min-w-[220px] basis-full sm:basis-auto sm:flex-1">
             <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <input name="q" defaultValue={one(params.q)} placeholder={`Rechercher (${r.search!.map(columnLabel).join(", ").toLowerCase()})`} aria-label="Rechercher" className={cn(fieldClass, "pl-9")} />
           </div>
         )}
         {filterCols.map((c) => (
-          <select key={c.name} name={`f_${c.name}`} defaultValue={one(params[`f_${c.name}`])} aria-label={columnLabel(c.name)} className={cn(fieldClass, "w-auto min-w-[150px]")}>
+          <select key={c.name} name={`f_${c.name}`} defaultValue={one(params[`f_${c.name}`])} aria-label={columnLabel(c.name)} className={cn(fieldClass, "min-w-[140px] flex-1 sm:w-auto sm:flex-none")}>
             <option value="">{columnLabel(c.name)} : tous</option>
             {c.ref ? (refs[c.name] ?? []).map((o) => <option key={o.id} value={o.id}>{o.label}</option>)
               : c.type === "boolean" ? [<option key="t" value="true">Oui</option>, <option key="f" value="false">Non</option>]
@@ -149,8 +149,8 @@ export async function ResourceList({ moduleCode, slug, params }: { moduleCode: s
           {active ? "Modifiez la recherche ou les filtres." : undefined}
         </Empty>
       ) : (
-        <div className="overflow-hidden rounded-lg border bg-card">
-          <div className="overflow-x-auto">
+        <div className="overflow-hidden rounded-xl border bg-card shadow-soft">
+          <div className="overflow-x-auto overscroll-x-contain">
             <table className="w-full min-w-[640px] text-sm">
               <thead className="border-b bg-muted/50">
                 <tr>

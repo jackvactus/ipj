@@ -52,36 +52,42 @@
     --code-op: 14 88% 72%;
   }
 
+  /*
+   * Thème sombre : un ardoise bleutée peu saturée plutôt qu'un marine presque
+   * noir. Trois paliers de surface (fond, carte, menu) se distinguent nettement ;
+   * les grandes bandes d'encre restent plus sombres que la page pour garder le relief.
+   */
   .dark {
-    --background: 220 58% 7%;
-    --foreground: 216 40% 94%;
-    --card: 218 48% 11%;
-    --card-foreground: 216 40% 94%;
-    --popover: 218 48% 11%;
-    --popover-foreground: 216 40% 94%;
-    --primary: 215 82% 66%;
-    --primary-foreground: 220 60% 8%;
-    --secondary: 218 36% 17%;
-    --secondary-foreground: 216 40% 94%;
-    --muted: 218 36% 15%;
-    --muted-foreground: 216 18% 68%;
-    --accent: 216 50% 19%;
-    --accent-foreground: 214 90% 86%;
-    --destructive: 6 70% 60%;
+    color-scheme: dark;
+    --background: 222 30% 7.5%;
+    --foreground: 214 32% 93%;
+    --card: 222 26% 11%;
+    --card-foreground: 214 32% 93%;
+    --popover: 222 24% 13.5%;
+    --popover-foreground: 214 32% 93%;
+    --primary: 213 92% 67%;
+    --primary-foreground: 222 47% 9%;
+    --secondary: 222 20% 17%;
+    --secondary-foreground: 214 32% 93%;
+    --muted: 222 20% 15%;
+    --muted-foreground: 216 15% 69%;
+    --accent: 216 38% 19%;
+    --accent-foreground: 213 95% 84%;
+    --destructive: 4 78% 63%;
     --destructive-foreground: 0 0% 100%;
-    --highlight: 40 88% 58%;
-    --highlight-foreground: 220 60% 8%;
-    --success: 160 50% 50%;
-    --success-foreground: 220 60% 8%;
-    --warning: 38 88% 58%;
-    --warning-foreground: 220 60% 8%;
-    --border: 218 34% 20%;
-    --input: 218 30% 26%;
-    --ring: 215 82% 66%;
-    --ink: 220 64% 5%;
-    --ink-soft: 218 50% 11%;
-    --ink-foreground: 216 40% 95%;
-    --shadow: 220 70% 2%;
+    --highlight: 40 90% 58%;
+    --highlight-foreground: 222 47% 9%;
+    --success: 156 52% 50%;
+    --success-foreground: 222 47% 9%;
+    --warning: 38 90% 60%;
+    --warning-foreground: 222 47% 9%;
+    --border: 222 18% 19.5%;
+    --input: 222 16% 26%;
+    --ring: 213 92% 67%;
+    --ink: 224 36% 5%;
+    --ink-soft: 222 28% 10%;
+    --ink-foreground: 214 32% 95%;
+    --shadow: 224 50% 2%;
     --chart-1: 215 76% 60%;
     --chart-2: 38 76% 45%;
     --chart-3: 162 67% 37%;
@@ -92,9 +98,16 @@
     @apply border-border;
   }
 
+  :root {
+    color-scheme: light;
+  }
+
   html {
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    /* Barres de défilement fines aux couleurs du thème (Firefox, Chrome récents). */
+    scrollbar-color: hsl(var(--muted-foreground) / 0.35) transparent;
   }
 
   body {
@@ -102,6 +115,57 @@
     font-size: 1.0625rem;
     line-height: 1.6;
     overflow-wrap: break-word;
+    /* Les apparitions latérales ne créent jamais de défilement horizontal ; « clip » garde les en-têtes collants. */
+    overflow-x: clip;
+  }
+
+  /* Pas de double-tap-zoom sur les commandes : le clic répond immédiatement sur téléphone. */
+  a,
+  button,
+  [role="button"],
+  [role="tab"],
+  input,
+  select,
+  label {
+    touch-action: manipulation;
+  }
+
+  /* Barres de défilement Safari / Chrome plus anciens. */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background: hsl(var(--muted-foreground) / 0.35) padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--muted-foreground) / 0.55) padding-box;
+  }
+
+  /* Le logo marine devient blanc sur les fonds sombres du thème sombre. */
+  .dark .logo-ink {
+    fill: hsl(var(--foreground));
+  }
+  .dark .logo-ink-text {
+    color: hsl(var(--foreground) / 0.7);
+  }
+
+  /* Application installée : pas de rebond qui révélerait le fond, ni de sélection accidentelle des menus. */
+  @media (display-mode: standalone) {
+    html,
+    body {
+      overscroll-behavior-y: none;
+    }
+    nav,
+    header {
+      -webkit-user-select: none;
+      user-select: none;
+    }
   }
 
   h1,
@@ -871,4 +935,165 @@ html[data-splash="off"] .splash {
   .splash {
     display: none;
   }
+}
+
+/* ─── Film de démonstration et animations d'accueil ─────────────────────── */
+.film-in,
+.film-pop,
+.film-drop,
+.film-stamp,
+.film-grow-x,
+.film-grow-y,
+.film-draw {
+  animation-duration: 0.7s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-fill-mode: both;
+}
+.film-in {
+  animation-name: film-in;
+}
+.film-pop {
+  animation-name: film-pop;
+  animation-duration: 0.45s;
+}
+.film-drop {
+  animation-name: film-drop;
+}
+.film-stamp {
+  animation-name: film-stamp;
+  animation-duration: 0.5s;
+}
+.film-grow-x {
+  animation-name: film-grow-x;
+  animation-duration: 1.1s;
+  transform-origin: left;
+}
+.film-grow-y {
+  animation-name: film-grow-y;
+  animation-duration: 0.9s;
+  transform-origin: bottom;
+}
+.film-draw {
+  stroke-dasharray: 1;
+  animation-name: film-draw;
+  animation-duration: 2.2s;
+  animation-timing-function: ease-in-out;
+}
+.film[data-paused="true"] *,
+.film[data-paused="true"] {
+  animation-play-state: paused !important;
+}
+
+@keyframes film-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes film-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes film-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-18px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes film-stamp {
+  from {
+    opacity: 0;
+    transform: rotate(-12deg) scale(2.2);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-12deg) scale(1);
+  }
+}
+@keyframes film-grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes film-grow-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes film-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Lien de navigation : un filet doré se déploie sous le texte au survol. */
+.link-underline {
+  position: relative;
+}
+.link-underline::after {
+  content: "";
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: 0.3rem;
+  height: 2px;
+  border-radius: 9999px;
+  background: hsl(var(--highlight));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.link-underline:hover::after {
+  transform: scaleX(1);
+}
+
+/* Variantes d'apparition au défilement : depuis la gauche, la droite, ou en zoom. */
+.js .reveal[data-reveal="left"]:not([data-visible="true"]) {
+  transform: translateX(-28px);
+}
+.js .reveal[data-reveal="right"]:not([data-visible="true"]) {
+  transform: translateX(28px);
+}
+.js .reveal[data-reveal="zoom"]:not([data-visible="true"]) {
+  transform: scale(0.94);
+}
+
+/* Bandeau défilant des modules : s'arrête au survol, masque fondu sur les bords. */
+.marquee-mask {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+/* Étapes reliées : la ligne se trace quand la liste apparaît. */
+.steps-line {
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 1.4s cubic-bezier(0.22, 1, 0.36, 1) 0.2s;
+}
+[data-visible="true"] .steps-line {
+  transform: scaleX(1);
 }

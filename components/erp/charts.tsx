@@ -104,7 +104,7 @@ export function Chart({ spec, height = 240 }: { spec: ChartSpec; height?: number
                 <LineChart data={rows} margin={{ top: 6, right: 12, bottom: 0, left: 0 }}>
                   <CartesianGrid vertical={false} stroke="hsl(var(--border))" />
                   <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={false} interval="preserveStartEnd" minTickGap={16} />
-                  <YAxis tick={AXIS} tickLine={false} axisLine={false} width={46} tickFormatter={(v) => compact(v, spec.format)} domain={spec.format === "pct" ? [(min: number) => Math.max(0, Math.floor(min - 5)), 100] : ["auto", "auto"]} />
+                  <YAxis tick={AXIS} tickLine={false} axisLine={false} width={spec.format === "pct" ? 54 : 46} tickFormatter={(v) => compact(v, spec.format)} domain={spec.format === "pct" ? [(min: number) => Math.max(0, Math.floor(min - 5)), 100] : ["auto", "auto"]} />
                   <Tooltip content={<Tip format={spec.format} />} cursor={{ stroke: "hsl(var(--muted-foreground))", strokeDasharray: "3 3" }} />
                   {spec.series.map((s, i) => <Line key={s} dataKey={s} name={s} stroke={SERIES[i % 4]} strokeWidth={2} dot={{ r: 3, strokeWidth: 0, fill: SERIES[i % 4] }} activeDot={{ r: 5, stroke: "hsl(var(--card))", strokeWidth: 2 }} />)}
                 </LineChart>
@@ -114,12 +114,12 @@ export function Chart({ spec, height = 240 }: { spec: ChartSpec; height?: number
                   {spec.kind === "hbar" ? (
                     <>
                       <XAxis type="number" tick={AXIS} tickLine={false} axisLine={false} tickFormatter={(v) => compact(v, spec.format)} />
-                      <YAxis type="category" dataKey="label" tick={AXIS} tickLine={false} axisLine={false} width={130} />
+                      <YAxis type="category" dataKey="label" tick={AXIS} tickLine={false} axisLine={false} width={110} />
                     </>
                   ) : (
                     <>
                       <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={false} interval={0} angle={rows.length > 8 ? -30 : 0} textAnchor={rows.length > 8 ? "end" : "middle"} height={rows.length > 8 ? 48 : 28} />
-                      <YAxis tick={AXIS} tickLine={false} axisLine={false} width={46} tickFormatter={(v) => compact(v, spec.format)} />
+                      <YAxis tick={AXIS} tickLine={false} axisLine={false} width={spec.format === "pct" ? 54 : 46} tickFormatter={(v) => compact(v, spec.format)} />
                     </>
                   )}
                   <Tooltip content={<Tip format={spec.format} />} cursor={{ fill: "hsl(var(--muted))", opacity: 0.6 }} />
@@ -137,5 +137,5 @@ export function Chart({ spec, height = 240 }: { spec: ChartSpec; height?: number
 }
 
 export function ChartGrid({ charts, className }: { charts: ChartSpec[]; className?: string }) {
-  return <div className={cn("grid gap-4 lg:grid-cols-2", className)}>{charts.map((c) => <div key={c.title} className="rounded-lg border bg-card p-5"><Chart spec={c} /></div>)}</div>;
+  return <div className={cn("grid gap-4 lg:grid-cols-2", className)}>{charts.map((c) => <div key={c.title} className="min-w-0 rounded-xl border bg-card p-4 shadow-soft sm:p-5"><Chart spec={c} /></div>)}</div>;
 }

@@ -32,13 +32,14 @@ function useInView<T extends HTMLElement>() {
 
 /** Fait apparaître son contenu au défilement. Sans JavaScript, tout reste visible. */
 export function Reveal({
-  children, className, delay = 0, as: Tag = "div",
-}: { children: React.ReactNode; className?: string; delay?: number; as?: "div" | "li" | "section" }) {
+  children, className, delay = 0, as: Tag = "div", from,
+}: { children: React.ReactNode; className?: string; delay?: number; as?: "div" | "li" | "section" | "ol"; from?: "left" | "right" | "zoom" }) {
   const { ref, visible } = useInView<HTMLDivElement>();
   return (
     <Tag
       ref={ref as never}
       data-visible={visible}
+      data-reveal={from}
       className={cn("reveal", className)}
       style={delay ? ({ "--reveal-delay": `${delay}ms` } as React.CSSProperties) : undefined}
     >

@@ -153,7 +153,7 @@ export default async function ErpHome({ searchParams }: { searchParams: Promise<
         description={<span className="first-letter:uppercase">{longDay()} · {est.name}{est.year ? ` · année ${est.year.label}` : ""}</span>}
       >
         {boards.length > 1 && (
-          <nav aria-label="Tableaux de bord" className="-mb-1 mt-5 flex gap-1 overflow-x-auto border-t pt-3">
+          <nav aria-label="Tableaux de bord" className="no-scrollbar -mx-4 -mb-1 mt-4 flex gap-1 overflow-x-auto border-t px-4 pt-3 sm:mx-0 sm:mt-5 sm:px-0">
             {boards.map((b) => (
               <Link key={b.role} href={b.role === own?.role ? "/erp" : `/erp?vue=${b.role}`} scroll={false} aria-current={b.role === current?.role ? "page" : undefined}
                 className={cn("relative whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-semibold transition-colors", b.role === current?.role ? "bg-ink text-ink-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground")}>

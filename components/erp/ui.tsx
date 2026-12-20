@@ -9,12 +9,13 @@ export function ErpHeader({ eyebrow, title, description, actions, children }: {
   eyebrow?: string; title: string; description?: React.ReactNode; actions?: React.ReactNode; children?: React.ReactNode;
 }) {
   return (
-    <section className="relative mb-6 overflow-hidden rounded-lg border bg-card px-5 py-5 sm:px-7 sm:py-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
+    <section className="relative mb-5 overflow-hidden rounded-xl border bg-card px-4 py-4 shadow-soft sm:mb-6 sm:px-7 sm:py-6">
+      <span aria-hidden className="pointer-events-none absolute -right-16 -top-20 h-48 w-48 rounded-full bg-primary/10 blur-3xl" />
+      <div className="relative flex flex-wrap items-start justify-between gap-3 sm:gap-4">
         <div className="min-w-0 max-w-3xl">
           {eyebrow && <p className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-primary">{eyebrow}</p>}
-          <h1 className="mt-1 text-2xl font-extrabold sm:text-[1.85rem]">{title}</h1>
-          {description && <div className="mt-1.5 text-[0.95rem] text-muted-foreground">{description}</div>}
+          <h1 className="mt-1 text-[1.4rem] font-extrabold leading-tight sm:text-[1.85rem]">{title}</h1>
+          {description && <div className="mt-1.5 text-sm text-muted-foreground sm:text-[0.95rem]">{description}</div>}
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
       </div>
@@ -42,25 +43,25 @@ export type Kpi = { label: string; value: number | string | null; format?: strin
 /** Bande d'indicateurs : filets verticaux, chiffres tabulaires, pas de cartes à icônes. */
 export function KpiBand({ items }: { items: Kpi[] }) {
   return (
-    <div className="grid overflow-hidden rounded-lg border bg-card [&>*]:-ml-px [&>*]:-mt-px sm:grid-cols-2 lg:grid-cols-3 2xl:[grid-template-columns:repeat(var(--n),minmax(0,1fr))]" style={{ ["--n" as string]: Math.min(items.length, 6) }}>
+    <div className="grid grid-cols-2 overflow-hidden rounded-xl border bg-card shadow-soft [&>*]:-ml-px [&>*]:-mt-px lg:grid-cols-3 2xl:[grid-template-columns:repeat(var(--n),minmax(0,1fr))]" style={{ ["--n" as string]: Math.min(items.length, 6) }}>
       {items.map((k, i) => {
         const body = (
           <>
-            <p className="text-[13px] font-semibold text-muted-foreground">{k.label}</p>
-            <p className={cn("mt-1 whitespace-nowrap font-display text-[1.55rem] font-extrabold leading-none tabular-nums [font-stretch:108%] 2xl:text-[1.7rem]",
+            <p className="truncate text-xs font-semibold text-muted-foreground sm:text-[13px]">{k.label}</p>
+            <p className={cn("mt-1 whitespace-nowrap font-display text-[1.15rem] font-extrabold leading-none tabular-nums [font-stretch:104%] min-[400px]:text-[1.3rem] sm:text-[1.55rem] sm:[font-stretch:108%] 2xl:text-[1.7rem]",
               k.tone === "bad" && "text-destructive", k.tone === "good" && "text-success", k.tone === "warn" && "text-warning")}>
               {formatValue(k.value, k.format ?? "int")}
             </p>
-            {k.hint && <p className="mt-1.5 text-xs text-muted-foreground">{k.hint}</p>}
+            {k.hint && <p className="mt-1.5 line-clamp-2 text-[11px] leading-snug text-muted-foreground sm:text-xs">{k.hint}</p>}
             {k.tone === "accent" && <span aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-highlight" />}
           </>
         );
-        const cls = cn("relative block min-w-0 border-t px-5 py-4 transition-colors sm:border-l", "2xl:border-t-0");
+        const cls = cn("stagger relative block min-w-0 border-l border-t px-3.5 py-3.5 transition-colors sm:px-5 sm:py-4", "2xl:border-t-0");
         return k.href ? (
-          <Link key={k.label} href={k.href} className={cn(cls, "group hover:bg-muted/60")}>
+          <Link key={k.label} href={k.href} style={{ ["--i" as string]: i }} className={cn(cls, "group hover:bg-muted/60")}>
             {body}<ArrowUpRight aria-hidden className="absolute right-3 top-3 h-4 w-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
           </Link>
-        ) : <div key={k.label} className={cls}>{body}</div>;
+        ) : <div key={k.label} style={{ ["--i" as string]: i }} className={cls}>{body}</div>;
       })}
     </div>
   );
@@ -70,14 +71,14 @@ export function Panel({ title, description, actions, children, className, flush 
   title?: string; description?: string; actions?: React.ReactNode; children: React.ReactNode; className?: string; flush?: boolean;
 }) {
   return (
-    <section className={cn("rounded-lg border bg-card", className)}>
+    <section className={cn("rounded-xl border bg-card shadow-soft", className)}>
       {(title || actions) && (
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b px-5 py-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3 sm:px-5 sm:py-3.5">
           <div className="min-w-0"><h2 className="text-base font-bold [font-stretch:105%]">{title}</h2>{description && <p className="text-xs text-muted-foreground">{description}</p>}</div>
           {actions}
         </div>
       )}
-      <div className={flush ? "" : "p-5"}>{children}</div>
+      <div className={flush ? "" : "p-4 sm:p-5"}>{children}</div>
     </section>
   );
 }

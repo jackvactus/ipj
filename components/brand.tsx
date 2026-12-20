@@ -3,12 +3,12 @@ import Link from "next/link";
 import { SITE } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
-/** Logo de l'Institut et nom de la plateforme. */
+/** Icône GNOSIS et nom de la plateforme. */
 export function Brand({ href = "/", className }: { href?: string; className?: string }) {
   return (
     <Link href={href} className={cn("group flex items-center gap-3 font-display font-bold", className)}>
       <Image
-        src="/ipj/icone.png"
+        src="/pwa/icone-192.png"
         alt=""
         width={40}
         height={40}

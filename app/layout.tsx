@@ -1,9 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo } from "next/font/google";
 import { NavigationGuard } from "@/components/navigation-guard";
+import { ServiceWorker } from "@/components/pwa/install";
 import { Splash } from "@/components/splash";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
+import { INSTALL_CAPTURE, THEME_COLORS } from "@/lib/pwa";
 import { SITE } from "@/lib/site";
 import "./globals.css";
 
@@ -17,6 +19,9 @@ export const metadata: Metadata = {
   description:
     "GNOSIS par INOV AFRIK : ERP scolaire multi-établissements (scolarité, présences, notes, bulletins, finances FCFA, RH, paie, portails parents et élèves) et plateforme de formation intégrée.",
   applicationName: "GNOSIS",
+  // Application installée sur iPhone et iPad : plein écran, barre d'état fondue dans l'en-tête.
+  appleWebApp: { capable: true, title: "GNOSIS", statusBarStyle: "default" },
+  formatDetection: { telephone: false, email: false, address: false },
   openGraph: {
     type: "website",
     locale: "fr_FR",
@@ -33,17 +38,25 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  // Le contenu s'étend sous l'encoche ; les barres fixes ajoutent les marges de sécurité.
+  viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f5f7fb" },
-    { media: "(prefers-color-scheme: dark)", color: "#081224" },
+    { media: "(prefers-color-scheme: light)", color: THEME_COLORS.light },
+    { media: "(prefers-color-scheme: dark)", color: THEME_COLORS.dark },
   ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="fr" suppressHydrationWarning className={`${sans.variable} ${display.variable}`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: INSTALL_CAPTURE }} />
+      </head>
       <body className="font-sans">
         <Splash />
+        <ServiceWorker />
         <NavigationGuard />
         <a
           href="#contenu"

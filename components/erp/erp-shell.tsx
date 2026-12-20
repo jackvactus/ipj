@@ -2,16 +2,17 @@
 
 import {
   Bell, BookMarked, Building2, Bus, CalendarClock, ChevronDown, ChevronsUpDown, ClipboardCheck, Coins, FileBadge, Gauge, GraduationCap, HandCoins,
-  HeartPulse, Home, Landmark, LayoutDashboard, LogOut, Megaphone, Menu, Moon, NotebookPen, Package, PartyPopper, PlugZap, School, Search, Settings,
-  ShieldCheck, Sun, Trophy, UserCog, Users, Utensils, BedDouble, Wifi, WifiOff, type LucideIcon,
+  HeartPulse, Home, Landmark, LayoutDashboard, LogOut, Megaphone, Menu, NotebookPen, Package, PartyPopper, PlugZap, School, Search, Settings,
+  ShieldCheck, Trophy, UserCog, Users, Utensils, BedDouble, Wifi, WifiOff, type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useTheme } from "next-themes";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { Kente } from "@/components/erp/kente";
-import { Logo } from "@/components/erp/logo";
+import { Logo, LogoMark } from "@/components/erp/logo";
+import { InstallButton } from "@/components/pwa/install";
 import { CommandPalette, type SearchEntry } from "@/components/student/command-palette";
+import { ThemeMenuItem, ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -150,13 +151,34 @@ function Online() {
   );
 }
 
-function ThemeButton() {
-  const { resolvedTheme, setTheme } = useTheme();
-  const dark = resolvedTheme === "dark";
+/** Barre basse sur téléphone : l'accueil, la recherche, le menu et le compte à portée de pouce. */
+function MobileDock({ home, onSearch, onMenu, notices }: { home: string; onSearch: () => void; onMenu: () => void; notices: number }) {
+  const pathname = usePathname();
+  const item = "relative flex flex-1 flex-col items-center gap-1 pb-1.5 pt-2 text-[0.68rem] font-bold transition-colors";
+  const atHome = pathname === home;
+  const atProfile = pathname === "/profil";
   return (
-    <Button variant="outline" size="icon" className="h-9 w-9" onClick={() => setTheme(dark ? "light" : "dark")} aria-label={dark ? "Thème clair" : "Thème sombre"}>
-      {dark ? <Sun aria-hidden className="h-4 w-4" /> : <Moon aria-hidden className="h-4 w-4" />}
-    </Button>
+    <nav aria-label="Navigation rapide" className="no-print fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden">
+      <div className="mx-auto flex max-w-md items-stretch px-2">
+        <Link href={home} aria-current={atHome ? "page" : undefined} className={cn(item, atHome ? "text-primary" : "text-muted-foreground")}>
+          {atHome && <span aria-hidden className="absolute inset-x-6 top-0 h-[3px] rounded-b-full bg-highlight" />}
+          <LayoutDashboard aria-hidden className="h-5 w-5" /> Accueil
+        </Link>
+        <button type="button" onClick={onSearch} className={cn(item, "text-muted-foreground")}>
+          <Search aria-hidden className="h-5 w-5" /> Rechercher
+        </button>
+        <button type="button" onClick={onMenu} className={cn(item, "text-muted-foreground")}>
+          <span className="relative">
+            <Menu aria-hidden className="h-5 w-5" />
+            {notices > 0 && <span aria-hidden className="absolute -right-1.5 -top-1 h-2.5 w-2.5 rounded-full bg-destructive ring-2 ring-background" />}
+          </span>
+          Menu
+        </button>
+        <Link href="/profil" aria-current={atProfile ? "page" : undefined} className={cn(item, atProfile ? "text-primary" : "text-muted-foreground")}>
+          <UserCog aria-hidden className="h-5 w-5" /> Compte
+        </Link>
+      </div>
+    </nav>
   );
 }
 
@@ -178,6 +200,7 @@ export function ErpShell({ groups, establishments, current, user, search, notice
     return () => window.removeEventListener("keydown", onKey);
   }, []);
   const title = useMemo(() => groups.flatMap((g) => g.links.map((l) => ({ ...l, group: g.title }))).filter((l) => active(pathname, l)).sort((a, b) => b.href.length - a.href.length)[0], [groups, pathname]);
+  const home = groups[0]?.links[0]?.href ?? "/erp";
   const sidebar = <Sidebar groups={groups} establishments={establishments} current={current} user={user} onNavigate={() => setMenu(false)} />;
 
   return (
@@ -197,19 +220,19 @@ export function ErpShell({ groups, establishments, current, user, search, notice
             Établissement de démonstration : personnes et chiffres fictifs. Les messages ne partent pas.
           </div>
         )}
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b bg-background/85 px-4 backdrop-blur-lg sm:px-6">
-          <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setMenu(true)} aria-label="Ouvrir le menu"><Menu className="h-5 w-5" /></Button>
-          <div className="min-w-0 flex-1">
-            <p className="truncate font-display text-lg font-bold leading-tight [font-stretch:110%]">{title?.label ?? "Tableau de bord"}</p>
-            <p className="truncate font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">{title && title.group !== title.label ? title.group : current.name}</p>
+        <header className="sticky top-0 z-30 flex h-[calc(3.75rem+env(safe-area-inset-top))] items-center gap-1.5 border-b bg-background/90 px-3 pt-[env(safe-area-inset-top)] backdrop-blur-xl sm:h-16 sm:gap-2 sm:px-6">
+          <Button variant="ghost" size="icon" className="hidden md:inline-flex lg:hidden" onClick={() => setMenu(true)} aria-label="Ouvrir le menu"><Menu className="h-5 w-5" /></Button>
+          <Link href={home} className="shrink-0 md:hidden" aria-label="Tableau de bord"><LogoMark className="h-8 w-auto" /></Link>
+          <div className="min-w-0 flex-1 pl-1 md:pl-0">
+            <p className="truncate font-display text-base font-bold leading-tight [font-stretch:110%] sm:text-lg">{title?.label ?? "Tableau de bord"}</p>
+            <p className="truncate font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground sm:text-[11px]">{title && title.group !== title.label ? title.group : current.name}</p>
           </div>
           <button type="button" onClick={() => setSearching(true)} className="hidden h-9 w-64 items-center gap-2 rounded-md border bg-card px-3 text-sm text-muted-foreground transition-colors hover:border-primary/40 md:flex">
             <Search aria-hidden className="h-4 w-4" /> Rechercher… <kbd className="ml-auto rounded border bg-muted px-1.5 font-mono text-[10px]">Ctrl K</kbd>
           </button>
-          <Button variant="ghost" size="icon" className="h-9 w-9 md:hidden" onClick={() => setSearching(true)} aria-label="Rechercher"><Search className="h-4 w-4" /></Button>
           <span className="hidden h-9 items-center rounded-md border bg-card px-3 font-mono text-xs font-bold sm:inline-flex" title="Devise de l'établissement">{current.currency} · FCFA</span>
           <Online />
-          <ThemeButton />
+          <ThemeToggle variant="outline" className="hidden h-9 w-9 md:inline-flex" />
           <Popover>
             <PopoverTrigger asChild>
               <Button variant="outline" size="icon" className="relative h-9 w-9" aria-label={`Notifications (${notices.length})`}>
@@ -244,6 +267,9 @@ export function ErpShell({ groups, establishments, current, user, search, notice
               <DropdownMenuItem asChild><Link href="/profil">Mon profil</Link></DropdownMenuItem>
               <DropdownMenuItem asChild><Link href="/demarrage">Rejoindre ou créer une école</Link></DropdownMenuItem>
               <DropdownMenuSeparator />
+              <ThemeMenuItem />
+              <InstallButton variant="item" />
+              <DropdownMenuSeparator />
               <form action={signOut}><button type="submit" className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm hover:bg-accent"><LogOut aria-hidden className="h-4 w-4" /> Déconnexion</button></form>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -253,10 +279,11 @@ export function ErpShell({ groups, establishments, current, user, search, notice
             Période d’essai jusqu’au {new Date(current.trial).toLocaleDateString("fr-FR")}. Pour continuer ensuite, contactez INOV AFRIK.
           </p>
         )}
-        <main id="contenu" className="flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <main id="contenu" className="flex-1 px-3 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-4 sm:px-6 sm:pt-6 md:pb-8 lg:px-8 lg:py-8">
           <div className="mx-auto max-w-[1400px]">{children}</div>
         </main>
       </div>
+      <MobileDock home={home} onSearch={() => setSearching(true)} onMenu={() => setMenu(true)} notices={notices.length} />
       <CommandPalette open={searching} onOpenChange={setSearching} entries={search} />
     </div>
   );

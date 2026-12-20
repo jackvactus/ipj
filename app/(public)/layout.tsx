@@ -2,6 +2,7 @@ import { Menu } from "lucide-react";
 import Link from "next/link";
 import { Kente } from "@/components/erp/kente";
 import { Logo } from "@/components/erp/logo";
+import { InstallButton } from "@/components/pwa/install";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -51,9 +52,9 @@ export default async function PublicLayout({ children }: { children: React.React
   const profile = await getProfile();
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur-lg">
-        <div className="container flex h-[4.5rem] items-center justify-between gap-3">
-          <Link href="/" aria-label="GNOSIS, accueil" className="shrink-0 text-[1.05rem] transition-opacity hover:opacity-90">
+      <header className="sticky top-0 z-40 border-b bg-background/90 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+        <div className="container flex h-16 items-center justify-between gap-3 sm:h-[4.5rem]">
+          <Link href="/" aria-label="GNOSIS, accueil" className="shrink-0 text-[0.95rem] transition-opacity hover:opacity-90 sm:text-[1.05rem]">
             <Logo />
           </Link>
           <nav aria-label="Navigation principale" className="hidden shrink-0 items-center gap-0.5 lg:flex xl:gap-1">
@@ -61,13 +62,14 @@ export default async function PublicLayout({ children }: { children: React.React
               <Link
                 key={l.href}
                 href={l.href}
-                className="whitespace-nowrap rounded-lg px-3 py-2 text-[0.94rem] font-bold text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+                className="link-underline whitespace-nowrap rounded-lg px-3 py-2 text-[0.94rem] font-bold text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
               >
                 {l.label}
               </Link>
             ))}
           </nav>
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+            <InstallButton variant="icon" />
             <ThemeToggle />
             {profile ? (
               <Button asChild className="hidden sm:inline-flex">
@@ -89,7 +91,7 @@ export default async function PublicLayout({ children }: { children: React.React
                   <Menu className="h-5 w-5" />
                 </Button>
               </SheetTrigger>
-              <SheetContent side="right">
+              <SheetContent side="right" className="flex flex-col pt-[calc(1.5rem+env(safe-area-inset-top))]">
                 <SheetTitle>Menu GNOSIS</SheetTitle>
                 <nav aria-label="Navigation mobile" className="mt-6 flex flex-col gap-1">
                   {LINKS.map((l) => (
@@ -105,6 +107,7 @@ export default async function PublicLayout({ children }: { children: React.React
                       <Link href="/demarrage?choix=ecole">Créer une école</Link>
                     </Button>
                   )}
+                  <InstallButton className="mt-2" />
                 </nav>
               </SheetContent>
             </Sheet>
@@ -147,7 +150,7 @@ export default async function PublicLayout({ children }: { children: React.React
             </nav>
           ))}
         </div>
-        <div className="border-t border-ink-foreground/10 px-4 py-5 text-center text-xs text-ink-foreground/60">
+        <div className="border-t border-ink-foreground/10 px-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-5 text-center text-xs text-ink-foreground/60">
           GNOSIS · Smart School ERP édité par INOV AFRIK — Lomé, Togo. Learn · Manage · Excel.
         </div>
       </footer>
