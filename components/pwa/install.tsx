@@ -15,16 +15,18 @@ declare global {
 
 const subscribe = (cb: () => void) => {
   window.addEventListener("gnosis-install", cb);
-  const mq = window.matchMedia("(display-mode: standalone)");
-  mq.addEventListener("change", cb);
+  const mq = window.matchMedia?.("(display-mode: standalone)");
+  if (mq?.addEventListener) mq.addEventListener("change", cb);
+  else mq?.addListener?.(cb);
   return () => {
     window.removeEventListener("gnosis-install", cb);
-    mq.removeEventListener("change", cb);
+    if (mq?.removeEventListener) mq.removeEventListener("change", cb);
+    else mq?.removeListener?.(cb);
   };
 };
 
 const standalone = () =>
-  window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+  window.matchMedia?.("(display-mode: standalone)").matches === true || (navigator as Navigator & { standalone?: boolean }).standalone === true;
 
 /** « installed » : déjà ouvert comme application ; « prompt » : le navigateur peut l'installer d'un clic ; « manual » : il faut passer par son menu. */
 function useInstallState() {
@@ -41,7 +43,7 @@ const isIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.
 export function ServiceWorker() {
   useEffect(() => {
     if (process.env.NODE_ENV !== "production" || !("serviceWorker" in navigator)) return;
-    const register = () => navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => undefined);
+    const register = () => navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" }).catch(() => undefined);
     if (document.readyState === "complete") register();
     else window.addEventListener("load", register, { once: true });
   }, []);
@@ -63,11 +65,16 @@ export function InstallButton({ variant = "button", className, onDone }: { varia
   const install = async () => {
     const event = window.__gnosisInstall;
     if (event) {
-      await event.prompt();
-      await event.userChoice.catch(() => undefined);
-      window.__gnosisInstall = null;
-      window.dispatchEvent(new Event("gnosis-install"));
-      onDone?.();
+      try {
+        await event.prompt();
+        const choice = await event.userChoice;
+        if (choice.outcome === "accepted") onDone?.();
+      } catch {
+        setHelp(true);
+      } finally {
+        window.__gnosisInstall = null;
+        window.dispatchEvent(new Event("gnosis-install"));
+      }
     } else setHelp(true);
   };
 

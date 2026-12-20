@@ -228,6 +228,7 @@ const settingsSchema = z.object({
   contact_email: z.union([z.literal(""), z.string().trim().email("Adresse email invalide.").max(200)]),
   director: z.string().trim().max(160),
   phone: z.string().trim().max(120),
+  logo_path: z.string().regex(/^site\/[A-Za-z0-9._-]{1,250}$/, "Chemin de logo invalide.").nullable(),
   registrations_open: z.boolean(),
   notice: z.string().trim().max(300),
 });

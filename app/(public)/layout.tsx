@@ -1,13 +1,13 @@
 import { Menu } from "lucide-react";
 import Link from "next/link";
 import { Kente } from "@/components/erp/kente";
-import { Logo } from "@/components/erp/logo";
+import { SiteLogo } from "@/components/site-logo";
 import { InstallButton } from "@/components/pwa/install";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { getProfile } from "@/lib/auth";
-import { SCHOOL } from "@/lib/school";
+import { getSiteSettings, publisherOf } from "@/lib/settings";
 import { SITE } from "@/lib/site";
 
 const LINKS = [
@@ -49,13 +49,14 @@ const FOOTER = [
 ];
 
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
-  const profile = await getProfile();
+  const [profile, settings] = await Promise.all([getProfile(), getSiteSettings()]);
+  const publisher = publisherOf(settings);
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-40 border-b bg-background/90 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+      <header className="safe-area-top sticky top-0 z-40 border-b bg-background/90 backdrop-blur-xl">
         <div className="container flex h-16 items-center justify-between gap-3 sm:h-[4.5rem]">
           <Link href="/" aria-label="GNOSIS, accueil" className="shrink-0 text-[0.95rem] transition-opacity hover:opacity-90 sm:text-[1.05rem]">
-            <Logo />
+            <SiteLogo path={settings.logo_path} name={settings.organization} />
           </Link>
           <nav aria-label="Navigation principale" className="hidden shrink-0 items-center gap-0.5 lg:flex xl:gap-1">
             {LINKS.map((l) => (
@@ -91,7 +92,7 @@ export default async function PublicLayout({ children }: { children: React.React
                   <Menu className="h-5 w-5" />
                 </Button>
               </SheetTrigger>
-              <SheetContent side="right" className="flex flex-col pt-[calc(1.5rem+env(safe-area-inset-top))]">
+              <SheetContent side="right" className="safe-area-sheet-top flex flex-col">
                 <SheetTitle>Menu GNOSIS</SheetTitle>
                 <nav aria-label="Navigation mobile" className="mt-6 flex flex-col gap-1">
                   {LINKS.map((l) => (
@@ -124,15 +125,13 @@ export default async function PublicLayout({ children }: { children: React.React
         <div className="container grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1.15fr]">
           <div>
             <Link href="/" aria-label="GNOSIS, accueil" className="inline-block text-lg">
-              <Logo tone="clair" />
+              <SiteLogo path={settings.logo_path} name={settings.organization} light />
             </Link>
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-ink-foreground/75">{SITE.tagline}</p>
             <address className="mt-4 max-w-xs text-sm not-italic text-ink-foreground/65">
-              {SITE.organization} · {SCHOOL.address.city}
+              {publisher.name} · {publisher.address}
               <br />
-              <a href={`tel:${SCHOOL.phones[0].replace(/\s/g, "")}`} className="transition-colors hover:text-ink-foreground">
-                {SCHOOL.phones[0]}
-              </a>
+              {publisher.phone && <a href={`tel:${publisher.phone.replace(/\s/g, "")}`} className="transition-colors hover:text-ink-foreground">{publisher.phone}</a>}
             </address>
           </div>
           {FOOTER.map((group) => (
@@ -150,7 +149,7 @@ export default async function PublicLayout({ children }: { children: React.React
             </nav>
           ))}
         </div>
-        <div className="border-t border-ink-foreground/10 px-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-5 text-center text-xs text-ink-foreground/60">
+        <div className="safe-area-bottom-spacious border-t border-ink-foreground/10 px-4 pt-5 text-center text-xs text-ink-foreground/60">
           GNOSIS · Smart School ERP édité par INOV AFRIK — Lomé, Togo. Learn · Manage · Excel.
         </div>
       </footer>

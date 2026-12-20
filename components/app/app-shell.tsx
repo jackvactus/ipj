@@ -53,7 +53,7 @@ function MobileDock({ student, onMenu }: { student: StudentShell; onMenu: () => 
   };
 
   return (
-    <nav aria-label="Navigation rapide" className="no-print fixed inset-x-0 bottom-0 z-30 flex items-end border-t bg-background/90 px-2 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg lg:hidden">
+    <nav aria-label="Navigation rapide" className="safe-area-bottom no-print fixed inset-x-0 bottom-0 z-30 flex items-end border-t bg-background/90 px-2 backdrop-blur-lg lg:hidden">
       {items.map(tab)}
       <Link
         href={student.resume?.href ?? "/etudiant/cours"}

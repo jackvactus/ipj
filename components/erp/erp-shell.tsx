@@ -160,7 +160,7 @@ function MobileDock({ home, onSearch, onMenu, notices }: { home: string; onSearc
   const atHome = pathname === home;
   const atProfile = pathname === "/profil";
   return (
-    <nav aria-label="Navigation rapide" className="no-print fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden">
+    <nav aria-label="Navigation rapide" className="safe-area-bottom no-print fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 backdrop-blur-xl md:hidden">
       <div className="mx-auto flex max-w-md items-stretch px-2">
         <Link href={home} aria-current={atHome ? "page" : undefined} className={cn(item, atHome ? "text-primary" : "text-muted-foreground")}>
           {atHome && <span aria-hidden className="absolute inset-x-6 top-0 h-[3px] rounded-b-full bg-highlight" />}
@@ -223,7 +223,7 @@ export function ErpShell({ groups, establishments, current, user, search, notice
             Établissement de démonstration : personnes et chiffres fictifs. Les messages ne partent pas.
           </div>
         )}
-        <header className="sticky top-0 z-30 flex h-[calc(3.75rem+env(safe-area-inset-top))] items-center gap-1.5 border-b bg-background/90 px-3 pt-[env(safe-area-inset-top)] backdrop-blur-xl sm:h-16 sm:gap-2 sm:px-6">
+        <header className="safe-area-top sticky top-0 z-30 flex h-[calc(3.75rem+env(safe-area-inset-top))] items-center gap-1.5 border-b bg-background/90 px-3 backdrop-blur-xl sm:h-16 sm:gap-2 sm:px-6">
           <Button variant="ghost" size="icon" className="hidden md:inline-flex lg:hidden" onClick={() => setMenu(true)} aria-label="Ouvrir le menu"><Menu className="h-5 w-5" /></Button>
           <Link href={home} className="shrink-0 md:hidden" aria-label="Tableau de bord"><LogoMark className="h-8 w-auto" /></Link>
           <div className="min-w-0 flex-1 pl-1 md:pl-0">

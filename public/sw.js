@@ -10,7 +10,7 @@
  *   s'ouvrent vite, même sur une connexion lente.
  * - Rien n'est intercepté hors de l'origine (Supabase, API) ni hors GET.
  */
-const VERSION = "gnosis-v1";
+const VERSION = "gnosis-v2";
 const STATIC = `${VERSION}-static`;
 const OFFLINE = "/hors-ligne";
 const PRECACHE = [OFFLINE, "/pwa/icone-192.png", "/pwa/icone-512.png", "/images/gnosis/symbole.svg"];

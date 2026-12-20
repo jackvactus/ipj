@@ -9,6 +9,7 @@ export type SiteSettings = {
   contact_email: string;
   director: string;
   phone?: string;
+  logo_path: string | null;
   registrations_open: boolean;
   notice: string;
 };
@@ -19,6 +20,7 @@ const FALLBACK: SiteSettings = {
   address: "",
   contact_email: "",
   director: "",
+  logo_path: null,
   registrations_open: true,
   notice: "",
 };

@@ -14,7 +14,7 @@ export default function manifest(): MetadataRoute.Manifest {
     lang: "fr",
     dir: "ltr",
     // L'application ouvre directement l'espace de la personne ; sans session, la connexion s'affiche.
-    start_url: "/tableau-de-bord?source=pwa",
+    start_url: "/pwa/start?source=pwa",
     scope: "/",
     display: "standalone",
     display_override: ["standalone", "minimal-ui"],
@@ -30,7 +30,7 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/pwa/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
     shortcuts: [
-      { name: "Tableau de bord", short_name: "Accueil", url: "/tableau-de-bord?source=pwa", icons: [{ src: "/pwa/icone-192.png", sizes: "192x192" }] },
+      { name: "Tableau de bord", short_name: "Accueil", url: "/pwa/start?source=pwa", icons: [{ src: "/pwa/icone-192.png", sizes: "192x192" }] },
       { name: "Formation en ligne", short_name: "Formation", url: "/tableau-de-bord?lms=1", icons: [{ src: "/pwa/icone-192.png", sizes: "192x192" }] },
       { name: "Rejoindre avec un code", short_name: "Code", url: "/demarrage", icons: [{ src: "/pwa/icone-192.png", sizes: "192x192" }] },
     ],

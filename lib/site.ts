@@ -36,3 +36,11 @@ export const SITE = {
   sourceCredit:
     "polycopié « Algorithmique et Structures de Données I » du Dr Hafida Bouziane (Université des Sciences et de la Technologie d'Oran Mohamed Boudiaf, USTO-MB) et du cours « Bases de données relationnelles et langage SQL »",
 };
+
+/** URL publique du logo, isolée du stockage des ressources privées des élèves. */
+export function siteLogoUrl(path: string | null | undefined) {
+  const base = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
+  if (!base || !path || !path.startsWith("site/")) return null;
+  const encoded = path.split("/").map(encodeURIComponent).join("/");
+  return `${base}/storage/v1/object/public/site-branding/${encoded}`;
+}
