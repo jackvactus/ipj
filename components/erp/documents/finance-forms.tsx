@@ -1,13 +1,15 @@
 "use client";
 
 import {
-  ArrowLeft, Ban, Check, CheckCircle2, Copy, Eye, FilePlus2, ImagePlus, Loader2, Pencil, Plus, Printer, Receipt, Save, Send, Trash2, Wallet, XCircle,
+  AlignLeft, ArrowLeft, Ban, BookOpen, Check, CheckCircle2, Copy, Eye, FilePlus2, FileText, ImagePlus, ListOrdered, Loader2, Pencil, Plus, Printer, Receipt, Save, Search, Send,
+  Trash2, UserRound, Wallet, XCircle,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { DocumentSheet, DocTable, DocTotals, PaymentInfo } from "@/components/erp/documents/document-sheet";
+import { FormActions, FormField, FormSection } from "@/components/erp/form-kit";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { callRpc } from "@/lib/actions/erp";
@@ -54,39 +56,57 @@ export function DocToolbar({ back, children }: { back: string; children?: React.
 }
 
 // ─── Lignes de facture ou de devis ────────────────────────────────────────
-function LinesEditor({ lines, setLines, fees }: { lines: LineValue[]; setLines: (l: LineValue[]) => void; fees: FeeOption[] }) {
+const LINE_GRID = "lg:grid-cols-[2rem_minmax(9rem,1.1fr)_minmax(12rem,2fr)_5.5rem_9rem_8rem_8.5rem_2.25rem]";
+
+function LinesEditor({ lines, setLines, fees, currency = "F" }: { lines: LineValue[]; setLines: (l: LineValue[]) => void; fees: FeeOption[]; currency?: string }) {
   const update = (key: string, patch: Partial<LineValue>) => setLines(lines.map((l) => (l.key === key ? { ...l, ...patch } : l)));
+  const gross = lines.reduce((s, l) => s + (toInt(l.quantity) || 0) * (toInt(l.unit) || 0), 0);
+  const discount = lines.reduce((s, l) => s + (toInt(l.discount) || 0), 0);
   const total = lines.reduce((s, l) => s + Math.max(0, lineNet(l)), 0);
+  const num = "h-10 w-full rounded-md border border-input bg-background px-2.5 text-right text-sm tabular-nums shadow-sm focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30";
   return (
     <div className="space-y-3">
-      <div className="hidden grid-cols-[1.2fr_2fr_5rem_8rem_7rem_7rem_2.5rem] gap-2 px-1 text-[11px] font-bold uppercase tracking-wider text-muted-foreground lg:grid">
-        <span>Type de frais</span><span>Libellé</span><span>Qté</span><span>Prix unitaire</span><span>Remise</span><span className="text-right">Net</span><span />
+      <div className="overflow-hidden rounded-xl border">
+        <div className={cn("hidden items-center gap-2 border-b bg-muted/60 px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-muted-foreground lg:grid", LINE_GRID)}>
+          <span>N°</span><span>Type de frais</span><span>Désignation</span><span className="text-right">Qté</span><span className="text-right">Prix unitaire</span><span className="text-right">Remise</span><span className="text-right">Montant net</span><span />
+        </div>
+        <ol className="divide-y">
+          {lines.map((l, i) => {
+            const net = lineNet(l);
+            return (
+              <li key={l.key} className={cn("grid grid-cols-2 items-center gap-2 px-3 py-3 sm:grid-cols-4 lg:py-2", LINE_GRID)}>
+                <span className="col-span-2 flex items-center justify-between sm:col-span-4 lg:col-span-1">
+                  <span className="grid h-6 w-6 place-items-center rounded-full bg-primary/10 text-[11px] font-bold text-primary">{i + 1}</span>
+                  <span className="text-xs font-semibold text-muted-foreground lg:hidden">Ligne {i + 1}</span>
+                </span>
+                <select aria-label={`Type de frais, ligne ${i + 1}`} value={l.fee} className={cn(fieldClass, "col-span-2 sm:col-span-2 lg:col-span-1")}
+                  onChange={(e) => { const f = fees.find((x) => x.id === e.target.value); update(l.key, { fee: e.target.value, label: l.label || f?.name || "" }); }}>
+                  <option value="">Prestation libre</option>
+                  {fees.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
+                </select>
+                <input aria-label={`Désignation, ligne ${i + 1}`} required maxLength={200} value={l.label} onChange={(e) => update(l.key, { label: e.target.value })} placeholder="Désignation de la prestation" className={cn(fieldClass, "col-span-2 sm:col-span-2 lg:col-span-1")} />
+                <input aria-label={`Quantité, ligne ${i + 1}`} inputMode="numeric" value={l.quantity} onChange={(e) => update(l.key, { quantity: e.target.value })} className={num} />
+                <div className="relative"><input aria-label={`Prix unitaire, ligne ${i + 1}`} inputMode="numeric" required value={l.unit} onChange={(e) => update(l.key, { unit: e.target.value })} placeholder="0" className={cn(num, "pr-6")} /><span className="pointer-events-none absolute inset-y-0 right-2 flex items-center text-[11px] text-muted-foreground">{currency}</span></div>
+                <div className="relative"><input aria-label={`Remise, ligne ${i + 1}`} inputMode="numeric" value={l.discount} onChange={(e) => update(l.key, { discount: e.target.value })} placeholder="0" className={cn(num, "pr-6")} /><span className="pointer-events-none absolute inset-y-0 right-2 flex items-center text-[11px] text-muted-foreground">{currency}</span></div>
+                <span className={cn("text-right text-sm font-bold tabular-nums", net < 0 && "text-destructive")}>{xof(net)}</span>
+                <button type="button" aria-label={`Supprimer la ligne ${i + 1}`} disabled={lines.length === 1} onClick={() => setLines(lines.filter((x) => x.key !== l.key))}
+                  className="grid h-9 w-9 place-items-center justify-self-end rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-30">
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+        <div className="flex flex-wrap items-center gap-2 border-t bg-muted/30 px-3 py-2">
+          <Button type="button" variant="outline" size="sm" onClick={() => setLines([...lines, emptyLine()])} disabled={lines.length >= 100}><Plus className="mr-1.5 h-4 w-4" />Ajouter une ligne</Button>
+          <span className="text-xs text-muted-foreground">{lines.length} ligne{lines.length > 1 ? "s" : ""} · 100 au maximum</span>
+        </div>
       </div>
-      {lines.map((l, i) => {
-        const net = lineNet(l);
-        return (
-          <div key={l.key} className="grid gap-2 rounded-xl border bg-background p-3 lg:grid-cols-[1.2fr_2fr_5rem_8rem_7rem_7rem_2.5rem] lg:items-center lg:border-0 lg:bg-transparent lg:p-1">
-            <select aria-label={`Type de frais, ligne ${i + 1}`} value={l.fee} className={fieldClass}
-              onChange={(e) => { const f = fees.find((x) => x.id === e.target.value); update(l.key, { fee: e.target.value, label: l.label || f?.name || "" }); }}>
-              <option value="">Prestation libre</option>
-              {fees.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
-            </select>
-            <input aria-label={`Libellé, ligne ${i + 1}`} required maxLength={200} value={l.label} onChange={(e) => update(l.key, { label: e.target.value })} placeholder="Désignation" className={fieldClass} />
-            <input aria-label={`Quantité, ligne ${i + 1}`} inputMode="numeric" value={l.quantity} onChange={(e) => update(l.key, { quantity: e.target.value })} className={fieldClass} />
-            <input aria-label={`Prix unitaire, ligne ${i + 1}`} inputMode="numeric" required value={l.unit} onChange={(e) => update(l.key, { unit: e.target.value })} placeholder="0" className={fieldClass} />
-            <input aria-label={`Remise, ligne ${i + 1}`} inputMode="numeric" value={l.discount} onChange={(e) => update(l.key, { discount: e.target.value })} placeholder="0" className={fieldClass} />
-            <span className={cn("text-right text-sm font-bold tabular-nums", net < 0 && "text-destructive")}>{xof(net)}</span>
-            <button type="button" aria-label={`Supprimer la ligne ${i + 1}`} disabled={lines.length === 1} onClick={() => setLines(lines.filter((x) => x.key !== l.key))}
-              className="grid h-9 w-9 place-items-center justify-self-end rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-30">
-              <Trash2 className="h-4 w-4" />
-            </button>
-          </div>
-        );
-      })}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-3">
-        <Button type="button" variant="outline" size="sm" onClick={() => setLines([...lines, emptyLine()])} disabled={lines.length >= 100}><Plus className="mr-1.5 h-4 w-4" />Ajouter une ligne</Button>
-        <p className="text-sm">Total : <strong className="font-display text-lg tabular-nums">{xof(total)}</strong></p>
-      </div>
+      <dl className="ml-auto w-full max-w-xs space-y-1 text-sm">
+        <div className="flex justify-between px-3"><dt className="text-muted-foreground">Montant brut</dt><dd className="tabular-nums">{xof(gross)}</dd></div>
+        <div className="flex justify-between px-3"><dt className="text-muted-foreground">Remises</dt><dd className="tabular-nums">{discount ? `− ${xof(discount)}` : xof(0)}</dd></div>
+        <div className="flex justify-between rounded-lg bg-primary px-3 py-2 font-bold text-primary-foreground"><dt>Total</dt><dd className="font-display text-base tabular-nums">{xof(total)}</dd></div>
+      </dl>
     </div>
   );
 }
@@ -95,7 +115,7 @@ function linesPayload(lines: LineValue[]) {
   const out = [];
   for (const [i, l] of lines.entries()) {
     const quantity = toInt(l.quantity || "1"), unit = toInt(l.unit), discount = toInt(l.discount || "0");
-    if (!l.label.trim()) return { error: `Ligne ${i + 1} : indiquez un libellé.` };
+    if (!l.label.trim()) return { error: `Ligne ${i + 1} : indiquez la désignation.` };
     if (!Number.isInteger(quantity) || quantity < 1) return { error: `Ligne ${i + 1} : quantité invalide.` };
     if (!Number.isInteger(unit) || unit < 0) return { error: `Ligne ${i + 1} : prix unitaire invalide.` };
     if (!Number.isInteger(discount) || discount < 0 || discount > quantity * unit) return { error: `Ligne ${i + 1} : la remise dépasse le montant.` };
@@ -104,21 +124,34 @@ function linesPayload(lines: LineValue[]) {
   return { lines: out };
 }
 
-function StudentSelect({ students, value, onChange, optional }: { students: StudentOption[]; value: string; onChange: (id: string) => void; optional?: boolean }) {
+function StudentSelect({ students, value, onChange, optional, id }: { students: StudentOption[]; value: string; onChange: (id: string) => void; optional?: boolean; id?: string }) {
   const [query, setQuery] = useState("");
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
     const list = q ? students.filter((s) => `${s.name} ${s.matricule ?? ""} ${s.className ?? ""}`.toLowerCase().includes(q)) : students;
     return list.slice(0, 300);
   }, [students, query]);
+  const picked = students.find((s) => s.id === value);
   return (
-    <div className="grid gap-2 sm:grid-cols-[minmax(0,14rem)_1fr]">
-      <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Rechercher nom, matricule, classe" aria-label="Rechercher un élève" className={fieldClass} />
-      <select value={value} onChange={(e) => onChange(e.target.value)} aria-label="Élève" required={!optional} className={fieldClass}>
-        <option value="">{optional ? "Aucun élève (prospect, autre client)" : "Choisir un élève…"}</option>
-        {value && !shown.some((s) => s.id === value) && students.filter((s) => s.id === value).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-        {shown.map((s) => <option key={s.id} value={s.id}>{s.name}{s.matricule ? ` — ${s.matricule}` : ""}{s.className ? ` · ${s.className}` : ""}</option>)}
-      </select>
+    <div className="space-y-2">
+      <div className="grid gap-2 sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]">
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Nom, matricule ou classe" aria-label="Rechercher un élève" className={cn(fieldClass, "pl-9")} />
+        </div>
+        <select id={id} value={value} onChange={(e) => onChange(e.target.value)} aria-label="Élève" required={!optional} className={fieldClass}>
+          <option value="">{optional ? "Aucun élève (prospect, autre client)" : `Choisir parmi ${shown.length} élève${shown.length > 1 ? "s" : ""}…`}</option>
+          {value && !shown.some((s) => s.id === value) && picked && <option value={picked.id}>{picked.name}</option>}
+          {shown.map((s) => <option key={s.id} value={s.id}>{s.name}{s.matricule ? ` — ${s.matricule}` : ""}{s.className ? ` · ${s.className}` : ""}</option>)}
+        </select>
+      </div>
+      {picked && (
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border bg-muted/40 px-3 py-2 text-xs">
+          <span className="font-bold text-foreground">{picked.name}</span>
+          {picked.matricule && <span className="font-mono text-muted-foreground">{picked.matricule}</span>}
+          {picked.className && <span className="rounded-full bg-primary/10 px-2 py-0.5 font-semibold text-primary">{picked.className}</span>}
+        </p>
+      )}
     </div>
   );
 }
@@ -140,6 +173,7 @@ export function QuoteForm({ estId, students, fees, validityDays, initial }: { es
   const [until, setUntil] = useState(initial?.valid_until ?? plus(today, validityDays));
   const [notes, setNotes] = useState(initial?.notes ?? "");
   const [lines, setLines] = useState<LineValue[]>(initial?.lines.length ? initial.lines : [emptyLine()]);
+  const [dirty, setDirty] = useState(false);
   const [pending, start] = useTransition();
   const picked = students.find((s) => s.id === student);
 
@@ -154,38 +188,35 @@ export function QuoteForm({ estId, students, fees, validityDays, initial }: { es
         p_lines: payload.lines,
       }, "/erp/finances");
       if (!res.ok) { toast.error(res.message ?? "Enregistrement impossible."); return; }
+      setDirty(false);
       toast.success(initial ? "Devis mis à jour." : "Devis créé.");
       router.push(`/erp/finances/devis/${String(res.data)}`);
     });
   };
 
   return (
-    <form onSubmit={submit} className="space-y-5">
-      <section className="space-y-4 rounded-2xl border bg-card p-5 shadow-soft">
-        <h2 className="font-bold">Destinataire</h2>
-        <Field label="Élève concerné (facultatif pour un prospect)"><StudentSelect students={students} value={student} onChange={setStudent} optional /></Field>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="Nom du destinataire" hint={picked ? `Laissez vide pour « ${picked.name} ».` : "Famille, entreprise ou organisme."}>
-            <input value={client.name} maxLength={160} onChange={(e) => setClient({ ...client, name: e.target.value })} placeholder={picked?.name ?? "M. et Mme …"} className={fieldClass} />
-          </Field>
-          <Field label="Téléphone"><input type="tel" value={client.phone} maxLength={40} onChange={(e) => setClient({ ...client, phone: e.target.value })} className={fieldClass} /></Field>
-          <Field label="E-mail"><input type="email" value={client.email} maxLength={160} onChange={(e) => setClient({ ...client, email: e.target.value })} className={fieldClass} /></Field>
-          <Field label="Adresse"><input value={client.address} maxLength={300} onChange={(e) => setClient({ ...client, address: e.target.value })} className={fieldClass} /></Field>
-        </div>
-      </section>
-      <section className="space-y-4 rounded-2xl border bg-card p-5 shadow-soft">
-        <div className="grid gap-3 sm:grid-cols-[2fr_1fr_1fr]">
-          <Field label="Objet du devis"><input required minLength={2} maxLength={200} value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Scolarité 2027-2028, voyage d’étude…" className={fieldClass} /></Field>
-          <Field label="Date du devis"><input type="date" required value={issued} onChange={(e) => setIssued(e.target.value)} className={fieldClass} /></Field>
-          <Field label="Valable jusqu’au"><input type="date" required min={issued} value={until} onChange={(e) => setUntil(e.target.value)} className={fieldClass} /></Field>
-        </div>
-        <LinesEditor lines={lines} setLines={setLines} fees={fees} />
-        <Field label="Notes et conditions particulières"><textarea value={notes} maxLength={1000} onChange={(e) => setNotes(e.target.value)} rows={3} className={cn(fieldClass, "h-auto py-2")} /></Field>
-      </section>
-      <div className="flex justify-end gap-2">
-        <Button asChild variant="outline"><Link href={initial ? `/erp/finances/devis/${initial.id}` : "/erp/finances/devis"}>Annuler</Link></Button>
-        <Button type="submit" disabled={pending}>{pending ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Save className="mr-1.5 h-4 w-4" />}{initial ? "Enregistrer le devis" : "Créer le devis"}</Button>
-      </div>
+    <form onSubmit={submit} onChange={() => setDirty(true)} className="rounded-2xl border bg-card p-5 shadow-soft sm:p-6">
+      <FormSection title="Destinataire" icon={<UserRound />} description="Rattachez un élève pour pouvoir facturer le devis ; laissez vide pour un prospect ou un organisme.">
+        <FormField label="Élève concerné" span={12}><StudentSelect students={students} value={student} onChange={(v) => { setStudent(v); setDirty(true); }} optional /></FormField>
+        <FormField label="Nom du destinataire" htmlFor="q-name" span={6} hint={picked ? `Vide : « ${picked.name} ».` : "Famille, entreprise ou organisme."}>
+          <input id="q-name" value={client.name} maxLength={160} onChange={(e) => setClient({ ...client, name: e.target.value })} placeholder={picked?.name ?? "M. et Mme …"} className={fieldClass} />
+        </FormField>
+        <FormField label="Téléphone" htmlFor="q-phone" span={6}><input id="q-phone" type="tel" value={client.phone} maxLength={40} onChange={(e) => setClient({ ...client, phone: e.target.value })} placeholder="+228 90 00 00 00" className={fieldClass} /></FormField>
+        <FormField label="E-mail" htmlFor="q-email" span={6}><input id="q-email" type="email" value={client.email} maxLength={160} onChange={(e) => setClient({ ...client, email: e.target.value })} placeholder="nom@exemple.tg" className={fieldClass} /></FormField>
+        <FormField label="Adresse" htmlFor="q-address" span={6}><input id="q-address" value={client.address} maxLength={300} onChange={(e) => setClient({ ...client, address: e.target.value })} placeholder="Quartier, ville" className={fieldClass} /></FormField>
+      </FormSection>
+      <FormSection title="Proposition" icon={<FileText />} description={`Validité par défaut : ${validityDays} jours, modifiable dans Administration › Factures, devis et reçus.`}>
+        <FormField label="Objet du devis" htmlFor="q-label" required span={6}><input id="q-label" required minLength={2} maxLength={200} value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Scolarité 2027-2028, voyage d’étude…" className={fieldClass} /></FormField>
+        <FormField label="Date du devis" htmlFor="q-issued" required span={3}><input id="q-issued" type="date" required value={issued} onChange={(e) => setIssued(e.target.value)} className={fieldClass} /></FormField>
+        <FormField label="Valable jusqu’au" htmlFor="q-until" required span={3}><input id="q-until" type="date" required min={issued} value={until} onChange={(e) => setUntil(e.target.value)} className={fieldClass} /></FormField>
+      </FormSection>
+      <FormSection title="Lignes du devis" wide icon={<ListOrdered />} description="Choisissez un type de frais pour reprendre son compte de recette lors de la facturation.">
+        <div className="sm:col-span-12"><LinesEditor lines={lines} setLines={(l) => { setLines(l); setDirty(true); }} fees={fees} /></div>
+      </FormSection>
+      <FormSection title="Conditions" icon={<AlignLeft />} description="Imprimées sous le tableau.">
+        <FormField label="Notes et conditions particulières" htmlFor="q-notes" span={12} hint="1 000 caractères au maximum."><textarea id="q-notes" value={notes} maxLength={1000} onChange={(e) => setNotes(e.target.value)} rows={3} className={cn(fieldClass, "h-auto resize-y py-2")} /></FormField>
+      </FormSection>
+      <FormActions pending={pending} dirty={dirty} submitLabel={initial ? "Enregistrer le devis" : "Créer le devis"} onCancel={() => router.push(initial ? `/erp/finances/devis/${initial.id}` : "/erp/finances/devis")} />
     </form>
   );
 }
@@ -237,6 +268,7 @@ export function InvoiceForm({ students, fees, initialStudent }: { students: Stud
   const [label, setLabel] = useState("");
   const [due, setDue] = useState(() => { const d = new Date(); d.setDate(d.getDate() + 30); return d.toISOString().slice(0, 10); });
   const [lines, setLines] = useState<LineValue[]>([emptyLine()]);
+  const [dirty, setDirty] = useState(false);
   const [pending, start] = useTransition();
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -246,25 +278,24 @@ export function InvoiceForm({ students, fees, initialStudent }: { students: Stud
     start(async () => {
       const res = await callRpc("create_invoice_lines", { p_student: student, p_label: label, p_due: due, p_lines: payload.lines }, "/erp/finances");
       if (!res.ok) { toast.error(res.message ?? "Facture refusée."); return; }
+      setDirty(false);
       toast.success("Facture émise et comptabilisée.");
       router.push(`/erp/finances/factures/${String(res.data)}`);
     });
   };
   return (
-    <form onSubmit={submit} className="space-y-5">
-      <section className="space-y-4 rounded-2xl border bg-card p-5 shadow-soft">
-        <Field label="Élève facturé"><StudentSelect students={students} value={student} onChange={setStudent} /></Field>
-        <div className="grid gap-3 sm:grid-cols-[2fr_1fr]">
-          <Field label="Objet de la facture"><input required minLength={2} maxLength={200} value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Frais annexes du 2e trimestre" className={fieldClass} /></Field>
-          <Field label="Échéance"><input type="date" required value={due} onChange={(e) => setDue(e.target.value)} className={fieldClass} /></Field>
-        </div>
-        <LinesEditor lines={lines} setLines={setLines} fees={fees} />
-        <p className="text-xs text-muted-foreground">La facture est numérotée et passée en comptabilité (journal des ventes) dès sa validation. Pour l’annuler, émettez un avoir.</p>
-      </section>
-      <div className="flex justify-end gap-2">
-        <Button asChild variant="outline"><Link href="/erp/finances/factures">Annuler</Link></Button>
-        <Button type="submit" disabled={pending}>{pending ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Receipt className="mr-1.5 h-4 w-4" />}Émettre la facture</Button>
-      </div>
+    <form onSubmit={submit} onChange={() => setDirty(true)} className="rounded-2xl border bg-card p-5 shadow-soft sm:p-6">
+      <FormSection title="Élève facturé" icon={<UserRound />} description="La facture apparaît dans l’espace famille et sur le relevé de compte de l’élève.">
+        <FormField label="Élève" required span={12}><StudentSelect students={students} value={student} onChange={(v) => { setStudent(v); setDirty(true); }} /></FormField>
+      </FormSection>
+      <FormSection title="Facture" icon={<FileText />} description="Numéro attribué automatiquement à la validation (FAC-année-n°).">
+        <FormField label="Objet de la facture" htmlFor="i-label" required span={8}><input id="i-label" required minLength={2} maxLength={200} value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Frais annexes du 2e trimestre" className={fieldClass} /></FormField>
+        <FormField label="Échéance" htmlFor="i-due" required span={4}><input id="i-due" type="date" required value={due} onChange={(e) => setDue(e.target.value)} className={fieldClass} /></FormField>
+      </FormSection>
+      <FormSection title="Lignes facturées" wide icon={<ListOrdered />} description="Passées au journal des ventes dès l’émission. Pour annuler, émettez un avoir : une facture ne se supprime jamais.">
+        <div className="sm:col-span-12"><LinesEditor lines={lines} setLines={(l) => { setLines(l); setDirty(true); }} fees={fees} /></div>
+      </FormSection>
+      <FormActions pending={pending} dirty={dirty} submitLabel="Émettre la facture" icon={<Receipt className="mr-1.5 h-4 w-4" />} onCancel={() => router.push("/erp/finances/factures")} />
     </form>
   );
 }
@@ -301,6 +332,7 @@ export function InvoiceActions({ id, student, balance, kind, canCollect, canCred
 // ─── Écriture comptable manuelle ──────────────────────────────────────────
 type EntryLine = { key: string; code: string; debit: string; credit: string; center: string };
 const emptyEntry = (): EntryLine => ({ key: uid(), code: "", debit: "", credit: "", center: "" });
+const ENTRY_GRID = "md:grid-cols-[2rem_7rem_minmax(10rem,1fr)_9rem_9rem_minmax(9rem,12rem)_2.25rem]";
 
 export function ManualEntryForm({ estId, accounts, centers }: { estId: string; accounts: { code: string; name: string }[]; centers: { id: string; name: string }[] }) {
   const router = useRouter();
@@ -308,11 +340,13 @@ export function ManualEntryForm({ estId, accounts, centers }: { estId: string; a
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [label, setLabel] = useState("");
   const [lines, setLines] = useState<EntryLine[]>([emptyEntry(), emptyEntry()]);
+  const [dirty, setDirty] = useState(false);
   const [pending, start] = useTransition();
   const debit = lines.reduce((s, l) => s + (toInt(l.debit) || 0), 0);
   const credit = lines.reduce((s, l) => s + (toInt(l.credit) || 0), 0);
   const balanced = debit > 0 && debit === credit;
-  const update = (key: string, patch: Partial<EntryLine>) => setLines(lines.map((l) => (l.key === key ? { ...l, ...patch } : l)));
+  const update = (key: string, patch: Partial<EntryLine>) => { setLines(lines.map((l) => (l.key === key ? { ...l, ...patch } : l))); setDirty(true); };
+  const num = "h-10 w-full rounded-md border border-input bg-background px-2.5 text-right text-sm tabular-nums shadow-sm focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30";
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!balanced) { toast.error("L’écriture doit être équilibrée : total débit = total crédit."); return; }
@@ -320,48 +354,60 @@ export function ManualEntryForm({ estId, accounts, centers }: { estId: string; a
     start(async () => {
       const res = await callRpc("post_manual_entry", { p_est: estId, p_journal: journal, p_date: date, p_label: label, p_lines: payload }, "/erp/finances");
       if (!res.ok) { toast.error(res.message ?? "Écriture refusée."); return; }
+      setDirty(false);
       toast.success("Écriture enregistrée.");
       router.push(`/erp/finances/ecritures/${String(res.data)}`);
     });
   };
   return (
-    <form onSubmit={submit} className="space-y-5">
-      <section className="space-y-4 rounded-2xl border bg-card p-5 shadow-soft">
-        <div className="grid gap-3 sm:grid-cols-[1fr_1fr_2fr]">
-          <Field label="Journal"><select value={journal} onChange={(e) => setJournal(e.target.value)} className={fieldClass}>{Object.entries(JOURNAL_LABELS).map(([k, v]) => <option key={k} value={k}>{k} — {v}</option>)}</select></Field>
-          <Field label="Date"><input type="date" required value={date} onChange={(e) => setDate(e.target.value)} className={fieldClass} /></Field>
-          <Field label="Libellé"><input required minLength={3} maxLength={200} value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Régularisation, dotation, achat…" className={fieldClass} /></Field>
-        </div>
-        <datalist id="comptes">{accounts.map((a) => <option key={a.code} value={a.code}>{a.name}</option>)}</datalist>
-        <div className="space-y-2">
-          <div className="hidden grid-cols-[1fr_2fr_8rem_8rem_1.4fr_2.5rem] gap-2 px-1 text-[11px] font-bold uppercase tracking-wider text-muted-foreground md:grid">
-            <span>Compte</span><span>Intitulé</span><span>Débit</span><span>Crédit</span><span>Centre de coût</span><span />
-          </div>
-          {lines.map((l, i) => (
-            <div key={l.key} className="grid gap-2 rounded-xl border p-3 md:grid-cols-[1fr_2fr_8rem_8rem_1.4fr_2.5rem] md:items-center md:border-0 md:p-1">
-              <input list="comptes" aria-label={`Compte, ligne ${i + 1}`} value={l.code} onChange={(e) => update(l.key, { code: e.target.value.trim() })} placeholder="605" className={cn(fieldClass, "font-mono")} />
-              <span className="truncate text-sm text-muted-foreground">{accounts.find((a) => a.code === l.code)?.name ?? (l.code ? "Compte inconnu du plan" : "—")}</span>
-              <input aria-label={`Débit, ligne ${i + 1}`} inputMode="numeric" value={l.debit} onChange={(e) => update(l.key, { debit: e.target.value, credit: e.target.value ? "" : l.credit })} className={cn(fieldClass, "text-right")} />
-              <input aria-label={`Crédit, ligne ${i + 1}`} inputMode="numeric" value={l.credit} onChange={(e) => update(l.key, { credit: e.target.value, debit: e.target.value ? "" : l.debit })} className={cn(fieldClass, "text-right")} />
-              <select aria-label={`Centre de coût, ligne ${i + 1}`} value={l.center} onChange={(e) => update(l.key, { center: e.target.value })} className={fieldClass}>
-                <option value="">Aucun</option>{centers.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-              </select>
-              <button type="button" aria-label={`Supprimer la ligne ${i + 1}`} disabled={lines.length <= 2} onClick={() => setLines(lines.filter((x) => x.key !== l.key))}
-                className="grid h-9 w-9 place-items-center justify-self-end rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-30"><Trash2 className="h-4 w-4" /></button>
+    <form onSubmit={submit} onChange={() => setDirty(true)} className="rounded-2xl border bg-card p-5 shadow-soft sm:p-6">
+      <FormSection title="En-tête de l’écriture" icon={<BookOpen />} description="Numéro attribué par journal et par année (OD-2027-000001).">
+        <FormField label="Journal" htmlFor="e-journal" required span={4}>
+          <select id="e-journal" value={journal} onChange={(e) => setJournal(e.target.value)} className={fieldClass}>{Object.entries(JOURNAL_LABELS).map(([k, v]) => <option key={k} value={k}>{k} — {v}</option>)}</select>
+        </FormField>
+        <FormField label="Date comptable" htmlFor="e-date" required span={4}><input id="e-date" type="date" required value={date} onChange={(e) => setDate(e.target.value)} className={fieldClass} /></FormField>
+        <FormField label="Libellé" htmlFor="e-label" required span={12}><input id="e-label" required minLength={3} maxLength={200} value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Régularisation, dotation, achat de fournitures…" className={fieldClass} /></FormField>
+      </FormSection>
+      <FormSection title="Imputations" wide icon={<ListOrdered />} description="Une ligne porte soit un débit, soit un crédit. Les comptes doivent exister dans le plan comptable.">
+        <div className="space-y-3 sm:col-span-12">
+          <datalist id="comptes">{accounts.map((a) => <option key={a.code} value={a.code}>{a.name}</option>)}</datalist>
+          <div className="overflow-hidden rounded-xl border">
+            <div className={cn("hidden items-center gap-2 border-b bg-muted/60 px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-muted-foreground md:grid", ENTRY_GRID)}>
+              <span>N°</span><span>Compte</span><span>Intitulé</span><span className="text-right">Débit</span><span className="text-right">Crédit</span><span>Centre de coût</span><span />
             </div>
-          ))}
+            <ol className="divide-y">
+              {lines.map((l, i) => {
+                const known = accounts.find((a) => a.code === l.code);
+                return (
+                  <li key={l.key} className={cn("grid grid-cols-2 items-center gap-2 px-3 py-3 md:py-2", ENTRY_GRID)}>
+                    <span className="grid h-6 w-6 place-items-center rounded-full bg-primary/10 text-[11px] font-bold text-primary">{i + 1}</span>
+                    <input list="comptes" aria-label={`Compte, ligne ${i + 1}`} value={l.code} onChange={(e) => update(l.key, { code: e.target.value.trim() })} placeholder="N° compte" className={cn(fieldClass, "font-mono", l.code && !known && "border-destructive/60")} />
+                    <span className={cn("col-span-2 truncate text-sm md:col-span-1", known ? "text-foreground" : "text-muted-foreground")}>{known?.name ?? (l.code ? "Compte absent du plan" : "Saisissez un numéro de compte")}</span>
+                    <input aria-label={`Débit, ligne ${i + 1}`} inputMode="numeric" value={l.debit} placeholder="0" onChange={(e) => update(l.key, { debit: e.target.value, credit: e.target.value ? "" : l.credit })} className={num} />
+                    <input aria-label={`Crédit, ligne ${i + 1}`} inputMode="numeric" value={l.credit} placeholder="0" onChange={(e) => update(l.key, { credit: e.target.value, debit: e.target.value ? "" : l.debit })} className={num} />
+                    <select aria-label={`Centre de coût, ligne ${i + 1}`} value={l.center} onChange={(e) => update(l.key, { center: e.target.value })} className={fieldClass}>
+                      <option value="">Aucun</option>{centers.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                    </select>
+                    <button type="button" aria-label={`Supprimer la ligne ${i + 1}`} disabled={lines.length <= 2} onClick={() => { setLines(lines.filter((x) => x.key !== l.key)); setDirty(true); }}
+                      className="grid h-9 w-9 place-items-center justify-self-end rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-30"><Trash2 className="h-4 w-4" /></button>
+                  </li>
+                );
+              })}
+            </ol>
+            <div className={cn("hidden items-center gap-2 border-t bg-muted/40 px-3 py-2 text-sm font-bold md:grid", ENTRY_GRID)}>
+              <span /><span /><span className="text-right text-xs uppercase tracking-wider text-muted-foreground">Totaux</span>
+              <span className="text-right tabular-nums">{xof(debit)}</span><span className="text-right tabular-nums">{xof(credit)}</span><span /><span />
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t px-3 py-2">
+              <Button type="button" variant="outline" size="sm" onClick={() => { setLines([...lines, emptyEntry()]); setDirty(true); }}><Plus className="mr-1.5 h-4 w-4" />Ajouter une ligne</Button>
+              <p className={cn("rounded-full px-3 py-1 text-xs font-bold tabular-nums", balanced ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300" : "bg-amber-500/10 text-amber-700 dark:text-amber-300")}>
+                {balanced ? "Écriture équilibrée" : debit === 0 && credit === 0 ? "Saisissez les montants" : `Écart à résorber : ${xof(Math.abs(debit - credit))}`}
+              </p>
+            </div>
+          </div>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-3">
-          <Button type="button" variant="outline" size="sm" onClick={() => setLines([...lines, emptyEntry()])}><Plus className="mr-1.5 h-4 w-4" />Ajouter une ligne</Button>
-          <p className={cn("rounded-full px-3 py-1 text-sm font-bold tabular-nums", balanced ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300" : "bg-amber-500/10 text-amber-700 dark:text-amber-300")}>
-            Débit {xof(debit)} · Crédit {xof(credit)} {balanced ? "· équilibrée" : `· écart ${xof(Math.abs(debit - credit))}`}
-          </p>
-        </div>
-      </section>
-      <div className="flex justify-end gap-2">
-        <Button asChild variant="outline"><Link href="/erp/finances/ecritures">Annuler</Link></Button>
-        <Button type="submit" disabled={pending || !balanced}>{pending ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Save className="mr-1.5 h-4 w-4" />}Passer l’écriture</Button>
-      </div>
+      </FormSection>
+      <FormActions pending={pending} dirty={dirty} disabled={!balanced} submitLabel="Passer l’écriture" onCancel={() => router.push("/erp/finances/ecritures")} />
     </form>
   );
 }

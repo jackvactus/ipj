@@ -6,6 +6,7 @@ import { EST_COOKIE, getErpContext, requireErp } from "@/lib/erp/context";
 import { formColumns, resourceFor, type Column } from "@/lib/erp/resources";
 import { createClient } from "@/lib/supabase/server";
 import { explain } from "@/lib/erp/db-errors";
+import { columnLabel } from "@/lib/erp/labels";
 
 export type ActionResult = { ok: boolean; message?: string; id?: string; data?: unknown };
 
@@ -23,7 +24,7 @@ function coerce(column: Column, raw: FormDataEntryValue | null, all: FormData): 
   if (value === "") return null;
   if (["integer", "bigint", "smallint", "numeric"].includes(column.type)) {
     const n = Number(value.replace(/\s|\u202f|\u00a0/g, "").replace(",", "."));
-    if (Number.isNaN(n)) throw new Error(`« ${value} » n'est pas un nombre.`);
+    if (Number.isNaN(n)) throw new Error(`${columnLabel(column.name)} : « ${value} » n’est pas un nombre valide.`);
     return n;
   }
   if (column.type === "timestamptz" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) return `${value}:00+00:00`;
@@ -39,7 +40,10 @@ export async function saveRecord(module: string, slug: string, id: string | null
   try {
     for (const column of formColumns(resource)) {
       if (!form.has(column.name) && column.type !== "boolean" && column.type !== "text[]") continue;
-      values[column.name] = coerce(column, form.get(column.name), form);
+      const value = coerce(column, form.get(column.name), form);
+      // À la création, un champ laissé vide laisse la base appliquer sa valeur par défaut.
+      if (!id && value === null) continue;
+      values[column.name] = value;
     }
   } catch (e) {
     return { ok: false, message: (e as Error).message };

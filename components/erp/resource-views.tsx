@@ -211,7 +211,7 @@ export async function ResourceCreate({ moduleCode, slug }: { moduleCode: string;
   return (
     <>
       <ErpHeader eyebrow={`${mod.label} · ${r.title}`} title={`Nouveau : ${r.singular}`} description="Les champs suivent la structure de la base ; les règles métier sont vérifiées à l'enregistrement." />
-      <Panel className="max-w-4xl"><RecordForm module={r.module} slug={r.slug} id={null} columns={columns} values={defaults} refs={refs} after={`${base(r)}/:id`} /></Panel>
+      <Panel className="max-w-5xl"><RecordForm module={r.module} slug={r.slug} id={null} columns={columns} values={defaults} refs={refs} after={`${base(r)}/:id`} /></Panel>
     </>
   );
 }
@@ -258,7 +258,7 @@ export async function ResourceDetail({ moduleCode, slug, id, edit }: { moduleCod
       />
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
         {edit && editable ? (
-          <Panel title="Modifier"><RecordForm module={r.module} slug={r.slug} id={id} columns={formColumns(r)} values={row} refs={refs} after={detail(r, id)} /></Panel>
+          <Panel><RecordForm module={r.module} slug={r.slug} id={id} columns={formColumns(r)} values={row} refs={refs} after={detail(r, id)} /></Panel>
         ) : (
           <Panel title="Fiche" flush>
             <dl className="grid sm:grid-cols-2">

@@ -83,15 +83,22 @@ export function DocumentSheet({
         {style === "sobre" && <div className="mx-6 h-px bg-slate-300 sm:mx-10" />}
 
         {/* Références et destinataire */}
-        {(meta?.length || recipient) && (
+        {(meta?.length || recipient || stamp) && (
           <section className="grid gap-4 px-6 pt-5 sm:grid-cols-2 sm:px-10">
-            {meta && meta.length > 0 && (
-              <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 self-start text-sm">
-                {meta.map((m) => (
-                  <div key={m.label} className="contents"><dt className="text-slate-500">{m.label}</dt><dd className="font-semibold text-slate-900">{m.value}</dd></div>
-                ))}
-              </dl>
-            )}
+            <div className="self-start">
+              {meta && meta.length > 0 && (
+                <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+                  {meta.map((m) => (
+                    <div key={m.label} className="contents"><dt className="text-slate-500">{m.label}</dt><dd className="font-semibold text-slate-900">{m.value}</dd></div>
+                  ))}
+                </dl>
+              )}
+              {stamp && (
+                <span className={cn("mt-4 inline-block -rotate-6 rounded-md border-[3px] px-3 py-1 font-display text-lg font-black uppercase tracking-widest opacity-85", stampTone)}>
+                  {stamp.label}
+                </span>
+              )}
+            </div>
             {recipient && (
               <div className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 sm:justify-self-end sm:min-w-[16rem]" style={{ borderLeft: "4px solid var(--doc)" }}>
                 <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">{recipient.label}</p>
@@ -102,11 +109,6 @@ export function DocumentSheet({
           </section>
         )}
 
-        {stamp && (
-          <span className={cn("pointer-events-none absolute right-8 top-40 rotate-[-12deg] rounded-md border-[3px] px-3 py-1 font-display text-xl font-black uppercase tracking-widest opacity-80 sm:right-14", stampTone)}>
-            {stamp.label}
-          </span>
-        )}
 
         <div className="px-6 py-6 sm:px-10">{children}</div>
 
