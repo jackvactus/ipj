@@ -2,6 +2,7 @@ import { BadgeCheck, LockKeyhole, Smartphone } from "lucide-react";
 import Link from "next/link";
 import { Kente } from "@/components/erp/kente";
 import { Logo, LogoMark } from "@/components/erp/logo";
+import { Motto } from "@/components/motto";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Photo } from "@/components/ui/photo";
 
@@ -23,8 +24,8 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         </Link>
         <div className="relative my-8 space-y-6">
           <div>
-            <p className="font-mono text-xs font-bold uppercase tracking-[0.22em] text-highlight">Learn · Manage · Excel</p>
-            <p className="mt-3 max-w-lg font-display text-4xl font-extrabold leading-tight [font-stretch:110%]">
+            <Motto tone="clair" />
+            <p className="mt-4 max-w-lg font-display text-4xl font-extrabold leading-tight [font-stretch:110%]">
               L’école tenue d’une seule main, de l’inscription au bulletin.
             </p>
           </div>

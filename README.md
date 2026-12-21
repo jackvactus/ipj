@@ -1,6 +1,6 @@
 # GNOSIS — Smart School ERP (INOV AFRIK)
 
-> *Learn · Manage · Excel*
+> *Learn · Grow · Succeed* — *Savoir · Compétences · Réussite*
 
 **GNOSIS** est un ERP scolaire SaaS multi-établissements conçu par **INOV AFRIK** (Lomé, Togo) pour les écoles maternelles, primaires, collèges, lycées, centres de formation et établissements supérieurs d’Afrique de l’Ouest (contexte UEMOA : FCFA / XOF, barèmes sur 20, trimestres et semestres, suivi Mobile Money). Il intègre également une plateforme de formation en ligne complète (algorithmique, langage C et bases de données SQL).
 

@@ -2,6 +2,7 @@ import { ArrowRight, Facebook, Linkedin, Menu, MessageCircle } from "lucide-reac
 import Link from "next/link";
 import { Kente } from "@/components/erp/kente";
 import { SiteLogo } from "@/components/site-logo";
+import { Motto } from "@/components/motto";
 import { InstallButton } from "@/components/pwa/install";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
@@ -70,8 +71,9 @@ export default async function PublicLayout({ children }: { children: React.React
         </div>
       )}
       <header className="safe-area-top sticky top-0 z-40 border-b bg-background/90 backdrop-blur-xl">
-        <div className="container flex h-16 items-center justify-between gap-3 sm:h-[4.5rem]">
-          <Link href="/" aria-label="GNOSIS, accueil" className="shrink-0 text-[0.95rem] transition-opacity hover:opacity-90 sm:text-[1.05rem]">
+        {/* Sous 360 px (petits iPhone), le logo rétrécit un peu pour laisser place aux trois boutons. */}
+        <div className="container flex h-16 items-center justify-between gap-2 min-[360px]:gap-3 sm:h-[4.5rem]">
+          <Link href="/" aria-label="GNOSIS, accueil" className="shrink-0 text-[0.8rem] transition-opacity hover:opacity-90 min-[360px]:text-[0.95rem] sm:text-[1.05rem]">
             <SiteLogo path={settings.logo_path} name={settings.organization} />
           </Link>
           <nav aria-label="Navigation principale" className="hidden shrink-0 items-center gap-0.5 lg:flex xl:gap-1">
@@ -143,7 +145,8 @@ export default async function PublicLayout({ children }: { children: React.React
             <Link href="/" aria-label="GNOSIS, accueil" className="inline-block text-lg">
               <SiteLogo path={settings.logo_path} name={settings.organization} light />
             </Link>
-            <p className="mt-4 max-w-xs text-sm leading-relaxed text-ink-foreground/75">{SITE.tagline}</p>
+            <Motto tone="clair" className="mt-5" />
+            <p className="mt-4 max-w-xs text-sm leading-relaxed text-ink-foreground/75">{SITE.description}</p>
             <address className="mt-4 max-w-xs text-sm not-italic text-ink-foreground/65">
               {publisher.name} · {publisher.address}
               <br />
@@ -174,7 +177,7 @@ export default async function PublicLayout({ children }: { children: React.React
           ))}
         </div>
         <div className="safe-area-bottom-spacious border-t border-ink-foreground/10 px-4 pt-5 text-center text-xs text-ink-foreground/60">
-          GNOSIS · Smart School ERP édité par INOV AFRIK — Lomé, Togo. Learn · Manage · Excel.
+          GNOSIS · Smart School ERP édité par INOV AFRIK — Lomé, Togo. <span lang="en">{SITE.motto}</span> · {SITE.mottoFr}.
         </div>
       </footer>
     </div>

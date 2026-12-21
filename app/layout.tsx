@@ -29,12 +29,12 @@ export const metadata: Metadata = {
     url: "/",
     siteName: "GNOSIS",
     title: "GNOSIS | Smart School ERP",
-    description: "Learn · Manage · Excel. L'ERP scolaire d'INOV AFRIK.",
+    description: `${SITE.motto} — ${SITE.mottoFr}. L'ERP scolaire d'INOV AFRIK.`,
   },
   twitter: {
     card: "summary_large_image",
     title: "GNOSIS | Smart School ERP",
-    description: "Learn · Manage · Excel. L'ERP scolaire d'INOV AFRIK.",
+    description: `${SITE.motto} — ${SITE.mottoFr}. L'ERP scolaire d'INOV AFRIK.`,
   },
 };
 

@@ -2,6 +2,7 @@ import {
   ArrowRight,
   BadgeCheck,
   Banknote,
+  BookOpen,
   Bus,
   Check,
   Code2,
@@ -13,6 +14,8 @@ import {
   ShieldCheck,
   Smartphone,
   Sparkles,
+  Sprout,
+  Trophy,
 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -22,6 +25,7 @@ import { LazyHero3D } from "@/components/erp/three-lazy";
 import { DemoFilm } from "@/components/marketing/demo-film";
 import { GnosisRolesPreview } from "@/components/marketing/gnosis-roles-preview";
 import { Counter, Reveal } from "@/components/motion";
+import { Motto } from "@/components/motto";
 import { InstallButton } from "@/components/pwa/install";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
@@ -31,6 +35,7 @@ import { plural } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { getPublicProgram, programStats } from "@/lib/public-program";
 import { contentOf, getSiteSettings } from "@/lib/settings";
+import { MOTTO } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -95,6 +100,22 @@ const FIELD_POINTS = [
   {
     title: "Données maîtrisées à 100 %",
     text: "Exports CSV instantanés, archivage sans perte et outil de réinitialisation contrôlée réservé à l’administrateur.",
+  },
+];
+
+/** Ce que chaque mot de la devise veut dire dans GNOSIS, dans l'ordre de MOTTO.pillars. */
+const MOTTO_DETAILS = [
+  {
+    icon: BookOpen,
+    text: "Cours, cahier de textes et ressources en ligne : le savoir circule entre l’enseignant, l’élève et sa famille.",
+  },
+  {
+    icon: Sprout,
+    text: "Notes, appréciations et compétences suivies trimestre après trimestre : chaque progrès devient visible.",
+  },
+  {
+    icon: Trophy,
+    text: "Bulletins, conseils de classe et attestations vérifiables : la réussite de l’élève se mesure et se partage.",
   },
 ];
 
@@ -204,7 +225,7 @@ export default async function HomePage() {
           <div className="relative h-[300px] min-w-0 animate-fade-in [animation-delay:400ms] min-[400px]:h-[330px] sm:h-[420px] lg:h-[460px]">
             <LazyHero3D className="relative h-full w-full touch-pan-y" />
             <div className="pointer-events-none absolute bottom-2 left-0 right-0 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl border border-white/10 bg-ink/75 px-4 py-2.5 text-xs backdrop-blur-md sm:bottom-3 sm:left-3 sm:right-3">
-              <span className="font-mono uppercase tracking-wider text-highlight">Learn · Manage · Excel</span>
+              <span lang="en" className="font-mono uppercase tracking-wider text-highlight">{MOTTO.en}</span>
               <span className="text-ink-foreground/75 [@media(hover:none)]:hidden">Bougez le curseur pour incliner l’emblème</span>
               <span className="hidden text-ink-foreground/75 [@media(hover:none)]:inline">Faites glisser pour incliner l’emblème</span>
             </div>
@@ -252,6 +273,53 @@ export default async function HomePage() {
           </div>
         </div>
         <Kente seed="accueil-hero" height={8} />
+      </section>
+
+      {/* Devise GNOSIS : chaque mot anglais et son pendant français, avec ce qu'il recouvre dans l'outil. */}
+      <section aria-labelledby="devise-titre" className="relative overflow-hidden border-b bg-card/50 py-14 sm:py-16">
+        <div className="container">
+          <Reveal className="mx-auto flex max-w-3xl flex-col items-center text-center">
+            <p className="eyebrow">Notre devise</p>
+            <h2 id="devise-titre" className="sr-only">
+              Notre devise : {MOTTO.en}, {MOTTO.fr}
+            </h2>
+            {/* Le titre masqué ci-dessus porte déjà la devise pour les lecteurs d'écran. */}
+            <div aria-hidden>
+              <Motto size="lg" className="mt-4 items-center [&>span]:justify-center" />
+            </div>
+            <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+              Trois mots qui guident chaque écran de GNOSIS, de la salle de classe au bureau de la direction.
+            </p>
+          </Reveal>
+
+          <ol className="mx-auto mt-10 grid max-w-5xl gap-4 sm:gap-5 md:grid-cols-3">
+            {MOTTO.pillars.map((pillar, i) => {
+              const { icon: Icon, text } = MOTTO_DETAILS[i];
+              return (
+                <Reveal
+                  as="li"
+                  key={pillar.en}
+                  delay={i * 90}
+                  className="surface surface-hover group relative flex gap-4 p-5 md:flex-col md:gap-0 md:p-6"
+                >
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-accent text-accent-foreground transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110">
+                    <Icon aria-hidden className="h-5 w-5" />
+                  </span>
+                  <span className="min-w-0 md:mt-4">
+                    <span className="flex flex-wrap items-baseline gap-x-2.5">
+                      <span lang="en" className="font-display text-2xl font-extrabold italic text-primary">{pillar.en}</span>
+                      <span className="text-xs font-bold uppercase tracking-[0.16em] text-amber-700 dark:text-highlight">{pillar.fr}</span>
+                    </span>
+                    <span className="mt-1.5 block text-sm leading-relaxed text-muted-foreground">{text}</span>
+                  </span>
+                  <span aria-hidden className="absolute right-5 top-4 font-mono text-xs font-bold text-muted-foreground/50">
+                    0{i + 1}
+                  </span>
+                </Reveal>
+              );
+            })}
+          </ol>
+        </div>
       </section>
 
       {/* Ancrage terrain : photographies scolaires authentiques */}

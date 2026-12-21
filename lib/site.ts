@@ -18,12 +18,31 @@ function publicUrl() {
   return vercel ? `https://${vercel}` : configured || "http://localhost:3000";
 }
 
+/**
+ * Devise de GNOSIS, en deux langues : chaque mot anglais a son pendant français,
+ * dans le même ordre (Learn ↔ Savoir, Grow ↔ Compétences, Succeed ↔ Réussite).
+ */
+const MOTTO_PILLARS = [
+  { en: "Learn", fr: "Savoir" },
+  { en: "Grow", fr: "Compétences" },
+  { en: "Succeed", fr: "Réussite" },
+] as const;
+
+export const MOTTO = {
+  pillars: MOTTO_PILLARS,
+  en: MOTTO_PILLARS.map((p) => p.en).join(" · "),
+  fr: MOTTO_PILLARS.map((p) => p.fr).join(" · "),
+};
+
 export const SITE = {
   name: "GNOSIS",
   shortName: "GNOSIS",
-  tagline: "Learn · Manage · Excel. L’ERP scolaire conçu par INOV AFRIK pour piloter vos établissements de l’inscription au bulletin.",
+  tagline: `${MOTTO.en} — ${MOTTO.fr}. L’ERP scolaire conçu par INOV AFRIK pour piloter vos établissements de l’inscription au bulletin.`,
+  /** Description courte, sans la devise, pour les endroits où celle-ci est déjà affichée. */
+  description: "L’ERP scolaire conçu par INOV AFRIK pour piloter vos établissements de l’inscription au bulletin.",
   organization: "INOV AFRIK",
-  motto: "Learn · Manage · Excel",
+  motto: MOTTO.en,
+  mottoFr: MOTTO.fr,
   url: publicUrl(),
   publisher: {
     name: "INOV AFRIK — GNOSIS",

@@ -20,6 +20,7 @@
     "db:backup": "tsx scripts/backup.ts",
     "db:finalize": "npm run db:migrate && npm run db:seed -- --force",
     "brand:build": "node scripts/build-brand-assets.mjs",
+    "brand:gnosis": "node scripts/build-gnosis-brand.mjs",
     "emails:build": "tsx scripts/email-templates.ts build",
     "emails:apply": "tsx --env-file=.env.local scripts/email-templates.ts apply",
     "erp:schema": "tsx scripts/erp-schema.ts",
