@@ -1299,12 +1299,17 @@ html[data-splash="off"] .splash {
   transform: scaleX(1);
 }
 
-/* Variantes d'apparition au défilement : depuis la gauche, la droite, ou en zoom. */
-.js .reveal[data-reveal="left"]:not([data-visible="true"]) {
-  transform: translateX(-28px);
-}
-.js .reveal[data-reveal="right"]:not([data-visible="true"]) {
-  transform: translateX(28px);
+/* Variantes d'apparition au défilement : depuis la gauche, la droite, ou en zoom.
+   Le glissement latéral reste sous la marge du conteneur (16 px) et ne vaut que sur
+   grand écran : sur mobile, les colonnes sont empilées et le bloc décalé ferait
+   déborder la page en largeur. Il apparaît alors par le bas, comme les autres. */
+@media (min-width: 1024px) {
+  .js .reveal[data-reveal="left"]:not([data-visible="true"]) {
+    transform: translateX(-12px);
+  }
+  .js .reveal[data-reveal="right"]:not([data-visible="true"]) {
+    transform: translateX(12px);
+  }
 }
 .js .reveal[data-reveal="zoom"]:not([data-visible="true"]) {
   transform: scale(0.94);
@@ -1317,6 +1322,23 @@ html[data-splash="off"] .splash {
 }
 .marquee-track:hover {
   animation-play-state: paused;
+}
+
+/* Zones tactiles du pied de page : 44 px au moins sur écran tactile ou étroit.
+   La zone elle-même espace les liens ; sur ordinateur, l'affichage compact reste. */
+@media (pointer: coarse), (max-width: 1023.98px) {
+  .tap-list {
+    gap: 0;
+  }
+  .tap-target {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+  .tap-square {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
 }
 
 /* Étapes reliées : la ligne se trace quand la liste apparaît. */

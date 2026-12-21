@@ -201,7 +201,7 @@ export default async function HomePage() {
           </div>
 
           {/* Scène 3D interactive : symbole GNOSIS extrudé + nappe kente */}
-          <div className="relative h-[300px] animate-fade-in [animation-delay:400ms] min-[400px]:h-[330px] sm:h-[420px] lg:h-[460px]">
+          <div className="relative h-[300px] min-w-0 animate-fade-in [animation-delay:400ms] min-[400px]:h-[330px] sm:h-[420px] lg:h-[460px]">
             <LazyHero3D className="relative h-full w-full touch-pan-y" />
             <div className="pointer-events-none absolute bottom-2 left-0 right-0 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl border border-white/10 bg-ink/75 px-4 py-2.5 text-xs backdrop-blur-md sm:bottom-3 sm:left-3 sm:right-3">
               <span className="font-mono uppercase tracking-wider text-highlight">Learn · Manage · Excel</span>
@@ -230,16 +230,26 @@ export default async function HomePage() {
             ))}
           </dl>
         </div>
-        {/* Bandeau des modules, qui défile en continu. */}
+        {/* Bandeau des modules, qui défile en continu. La seconde liste, identique, ne sert qu'à
+            boucler le défilement sans saut : elle est entièrement masquée aux lecteurs d'écran. */}
         <div className="marquee-mask overflow-hidden border-t border-white/10 py-3.5">
-          <ul className="marquee-track flex w-max animate-marquee gap-2.5">
-            {[...MODULES, ...MODULES].map((m, i) => (
-              <li key={`${m.code}-${i}`} aria-hidden={i >= MODULES.length || undefined} className="whitespace-nowrap rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-xs font-semibold text-ink-foreground/80">
-                <span aria-hidden className="mr-2 inline-block h-1.5 w-1.5 rounded-full bg-highlight align-middle" />
-                {m.label}
-              </li>
+          <div className="marquee-track flex w-max animate-marquee">
+            {[false, true].map((copy) => (
+              <ul
+                key={copy ? "copie" : "modules"}
+                aria-hidden={copy || undefined}
+                aria-label={copy ? undefined : `Les ${MODULES.length} modules GNOSIS`}
+                className="flex shrink-0 gap-2.5 pr-2.5"
+              >
+                {MODULES.map((m) => (
+                  <li key={m.code} className="whitespace-nowrap rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-xs font-semibold text-ink-foreground/80">
+                    <span aria-hidden className="mr-2 inline-block h-1.5 w-1.5 rounded-full bg-highlight align-middle" />
+                    {m.label}
+                  </li>
+                ))}
+              </ul>
             ))}
-          </ul>
+          </div>
         </div>
         <Kente seed="accueil-hero" height={8} />
       </section>
@@ -332,7 +342,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Catalogue des 22 modules regroupés par domaine */}
+      {/* Catalogue des modules regroupés par domaine */}
       <section id="domaines" className="container scroll-mt-20 py-16 sm:py-20 lg:py-24">
         <Reveal className="max-w-2xl">
           <p className="eyebrow">Couverture fonctionnelle</p>

@@ -7,6 +7,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { getProfile } from "@/lib/auth";
+import { MODULES } from "@/lib/erp/modules";
 import { contentOf, getSiteSettings, publisherOf } from "@/lib/settings";
 import { SITE } from "@/lib/site";
 
@@ -25,7 +26,8 @@ const FOOTER = [
       { href: "/demarrage?choix=ecole", label: "Créer une école" },
       { href: "/demarrage", label: "Rejoindre avec un code" },
       { href: "/connexion", label: "Se connecter" },
-      { href: "/#domaines", label: "Les 22 modules" },
+      // Compté depuis le catalogue : le pied de page suit les ajouts de modules.
+      { href: "/#domaines", label: `Les ${MODULES.length} modules` },
     ],
   },
   {
@@ -145,12 +147,12 @@ export default async function PublicLayout({ children }: { children: React.React
             <address className="mt-4 max-w-xs text-sm not-italic text-ink-foreground/65">
               {publisher.name} · {publisher.address}
               <br />
-              {publisher.phone && <a href={`tel:${publisher.phone.replace(/\s/g, "")}`} className="transition-colors hover:text-ink-foreground">{publisher.phone}</a>}
+              {publisher.phone && <a href={`tel:${publisher.phone.replace(/\s/g, "")}`} className="tap-target transition-colors hover:text-ink-foreground">{publisher.phone}</a>}
             </address>
             {socials.length > 0 && (
               <ul className="mt-4 flex gap-2">
                 {socials.map(({ href, label, icon: Icon }) => (
-                  <li key={label}><a href={href} target="_blank" rel="noreferrer" aria-label={label} className="grid h-9 w-9 place-items-center rounded-full border border-ink-foreground/20 text-ink-foreground/80 transition-colors hover:border-highlight hover:text-highlight"><Icon aria-hidden className="h-4 w-4" /></a></li>
+                  <li key={label}><a href={href} target="_blank" rel="noreferrer" aria-label={label} className="tap-square grid h-9 w-9 place-items-center rounded-full border border-ink-foreground/20 text-ink-foreground/80 transition-colors hover:border-highlight hover:text-highlight"><Icon aria-hidden className="h-4 w-4" /></a></li>
                 ))}
               </ul>
             )}
@@ -158,10 +160,11 @@ export default async function PublicLayout({ children }: { children: React.React
           {FOOTER.map((group) => (
             <nav key={group.title} aria-label={group.title}>
               <p className="font-display text-sm font-bold uppercase tracking-wider text-highlight">{group.title}</p>
-              <ul className="mt-3.5 space-y-2.5 text-sm">
+              {/* Sur écran tactile ou étroit, chaque lien occupe 44 px de haut : l'espacement vient de la zone elle-même. */}
+              <ul className="tap-list mt-3.5 flex flex-col items-start gap-2.5 text-sm">
                 {group.links.map((l) => (
                   <li key={l.href}>
-                    <Link href={l.href} className="text-ink-foreground/75 transition-colors hover:text-ink-foreground">
+                    <Link href={l.href} className="tap-target text-ink-foreground/75 transition-colors hover:text-ink-foreground">
                       {l.label}
                     </Link>
                   </li>

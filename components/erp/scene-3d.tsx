@@ -19,11 +19,17 @@ function useStage(mount: React.RefObject<HTMLDivElement | null>, build: (ctx: { 
     } catch {
       return; // Pas de WebGL : la page garde son fond statique.
     }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    // Téléphone ou écran tactile : densité plafonnée à 1,5 (près de deux fois moins de pixels
+    // qu'à 2, écart invisible sur un petit écran), pour ménager le processeur graphique et la batterie.
+    const handheld = window.matchMedia("(pointer: coarse), (max-width: 767px)").matches;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, handheld ? 1.5 : 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.NeutralToneMapping;
     el.appendChild(renderer.domElement);
     renderer.domElement.style.display = "block";
+    // Le canvas suit son conteneur sans jamais l'élargir : sinon, sur téléphone, une première
+    // mesure trop large se fige (la grille grandit pour lui) et l'emblème sort de l'écran.
+    renderer.domElement.style.maxWidth = "100%";
     const scene = new THREE.Scene();
     const pmrem = new THREE.PMREMGenerator(renderer);
     const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
