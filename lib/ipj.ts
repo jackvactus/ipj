@@ -13,7 +13,7 @@ export const HOME_HERO = {
   eyebrow: "L’Université des Entreprises · Lomé",
   title: "Former les techniciens et les ingénieurs dont l’industrie a besoin.",
   text: "BTS, licences professionnelles et certifications en sciences de l’ingénieur : mécanique, électricité, électronique, automatisme et informatique industrielle, avec une large part de pratique sur des machines de production.",
-  cta: "Je me préinscris",
+  cta: "Se connecter",
 };
 
 // ─── Formations ────────────────────────────────────────────────────────

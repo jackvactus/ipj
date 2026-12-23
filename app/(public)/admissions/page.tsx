@@ -39,7 +39,7 @@ export default async function AdmissionsPage() {
         slot="admissions"
         photos={photos}
       >
-        <Button asChild variant="warm" className="shine"><Link href="/preinscription">Je me préinscris <ArrowRight className="ml-1 h-4 w-4" /></Link></Button>
+        <Button asChild variant="warm" className="shine"><Link href="/connexion">Se connecter <ArrowRight className="ml-1 h-4 w-4" /></Link></Button>
         <Button asChild variant="outline-light"><a href={whatsappUrl(SCHOOL.whatsapp, "Bonjour, je souhaite m'inscrire à l'IPJ.")} target="_blank" rel="noopener noreferrer"><MessageCircle className="h-4 w-4" /> WhatsApp</a></Button>
       </PageHero>
 

@@ -33,7 +33,7 @@ export default async function FormationPage({ params }: { params: Promise<{ slug
         slot={`formation-${f.slug}`}
         photos={photos}
       >
-        <Button asChild variant="warm" className="shine"><Link href="/preinscription">Je me préinscris</Link></Button>
+        <Button asChild variant="warm" className="shine"><Link href="/connexion">Se connecter</Link></Button>
         <Button asChild variant="outline-light">
           <a href={whatsappUrl(SCHOOL.whatsapp, `Bonjour, je souhaite des informations sur la formation « ${f.title} ».`)} target="_blank" rel="noopener noreferrer"><MessageCircle className="h-4 w-4" /> Poser une question</a>
         </Button>
@@ -83,7 +83,7 @@ export default async function FormationPage({ params }: { params: Promise<{ slug
               <div className="flex gap-3"><Clock aria-hidden className="h-5 w-5 shrink-0 text-primary" /><div><dt className="font-bold">Durée</dt><dd className="text-muted-foreground">{f.duration}</dd></div></div>
               {degree && <div className="flex gap-3"><Target aria-hidden className="h-5 w-5 shrink-0 text-primary" /><div><dt className="font-bold">Admission</dt><dd className="text-muted-foreground">{ADMISSION.baccalaureates.join(", ")} · concours d’entrée</dd></div></div>}
             </dl>
-            <Button asChild variant="warm" className="mt-6 w-full"><Link href="/preinscription">Je me préinscris</Link></Button>
+            <Button asChild variant="warm" className="mt-6 w-full"><Link href="/connexion">Se connecter</Link></Button>
             <Button asChild variant="outline" className="mt-2 w-full"><Link href="/admissions">Conditions d’admission</Link></Button>
           </div>
           {siblings.length > 0 && (

@@ -1,4 +1,4 @@
-import { ArrowRight, ChevronDown, Clock, Facebook, Linkedin, Mail, MapPin, Menu, MessageCircle, Phone, Youtube } from "lucide-react";
+import { ArrowRight, ChevronDown, Clock, Facebook, Linkedin, LogIn, Mail, MapPin, Menu, MessageCircle, Phone, Youtube } from "lucide-react";
 import Link from "next/link";
 import { Kente } from "@/components/erp/kente";
 import { Motto } from "@/components/motto";
@@ -62,7 +62,6 @@ const FOOTER = [
     title: "Espace numérique",
     links: [
       { href: "/connexion", label: "Se connecter" },
-      { href: "/preinscription", label: "Préinscription en ligne" },
       { href: "/demarrage", label: "Rejoindre avec un code" },
       { href: "/verification", label: "Vérifier une attestation" },
       { href: "/mentions-legales", label: "Mentions légales" },
@@ -150,14 +149,9 @@ export default async function PublicLayout({ children }: { children: React.React
                 <Link href="/tableau-de-bord">Mon espace</Link>
               </Button>
             ) : (
-              <>
-                <Button asChild variant="ghost" className="hidden md:inline-flex">
-                  <Link href="/connexion">Se connecter</Link>
-                </Button>
-                <Button asChild variant="warm" className="shine hidden sm:inline-flex">
-                  <Link href="/preinscription">Je me préinscris</Link>
-                </Button>
-              </>
+              <Button asChild variant="warm" className="shine hidden sm:inline-flex">
+                <Link href="/connexion"><LogIn className="h-4 w-4" /> Se connecter</Link>
+              </Button>
             )}
             <Sheet>
               <SheetTrigger asChild>
@@ -181,11 +175,8 @@ export default async function PublicLayout({ children }: { children: React.React
                       )}
                     </div>
                   ))}
-                  <Link href={profile ? "/tableau-de-bord" : "/connexion"} className="rounded-lg px-3 py-2.5 font-bold hover:bg-accent">
-                    {profile ? "Mon espace" : "Se connecter"}
-                  </Link>
                   <Button asChild variant="warm" className="mt-3">
-                    <Link href="/preinscription">Je me préinscris</Link>
+                    <Link href={profile ? "/tableau-de-bord" : "/connexion"}><LogIn className="h-4 w-4" /> {profile ? "Mon espace" : "Se connecter"}</Link>
                   </Button>
                   <Button asChild variant="outline" className="mt-2">
                     <a href={whatsappUrl(whatsapp, "Bonjour, je souhaite des informations sur les formations de l'IPJ.")} target="_blank" rel="noopener noreferrer"><MessageCircle className="h-4 w-4" /> Écrire sur WhatsApp</a>

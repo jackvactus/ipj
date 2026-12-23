@@ -83,7 +83,7 @@ export default async function HomePage() {
             <p className="mt-5 max-w-2xl animate-fade-up text-lg leading-relaxed text-ink-foreground/85 [animation-delay:500ms] sm:text-xl">{hero.text}</p>
             <div className="mt-8 flex animate-fade-up flex-wrap gap-3 [animation-delay:650ms]">
               <Button asChild size="lg" variant="warm" className="shine">
-                <Link href="/preinscription">{hero.cta} <ArrowRight className="ml-1 h-5 w-5" /></Link>
+                <Link href="/connexion">{hero.cta} <ArrowRight className="ml-1 h-5 w-5" /></Link>
               </Button>
               <Button asChild size="lg" variant="outline-light">
                 <Link href="/formations">Découvrir les formations</Link>
@@ -437,7 +437,7 @@ export default async function HomePage() {
               ))}
             </ol>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Button asChild size="lg" variant="warm" className="shine"><Link href="/preinscription">Je me préinscris <ArrowRight className="ml-1 h-5 w-5" /></Link></Button>
+              <Button asChild size="lg" variant="warm" className="shine"><Link href="/connexion">Se connecter <ArrowRight className="ml-1 h-5 w-5" /></Link></Button>
               <Button asChild size="lg" variant="outline-light"><Link href="/admissions">Conditions d’admission</Link></Button>
             </div>
           </div>
