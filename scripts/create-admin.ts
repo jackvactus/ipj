@@ -4,10 +4,20 @@ import { connect } from "./lib/db";
 /**
  * Crée un compte administrateur confirmé, ou redonne ce rôle à un compte existant.
  * Le mot de passe est généré ici, affiché une seule fois, et n'est écrit nulle part.
+ * Pour imposer un mot de passe choisi (8 à 72 caractères), le passer dans la variable
+ * d'environnement ADMIN_PASSWORD : il n'est alors pas affiché.
  *
  * Usage : npm run db:create-admin -- personne@exemple.fr "Prénom Nom"
  * Avec --reset-password, un compte existant reçoit un nouveau mot de passe.
  */
+
+/** Mot de passe imposé par ADMIN_PASSWORD, sinon null. */
+function chosenPassword() {
+  const value = process.env.ADMIN_PASSWORD;
+  if (value === undefined || value === "") return null;
+  if (value.length < 8 || value.length > 72) throw new Error("ADMIN_PASSWORD doit contenir de 8 à 72 caractères.");
+  return value;
+}
 
 function generatePassword() {
   // Sans caractères ambigus (0, O, l, 1), pour pouvoir le recopier sans erreur.
@@ -23,6 +33,7 @@ async function main() {
   const [rawEmail, rawName] = args.filter((arg) => !arg.startsWith("--"));
   const email = rawEmail?.trim().toLowerCase();
   const fullName = rawName?.trim() || "Administrateur";
+  const chosen = chosenPassword();
   if (!email || !email.includes("@")) {
     throw new Error('Usage : npm run db:create-admin -- personne@exemple.fr "Prénom Nom"');
   }
@@ -34,7 +45,7 @@ async function main() {
 
     if (existing.length > 0) {
       await client.query(`update public.profiles set role = 'admin', is_active = true where id = $1`, [existing[0].id]);
-      const newPassword = resetPassword ? generatePassword() : null;
+      const newPassword = chosen ?? (resetPassword ? generatePassword() : null);
       if (newPassword) {
         await client.query(
           `update auth.users set encrypted_password = extensions.crypt($2, extensions.gen_salt('bf')), updated_at = now() where id = $1`,
@@ -43,7 +54,9 @@ async function main() {
       }
       await client.query("commit");
       console.log(`\n${email} existe déjà : ce compte est maintenant administrateur.`);
-      if (newPassword) {
+      if (chosen) {
+        console.log("Son mot de passe est maintenant celui de ADMIN_PASSWORD.\n");
+      } else if (newPassword) {
         console.log(`  Nouveau mot de passe : ${newPassword}`);
         console.log("\nNotez-le maintenant : il ne sera plus jamais affiché.\n");
       } else {
@@ -52,7 +65,7 @@ async function main() {
       return;
     }
 
-    const password = generatePassword();
+    const password = chosen ?? generatePassword();
     const { rows } = await client.query<{ id: string }>(
       `insert into auth.users (
          instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -77,8 +90,12 @@ async function main() {
 
     console.log("\nCompte administrateur créé.");
     console.log(`  Adresse email : ${email}`);
-    console.log(`  Mot de passe  : ${password}`);
-    console.log("\nNotez-le maintenant : il ne sera plus jamais affiché.\n");
+    if (chosen) {
+      console.log("  Mot de passe  : celui de ADMIN_PASSWORD\n");
+    } else {
+      console.log(`  Mot de passe  : ${password}`);
+      console.log("\nNotez-le maintenant : il ne sera plus jamais affiché.\n");
+    }
   } catch (error) {
     await client.query("rollback");
     throw error;

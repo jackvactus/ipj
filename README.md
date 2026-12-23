@@ -31,6 +31,8 @@ npm run db:create-admin -- adresse@exemple.tg "Prénom Nom"   # premier administ
 npm run dev                  # http://localhost:3000
 ```
 
+Pour imposer le mot de passe de l’administrateur au lieu d’en générer un, le passer dans la variable `ADMIN_PASSWORD` (8 caractères minimum).
+
 `DATABASE_URL` se trouve dans Supabase → **Connect** (mot de passe de la base, caractères spéciaux encodés : `@` devient `%40`).
 
 Avec la CLI Supabase, l’équivalent de `db:migrate` est :
