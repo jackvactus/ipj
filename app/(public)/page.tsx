@@ -9,6 +9,7 @@ import Link from "next/link";
 import { CircuitLines } from "@/components/circuit-lines";
 import { Kente } from "@/components/erp/kente";
 import { SectionTitle } from "@/components/ipj/page-hero";
+import { RotatingWords } from "@/components/ipj/rotating-words";
 import { SiteVisual, visualCaption } from "@/components/ipj/site-visual";
 import { Counter, Reveal } from "@/components/motion";
 import { Motto } from "@/components/motto";
@@ -28,6 +29,8 @@ export const metadata: Metadata = {
 const ADVANTAGE_ICONS = [Wallet, BadgeCheck, Factory, Plane];
 const PEDAGOGY_ICONS = [Wrench, Building2, Award, Users, Laptop, Rocket];
 const CAREER_ICONS = [Cog, Bot, CircuitBoard, Zap, Wrench, ShieldCheck, HardHat, Lightbulb];
+/** Accroche de l'accueil : les métiers auxquels mènent les formations, sans genre grammatical. */
+const HOOK_JOBS = ["la maintenance industrielle", "l’automatisme", "l’électrotechnique", "la mécatronique", "l’usinage numérique", "la qualité et la sécurité"];
 const GALLERY_FALLBACK = ["ipj-atelier-cnc", "ipj-armoire-electrique", "ipj-robots-industriels", "ipj-banc-electronique", "ipj-tour-atelier", "ipj-plans-pieces"] as const;
 
 export default async function HomePage() {
@@ -51,8 +54,10 @@ export default async function HomePage() {
     <>
       {/* ── Accueil ───────────────────────────────────────────────── */}
       <section className="relative isolate overflow-hidden bg-ink text-ink-foreground">
-        <div className="ken-burns absolute inset-0 -z-20">
-          <SiteVisual slot="accueil" photos={photos} decorative priority sizes="100vw" />
+        <div className="absolute inset-0 -z-20">
+          <div className="hero-slide ken-burns absolute inset-0"><SiteVisual slot="accueil" photos={photos} decorative priority sizes="100vw" /></div>
+          <div className="hero-slide ken-burns absolute inset-0"><Photo name="ipj-robots-industriels" alt="" sizes="100vw" /></div>
+          <div className="hero-slide ken-burns absolute inset-0"><Photo name="ipj-tour-usinage" alt="" sizes="100vw" /></div>
         </div>
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-ink via-ink/90 to-ink/40" />
         <div aria-hidden className="blueprint absolute inset-0 -z-10 opacity-40" />
@@ -71,7 +76,11 @@ export default async function HomePage() {
                 </span>
               ))}
             </h1>
-            <p className="mt-6 max-w-2xl animate-fade-up text-lg leading-relaxed text-ink-foreground/85 [animation-delay:500ms] sm:text-xl">{hero.text}</p>
+            <p className="mt-5 animate-fade-up font-display text-xl font-bold [animation-delay:420ms] sm:text-2xl">
+              <span className="text-ink-foreground/70">Demain, votre métier : </span>
+              <RotatingWords words={HOOK_JOBS} className="text-highlight" wordClassName="underline decoration-highlight/70 decoration-2 underline-offset-[0.3em]" />
+            </p>
+            <p className="mt-5 max-w-2xl animate-fade-up text-lg leading-relaxed text-ink-foreground/85 [animation-delay:500ms] sm:text-xl">{hero.text}</p>
             <div className="mt-8 flex animate-fade-up flex-wrap gap-3 [animation-delay:650ms]">
               <Button asChild size="lg" variant="warm" className="shine">
                 <Link href="/preinscription">{hero.cta} <ArrowRight className="ml-1 h-5 w-5" /></Link>
@@ -94,24 +103,30 @@ export default async function HomePage() {
                 <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-ink/80 via-transparent to-transparent" />
                 <p className="absolute inset-x-5 bottom-5 text-sm font-semibold text-white">{visualCaption("accueil-atelier", photos) ?? "Apprendre le métier sur de vraies machines de production."}</p>
               </div>
-              <div className="absolute -bottom-6 -left-10 rounded-2xl border border-white/10 bg-ink/90 p-4 shadow-lift backdrop-blur">
-                <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-highlight">Agrément</p>
+              <div className="absolute -left-12 -top-5 rounded-2xl border border-white/10 bg-ink/90 p-4 shadow-lift backdrop-blur">
+                <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-highlight">Agrément de l’État</p>
                 <p className="text-sm font-bold">{SCHOOL.accreditation.number}</p>
+              </div>
+              <div className="float-y absolute -right-10 top-[44%] flex items-center gap-3 rounded-2xl bg-highlight p-4 text-highlight-foreground shadow-lift [animation-delay:-3s]">
+                <span className="text-[10px] font-bold uppercase leading-tight tracking-wider">jusqu’à</span>
+                <span className="font-display text-3xl font-extrabold leading-none">80</span>
+                <span className="text-xs font-bold leading-tight">jours en entreprise<br />chaque année</span>
               </div>
             </div>
           </div>
         </div>
+        <a href="#chiffres" aria-label="Découvrir la suite" className="scroll-cue absolute bottom-6 left-1/2 hidden h-9 w-6 -translate-x-1/2 rounded-full border-2 border-ink-foreground/50 text-highlight transition-colors hover:border-highlight lg:block" />
         <Kente seed="accueil-ipj" height={8} />
       </section>
 
       {/* ── Chiffres clés ─────────────────────────────────────────── */}
-      <section aria-label="L’IPJ en chiffres" className="border-b bg-card">
-        <div className="container grid grid-cols-2 gap-6 py-10 md:grid-cols-5">
+      <section id="chiffres" aria-label="L’IPJ en chiffres" className="scroll-mt-24 border-b bg-card/80 backdrop-blur">
+        <div className="container grid grid-cols-2 gap-x-6 gap-y-8 py-10 md:grid-cols-5 md:gap-0 md:divide-x md:divide-border md:[&>*]:px-6 md:[&>*:first-child]:pl-0">
           {[
             { value: licences.length, label: "licences professionnelles", sub: "Bac + 3" },
             { value: bts.length, label: "BTS", sub: "Bac + 2" },
             { value: 4, label: "certifications", sub: "QHSE, SST, automatisme, mécatronique" },
-            { value: 80, label: "jours en entreprise", sub: "jusqu’à, chaque année" },
+            { value: 80, label: "jours en entreprise", sub: "au plus, chaque année" },
             { value: lessons, label: "leçons en ligne", sub: `${courses.length} cours du tronc commun` },
           ].map((k, i) => (
             <Reveal key={k.label} delay={i * 80} className="text-center md:text-left">
@@ -160,11 +175,37 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* ── Accroche : l'atelier ──────────────────────────────────── */}
+      <section className="relative isolate overflow-hidden bg-ink text-ink-foreground">
+        <div className="parallax-media absolute inset-0 -z-20"><Photo name="ipj-decoupe-laser" alt="" sizes="100vw" /></div>
+        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-ink via-ink/85 to-ink/50" />
+        <div className="container py-24 sm:py-32">
+          <Reveal>
+            <p className="font-mono text-xs font-bold uppercase tracking-[0.22em] text-highlight">L’atelier, notre salle de classe</p>
+            <p className="mt-4 max-w-4xl font-display text-[2.1rem] font-extrabold leading-[1.05] [font-stretch:108%] sm:text-5xl lg:text-6xl">
+              Ici, on ne regarde pas les machines tourner. <span className="text-highlight">On les fait tourner.</span>
+            </p>
+          </Reveal>
+          <ul className="mt-10 grid max-w-4xl gap-px overflow-hidden rounded-2xl border border-ink-foreground/15 bg-ink-foreground/15 sm:grid-cols-3">
+            {[
+              { k: "Jusqu’à 80 jours", v: "de formation en entreprise chaque année" },
+              { k: "Commande numérique", v: "des machines de production pour les travaux pratiques" },
+              { k: "Formateurs", v: "issus de l’industrie, coachs et tuteurs" },
+            ].map((x, i) => (
+              <Reveal as="li" key={x.k} delay={i * 110} className="bg-ink/80 p-5 backdrop-blur">
+                <p className="font-display text-xl font-extrabold text-highlight">{x.k}</p>
+                <p className="mt-1 text-sm text-ink-foreground/80">{x.v}</p>
+              </Reveal>
+            ))}
+          </ul>
+        </div>
+      </section>
+
       {/* ── Formations ────────────────────────────────────────────── */}
       <section id="formations" className="blueprint-light border-y bg-muted/40 py-20">
         <div className="container">
           <div className="flex flex-wrap items-end justify-between gap-6">
-            <SectionTitle eyebrow="Nos formations" title="Sciences de l’ingénieur, du BTS à la licence" text={FAMILIES.licence.text} />
+            <SectionTitle eyebrow="Nos formations" title={<>Du BTS à la licence : <span className="text-primary">{licences.length + bts.length} parcours,</span> un même atelier.</>} text={FAMILIES.licence.text} />
             <Button asChild variant="outline"><Link href="/formations">Toutes les formations <ArrowRight className="ml-1 h-4 w-4" /></Link></Button>
           </div>
           <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -215,22 +256,35 @@ export default async function HomePage() {
       </section>
 
       {/* ── Pédagogie ─────────────────────────────────────────────── */}
-      <section className="container py-20">
-        <SectionTitle center eyebrow="Notre pédagogie" title="On apprend le métier en le faisant"
-          text="Une université d’entreprises : la pratique, l’entreprise et l’accompagnement personnel sont au cœur de chaque parcours." />
-        <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <section className="container grid gap-12 py-20 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
+        <div className="self-start lg:sticky lg:top-28">
+          <SectionTitle eyebrow="Notre pédagogie" title={<>On apprend le métier <span className="text-primary">en le faisant.</span></>}
+            text="Une université d’entreprises : la pratique, l’entreprise et l’accompagnement personnel sont au cœur de chaque parcours." />
+          <Reveal from="left" className="relative mt-8 hidden aspect-[4/5] overflow-hidden rounded-[2rem] shadow-lift lg:block">
+            <div className="photo-zoom absolute inset-0"><Photo name="ipj-tableau-disjoncteurs" alt="Une armoire électrique en cours de câblage" sizes="36vw" /></div>
+            <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/25 to-transparent" />
+            <p className="absolute inset-x-6 bottom-6 font-display text-lg font-bold text-white">Le câblage, la mesure, le dépannage : chaque geste s’apprend en vrai.</p>
+          </Reveal>
+        </div>
+        <ol className="relative space-y-3 before:absolute before:bottom-6 before:left-[1.45rem] before:top-6 before:w-0.5 before:bg-gradient-to-b before:from-primary/50 before:via-highlight/50 before:to-primary/10">
           {PEDAGOGY.map((p, i) => {
             const Icon = PEDAGOGY_ICONS[i];
             return (
-              <Reveal as="li" key={p.title} delay={(i % 3) * 90} className="group relative overflow-hidden rounded-3xl border bg-card p-6 shadow-soft transition-all duration-300 hover:-translate-y-1 hover:shadow-lift">
-                <span aria-hidden className="absolute -right-6 -top-6 font-display text-8xl font-extrabold text-primary/[0.06] transition-transform duration-500 group-hover:scale-110">{String(i + 1).padStart(2, "0")}</span>
-                <span className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-primary to-primary/70 text-primary-foreground shadow-soft transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110"><Icon aria-hidden className="h-6 w-6" /></span>
-                <h3 className="mt-4 text-lg font-bold">{p.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{p.text}</p>
+              <Reveal as="li" key={p.title} delay={i * 70} from="right"
+                className="group relative flex gap-5 rounded-3xl p-3 transition-colors duration-300 hover:bg-card/80 sm:p-4">
+                <span className="relative z-10 grid h-12 w-12 shrink-0 place-items-center rounded-full bg-ink font-display text-lg font-extrabold text-highlight ring-4 ring-background transition-transform duration-300 group-hover:scale-110">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <span className="min-w-0 pt-1">
+                  <span className="flex items-center gap-2 font-display text-xl font-extrabold leading-snug">
+                    {p.title}<Icon aria-hidden className="h-5 w-5 shrink-0 text-primary opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                  </span>
+                  <span className="mt-1.5 block leading-relaxed text-muted-foreground">{p.text}</span>
+                </span>
               </Reveal>
             );
           })}
-        </ul>
+        </ol>
       </section>
 
       {/* ── Le mot du fondateur ───────────────────────────────────── */}
@@ -272,8 +326,8 @@ export default async function HomePage() {
       <section className="border-y bg-muted/40 py-20">
         <div className="container grid gap-12 lg:grid-cols-[0.9fr_1.1fr]">
           <div>
-            <SectionTitle eyebrow="Débouchés" title="Des métiers recherchés par l’industrie"
-              text="Maintenance, automatisme, électricité, mécanique, qualité et sécurité : nos diplômés interviennent là où les machines tournent." />
+            <SectionTitle eyebrow="Débouchés" title={<>Là où les machines tournent, <span className="text-primary">on a besoin de vous.</span></>}
+              text="Maintenance, automatisme, électricité, mécanique, qualité et sécurité : des métiers concrets, demandés dans l’industrie, l’énergie, les mines comme au port." />
             <ul className="mt-8 flex flex-wrap gap-2">
               {SECTORS.map((s) => <li key={s} className="rounded-full border bg-card px-3 py-1.5 text-sm font-semibold">{s}</li>)}
             </ul>

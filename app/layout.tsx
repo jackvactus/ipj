@@ -27,7 +27,6 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "fr_FR",
-    url: "/",
     siteName: "Institut Polytechnique Jameson",
     title: "IPJ | Institut Polytechnique Jameson",
     description: `${SITE.motto} — ${SITE.mottoFr}. BTS, licences professionnelles et certifications en sciences de l'ingénieur à Lomé.`,

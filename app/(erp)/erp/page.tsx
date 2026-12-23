@@ -47,7 +47,7 @@ function pilotView(d: Pilot) {
   const rates = recent.map((x) => Number(x.rate));
   const avgAttendance = recent.length ? recent.reduce((s, x) => s + Number(x.rate), 0) / recent.length : null;
   const kpis: Kpi[] = [
-    { label: "Étudiants inscrits", value: d.students.total, hint: `${d.students.girls} filles · ${d.students.boys} garçons`, href: "/erp/scolarite/eleves", icon: "students" },
+    { label: "Étudiants inscrits", value: d.students.total, hint: `${d.students.girls} étudiantes · ${d.students.boys} étudiants`, href: "/erp/scolarite/eleves", icon: "students" },
     { label: "Présence", value: avgAttendance == null ? null : Math.round(avgAttendance * 10) / 10, format: "pct", hint: "moyenne des derniers appels", href: "/erp/presences", tone: avgAttendance != null && avgAttendance < 90 ? "warn" : undefined, icon: "calendar", spark: rates, trend: trendOf(rates, 5) },
     { label: "Personnel", value: d.staff.total, hint: `dont ${d.staff.teachers} enseignants`, href: "/erp/rh/personnel", icon: "staff" },
   ];

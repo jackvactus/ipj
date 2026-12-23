@@ -4,20 +4,20 @@
 
 @layer base {
   :root {
-    /* Charte GNOSIS : le marine et le bleu roi du logo, l'or du livre et de l'étoile. */
-    --background: 220 33% 97%;
+    /* Charte IPJ : le bleu de l'emblème et l'or ; fond bleu acier clair, jamais blanc pur. */
+    --background: 212 36% 92.5%;
     --foreground: 218 60% 12%;
-    --card: 0 0% 100%;
+    --card: 210 45% 98.5%;
     --card-foreground: 218 60% 12%;
-    --popover: 0 0% 100%;
+    --popover: 210 45% 98.5%;
     --popover-foreground: 218 60% 12%;
     --primary: 214 88% 35%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 218 36% 93%;
+    --secondary: 214 34% 88%;
     --secondary-foreground: 218 60% 14%;
-    --muted: 218 30% 94%;
-    --muted-foreground: 218 16% 38%;
-    --accent: 214 80% 94%;
+    --muted: 213 32% 88.5%;
+    --muted-foreground: 218 20% 33%;
+    --accent: 213 75% 90%;
     --accent-foreground: 214 88% 26%;
     --destructive: 6 66% 44%;
     --destructive-foreground: 0 0% 100%;
@@ -27,8 +27,8 @@
     --success-foreground: 0 0% 100%;
     --warning: 36 92% 40%;
     --warning-foreground: 0 0% 100%;
-    --border: 218 28% 88%;
-    --input: 218 24% 82%;
+    --border: 214 26% 82%;
+    --input: 214 24% 76%;
     --ring: 214 88% 40%;
     --radius: 0.5rem;
     /* Encre : le marine profond du logo, pour la barre latérale et les grandes surfaces sombres. */
@@ -1471,3 +1471,68 @@ html[data-motion="false"] .spark-dot { animation: none; opacity: 1; }
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-10px); }
 }
+
+/* Fond clair de l'IPJ : bleu acier, avec deux halos fixes (bleu de l'emblème et or). */
+@layer base {
+  :root:not(.dark) body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(60rem 36rem at 105% -8%, hsl(var(--primary) / 0.13), transparent 62%),
+      radial-gradient(46rem 30rem at -12% 38%, hsl(var(--highlight) / 0.10), transparent 62%),
+      radial-gradient(50rem 32rem at 60% 110%, hsl(var(--primary) / 0.08), transparent 60%);
+  }
+}
+
+/* Accueil : trois photos en fondu enchaîné (21 s), chacune avec son lent zoom. Sans mouvement : la première seule. */
+.hero-slide { opacity: 0; animation: ipj-hero-slide 21s linear infinite; }
+.hero-slide:nth-child(1) { opacity: 1; animation-delay: -1s; }
+.hero-slide:nth-child(2) { animation-delay: 6s; }
+.hero-slide:nth-child(3) { animation-delay: 13s; }
+@keyframes ipj-hero-slide {
+  0% { opacity: 0; }
+  4% { opacity: 1; }
+  33% { opacity: 1; }
+  38% { opacity: 0; }
+  100% { opacity: 0; }
+}
+
+/* Grandes images : léger défilement en profondeur, là où le navigateur sait lier l'animation au défilement. */
+@supports (animation-timeline: view()) {
+  .parallax-media img {
+    animation: ipj-parallax linear both;
+    animation-timeline: view();
+  }
+}
+@keyframes ipj-parallax {
+  from { transform: translateY(-9%) scale(1.22); }
+  to { transform: translateY(9%) scale(1.22); }
+}
+
+/* Invitation à faire défiler, sous l'accueil. */
+.scroll-cue::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0.45rem;
+  width: 0.25rem;
+  height: 0.5rem;
+  margin-left: -0.125rem;
+  border-radius: 9999px;
+  background: currentColor;
+  animation: ipj-scroll-cue 1.8s ease-in-out infinite;
+}
+@keyframes ipj-scroll-cue {
+  0% { transform: translateY(0); opacity: 1; }
+  70% { transform: translateY(0.75rem); opacity: 0; }
+  100% { transform: translateY(0); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-slide:not(:first-child) { display: none; }
+  .parallax-media img { animation: none !important; transform: scale(1.05); }
+}
+html[data-motion="false"] .hero-slide:not(:first-child) { display: none; }

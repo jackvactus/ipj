@@ -49,11 +49,11 @@ export const MODULES: ErpModule[] = [
   { code: "paie", label: "Paie", icon: "payroll", group: "Gestion", caps: ["payroll.manage"], pages: [
     { slug: "", label: "Campagnes de paie" }, { slug: "bulletins", label: "Bulletins de paie" }, { slug: "rubriques", label: "Rubriques et taux" },
     { slug: "elements", label: "Primes et retenues" }, { slug: "avances", label: "Avances sur salaire" }] },
-  { code: "vie-scolaire", label: "Vie scolaire", icon: "discipline", group: "Vie de l'école", caps: ["discipline.manage"], pages: [
+  { code: "vie-scolaire", label: "Vie scolaire", icon: "discipline", group: "Vie étudiante", caps: ["discipline.manage"], pages: [
     { slug: "incidents", label: "Suivi du comportement" }, { slug: "convocations", label: "Convocations" }, { slug: "reclamations", label: "Réclamations" }] },
-  { code: "sante", label: "Infirmerie", icon: "health", group: "Vie de l'école", caps: ["health.access"], pages: [
+  { code: "sante", label: "Infirmerie", icon: "health", group: "Vie étudiante", caps: ["health.access"], pages: [
     { slug: "passages", label: "Passages" }, { slug: "dossiers", label: "Dossiers médicaux" }, { slug: "vaccinations", label: "Vaccinations" }, { slug: "certificats", label: "Certificats" }] },
-  { code: "bibliotheque", label: "Bibliothèque", icon: "library", group: "Vie de l'école", caps: ["library.manage"], pages: [
+  { code: "bibliotheque", label: "Bibliothèque", icon: "library", group: "Vie étudiante", caps: ["library.manage"], pages: [
     { slug: "prets", label: "Prêts et retours" }, { slug: "ouvrages", label: "Catalogue" }, { slug: "exemplaires", label: "Exemplaires" }, { slug: "reservations", label: "Réservations" }] },
   { code: "transport", label: "Transport", icon: "transport", group: "Services", caps: ["transport.manage"], pages: [
     { slug: "lignes", label: "Lignes" }, { slug: "arrets", label: "Arrêts" }, { slug: "affectations", label: "Étudiants transportés" }, { slug: "vehicules", label: "Véhicules" }, { slug: "journal", label: "Carnet de bord" }] },

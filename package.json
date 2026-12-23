@@ -17,6 +17,7 @@
     "db:upload-support": "tsx scripts/upload-support.ts",
     "db:migrate": "tsx scripts/migrate.ts",
     "db:create-admin": "tsx scripts/create-admin.ts",
+    "db:setup-ipj": "tsx scripts/setup-ipj.ts",
     "db:backup": "tsx scripts/backup.ts",
     "db:finalize": "npm run db:migrate && npm run db:seed -- --force",
     "brand:build": "node scripts/build-brand-assets.mjs",

@@ -16,7 +16,7 @@ export const ICONS: Record<ErpIcon, LucideIcon> = {
 };
 
 export const SECTION_ICONS: Record<string, LucideIcon> = {
-  "Scolarité": GraduationCap, "Gestion": Coins, "Vie de l'école": HeartPulse, "Services": Bus, "Relations": Megaphone, "Administration": Settings, "Famille": Home,
+  "Scolarité": GraduationCap, "Gestion": Coins, "Vie étudiante": HeartPulse, "Services": Bus, "Relations": Megaphone, "Administration": Settings, "Famille": Home,
 };
 
 export type ShellLink = { href: string; label: string; exact?: boolean };
