@@ -27,7 +27,8 @@ export default async function FormationsPage() {
         slot="atelier"
         photos={photos}
       >
-        <Button asChild variant="warm"><Link href="/connexion">Se connecter</Link></Button>
+        <Button asChild variant="warm"><Link href="/inscription">S’inscrire</Link></Button>
+        <Button asChild variant="outline-light"><Link href="/connexion">Se connecter</Link></Button>
         <Button asChild variant="outline-light"><Link href="/admissions">Conditions d’admission</Link></Button>
       </PageHero>
 

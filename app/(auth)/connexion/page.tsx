@@ -1,4 +1,4 @@
-import { Building2, KeyRound } from "lucide-react";
+import { KeyRound, UserPlus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LoginForm } from "@/components/auth/auth-forms";
@@ -13,7 +13,7 @@ export default async function LoginPage(props: { searchParams: Promise<{ next?: 
       <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-primary">Espace sécurisé</p>
       <h1 className="mt-2 font-display text-3xl font-extrabold [font-stretch:106%]">Connexion</h1>
       <p className="mb-6 mt-2 text-sm leading-relaxed text-muted-foreground">
-        Accédez à votre établissement : tableau de bord, classes, finances, suivi des enfants ou formation en ligne.
+        Votre espace IPJ : cours en ligne, emploi du temps, notes et documents pour les étudiants ; gestion de l’Institut pour l’équipe.
       </p>
       {searchParams.erreur === "lien" && (
         <Alert variant="destructive" className="mb-5">
@@ -26,15 +26,15 @@ export default async function LoginPage(props: { searchParams: Promise<{ next?: 
 
       <div className="mt-6 grid gap-2.5 sm:grid-cols-2">
         <Link
-          href="/demarrage?choix=ecole"
+          href="/inscription"
           className="flex items-center gap-2.5 rounded-xl border bg-card px-3.5 py-3 text-left transition-colors hover:border-primary/40 hover:bg-muted/40"
         >
           <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-accent text-accent-foreground">
-            <Building2 aria-hidden className="h-4 w-4" />
+            <UserPlus aria-hidden className="h-4 w-4" />
           </span>
           <span className="min-w-0">
-            <span className="block text-xs font-bold text-foreground">Créer une école</span>
-            <span className="block truncate text-[11px] text-muted-foreground">Essai 30 jours</span>
+            <span className="block text-xs font-bold text-foreground">S’inscrire</span>
+            <span className="block truncate text-[11px] text-muted-foreground">Compte étudiant</span>
           </span>
         </Link>
         <Link
@@ -46,7 +46,7 @@ export default async function LoginPage(props: { searchParams: Promise<{ next?: 
           </span>
           <span className="min-w-0">
             <span className="block text-xs font-bold text-foreground">Entrer un code</span>
-            <span className="block truncate text-[11px] text-muted-foreground">Staff ou parent</span>
+            <span className="block truncate text-[11px] text-muted-foreground">Personnel ou parent</span>
           </span>
         </Link>
       </div>

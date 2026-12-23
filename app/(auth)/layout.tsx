@@ -31,10 +31,10 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           </div>
 
           <div className="relative aspect-[16/9] max-w-md overflow-hidden rounded-2xl border border-white/10 shadow-lift">
-            <Photo name="classe-table" sizes="448px" />
+            <Photo name="ipj-robots-industriels" sizes="448px" />
             <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/20 to-transparent" />
             <p className="absolute bottom-3 left-4 right-4 text-xs font-medium text-white/90">
-              Multi-établissements · FCFA (XOF) · Tableaux de bord par rôle
+              Ateliers, cours en ligne et suivi personnel · Hédzranawoé, Lomé
             </p>
           </div>
 
@@ -58,7 +58,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             <Logo />
           </Link>
           <div className="flex items-center gap-3">
-            <Link href="/" className="text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground">
+            <Link href="/" className="hidden text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground sm:inline">
               Retour à l’accueil
             </Link>
             <ThemeToggle />

@@ -265,6 +265,34 @@ export const formationBySlug = (slug: string) => FORMATIONS.find((f) => f.slug =
 
 export const formationsOf = (family: FormationFamily) => FORMATIONS.filter((f) => f.family === family);
 
+// ─── Filières proposées à l'inscription ────────────────────────────────
+
+export type FiliereOption = { value: string; slug: string; level: string; duration: string };
+
+const filiereOption = (f: Formation, prefix: string): FiliereOption => ({
+  value: prefix ? `${prefix} ${f.short}` : f.short,
+  slug: f.slug,
+  level: f.level,
+  duration: f.duration,
+});
+
+/** Filières de l'inscription en ligne, par famille ; la valeur est enregistrée telle quelle dans le compte. */
+export const FILIERE_GROUPS: { label: string; options: FiliereOption[] }[] = [
+  { label: "Licences professionnelles · Bac + 3", options: formationsOf("licence").map((f) => filiereOption(f, "Licence")) },
+  { label: "BTS · Bac + 2", options: formationsOf("bts").map((f) => filiereOption(f, "BTS")) },
+  {
+    label: "Certifications et formation continue",
+    options: FORMATIONS.filter((f) => f.family === "certification" || f.family === "continue").map((f) => filiereOption(f, "")),
+  },
+];
+
+export const FILIERE_OPTIONS = FILIERE_GROUPS.flatMap((g) => g.options);
+
+/** Filière correspondant à une formation du site (lien « S'inscrire » d'une page formation). */
+export const filiereForSlug = (slug: string | undefined) => FILIERE_OPTIONS.find((o) => o.slug === slug)?.value ?? "";
+
+export const isIpjFiliere = (value: string) => FILIERE_OPTIONS.some((o) => o.value === value);
+
 // ─── Admission ─────────────────────────────────────────────────────────
 
 export const ADMISSION = {

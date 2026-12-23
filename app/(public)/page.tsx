@@ -437,8 +437,9 @@ export default async function HomePage() {
               ))}
             </ol>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Button asChild size="lg" variant="warm" className="shine"><Link href="/connexion">Se connecter <ArrowRight className="ml-1 h-5 w-5" /></Link></Button>
-              <Button asChild size="lg" variant="outline-light"><Link href="/admissions">Conditions d’admission</Link></Button>
+              <Button asChild size="lg" variant="warm" className="shine"><Link href="/inscription">S’inscrire <ArrowRight className="ml-1 h-5 w-5" /></Link></Button>
+              <Button asChild size="lg" variant="outline-light"><Link href="/connexion">Se connecter</Link></Button>
+              <Button asChild size="lg" variant="ghost" className="text-ink-foreground hover:bg-ink-foreground/10 hover:text-ink-foreground"><Link href="/admissions">Conditions d’admission</Link></Button>
             </div>
           </div>
           <Reveal from="right" className="rounded-3xl border border-ink-foreground/10 bg-ink-foreground/[0.06] p-6 backdrop-blur sm:p-8">

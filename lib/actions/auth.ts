@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getSiteSettings } from "@/lib/settings";
 import { filiereSchema } from "@/lib/filiere";
+import { isIpjFiliere } from "@/lib/ipj";
 import { requestOrigin } from "@/lib/origin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -47,44 +48,66 @@ export async function signIn(_: FormState, formData: FormData): Promise<FormStat
   redirect(safeNext(formData.get("next")));
 }
 
+/** Nom ou prénom : espaces superflus retirés ; lettres, espaces, tirets et apostrophes. */
+const nameSchema = (label: string) =>
+  z
+    .string({ error: `Indiquez votre ${label}.` })
+    .transform((v) => v.replace(/\s+/g, " ").trim())
+    .pipe(
+      z
+        .string()
+        .min(2, `Indiquez votre ${label}.`)
+        .max(60, `Votre ${label} est trop long.`)
+        .regex(/^[\p{L}][\p{L}\p{M} '’.-]*$/u, `Votre ${label} ne doit contenir que des lettres.`),
+    );
+
 export async function signUp(_: FormState, formData: FormData): Promise<FormState> {
   const values = {
-    fullName: String(formData.get("fullName") ?? ""),
+    lastName: String(formData.get("lastName") ?? ""),
+    firstName: String(formData.get("firstName") ?? ""),
     filiere: String(formData.get("filiere") ?? ""),
     email: String(formData.get("email") ?? ""),
   };
   const parsed = z
     .object({
-      fullName: z.string().trim().min(2, "Indiquez votre nom et votre prénom.").max(120),
-      filiere: filiereSchema,
+      lastName: nameSchema("nom"),
+      firstName: nameSchema("prénom"),
+      filiere: filiereSchema.refine(isIpjFiliere, "Choisissez votre filière dans la liste."),
       email: emailSchema,
       password: passwordSchema,
       consent: z.literal("on", { error: "Vous devez accepter la politique de confidentialité." }),
     })
     .safeParse({
-      fullName: formData.get("fullName"),
+      lastName: formData.get("lastName"),
+      firstName: formData.get("firstName"),
       filiere: formData.get("filiere"),
       email: formData.get("email"),
       password: formData.get("password"),
       consent: formData.get("consent"),
     });
   if (!parsed.success) return { error: parsed.error.issues[0].message, values };
+  // « Prénom(s) NOM », comme sur les documents officiels.
+  const fullName = `${parsed.data.firstName} ${parsed.data.lastName.toLocaleUpperCase("fr-FR")}`;
 
   if (!(await getSiteSettings()).registrations_open) {
-    return { error: "Les inscriptions sont fermées pour le moment. Contactez l'équipe de la formation.", values };
+    return { error: "Les inscriptions en ligne sont fermées pour le moment. Contactez l'accueil de l'Institut.", values };
   }
 
   const { data, error } = await (await createClient()).auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
-      data: { full_name: parsed.data.fullName, filiere: parsed.data.filiere },
+      data: { full_name: fullName, filiere: parsed.data.filiere },
       emailRedirectTo: `${await origin()}/auth/callback?next=/etudiant`,
     },
   });
   if (error) return { error: translate(error.message), values };
   if (data.session) redirect("/etudiant");
-  return { success: "Compte créé ! Cliquez sur le lien reçu par email pour l'activer, puis connectez-vous." };
+  // Adresse déjà inscrite : Supabase répond sans erreur mais sans identité, pour ne rien révéler.
+  if (data.user && !data.user.identities?.length) {
+    return { error: "Un compte existe déjà avec cette adresse email. Connectez-vous, ou utilisez « Mot de passe oublié ? ».", values };
+  }
+  return { success: "Compte créé ! Cliquez sur le lien reçu par email pour l'activer, puis connectez-vous.", values: { email: parsed.data.email } };
 }
 
 export async function requestPasswordReset(_: FormState, formData: FormData): Promise<FormState> {
