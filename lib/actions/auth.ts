@@ -4,12 +4,16 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getSiteSettings } from "@/lib/settings";
 import { filiereSchema } from "@/lib/filiere";
+import { NAME_PATTERN } from "@/lib/inscription";
 import { isIpjFiliere } from "@/lib/ipj";
 import { requestOrigin } from "@/lib/origin";
 import { createClient } from "@/lib/supabase/server";
 
-/** `values` restaure la saisie : React 19 vide le formulaire après chaque envoi. */
-export type FormState = { error?: string; success?: string; values?: Record<string, string> };
+/**
+ * `values` restaure la saisie : React 19 vide le formulaire après chaque envoi.
+ * `field` nomme le champ en cause, pour que le formulaire le désigne.
+ */
+export type FormState = { error?: string; field?: string; success?: string; values?: Record<string, string> };
 
 const emailSchema = z.string().trim().toLowerCase().email("Adresse email invalide.").max(200);
 const passwordSchema = z.string().min(8, "Le mot de passe doit contenir au moins 8 caractères.").max(72);
@@ -58,7 +62,7 @@ const nameSchema = (label: string) =>
         .string()
         .min(2, `Indiquez votre ${label}.`)
         .max(60, `Votre ${label} est trop long.`)
-        .regex(/^[\p{L}][\p{L}\p{M} '’.-]*$/u, `Votre ${label} ne doit contenir que des lettres.`),
+        .regex(NAME_PATTERN, `Votre ${label} ne doit contenir que des lettres.`),
     );
 
 export async function signUp(_: FormState, formData: FormData): Promise<FormState> {
@@ -85,7 +89,10 @@ export async function signUp(_: FormState, formData: FormData): Promise<FormStat
       password: formData.get("password"),
       consent: formData.get("consent"),
     });
-  if (!parsed.success) return { error: parsed.error.issues[0].message, values };
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0];
+    return { error: issue.message, field: String(issue.path[0] ?? ""), values };
+  }
   // « Prénom(s) NOM », comme sur les documents officiels.
   const fullName = `${parsed.data.firstName} ${parsed.data.lastName.toLocaleUpperCase("fr-FR")}`;
 
@@ -101,11 +108,15 @@ export async function signUp(_: FormState, formData: FormData): Promise<FormStat
       emailRedirectTo: `${await origin()}/auth/callback?next=/etudiant`,
     },
   });
-  if (error) return { error: translate(error.message), values };
+  if (error) {
+    const message = translate(error.message);
+    const field = message.startsWith("Un compte existe") ? "email" : message.startsWith("Ce mot de passe") ? "password" : undefined;
+    return { error: message, field, values };
+  }
   if (data.session) redirect("/etudiant");
   // Adresse déjà inscrite : Supabase répond sans erreur mais sans identité, pour ne rien révéler.
   if (data.user && !data.user.identities?.length) {
-    return { error: "Un compte existe déjà avec cette adresse email. Connectez-vous, ou utilisez « Mot de passe oublié ? ».", values };
+    return { error: "Un compte existe déjà avec cette adresse email. Connectez-vous, ou utilisez « Mot de passe oublié ? ».", field: "email", values };
   }
   return { success: "Compte créé ! Cliquez sur le lien reçu par email pour l'activer, puis connectez-vous.", values: { email: parsed.data.email } };
 }

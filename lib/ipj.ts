@@ -267,21 +267,44 @@ export const formationsOf = (family: FormationFamily) => FORMATIONS.filter((f) =
 
 // ─── Filières proposées à l'inscription ────────────────────────────────
 
-export type FiliereOption = { value: string; slug: string; level: string; duration: string };
+export type FiliereOption = { value: string; short: string; slug: string; level: string; duration: string; photo: PhotoKey };
 
 const filiereOption = (f: Formation, prefix: string): FiliereOption => ({
   value: prefix ? `${prefix} ${f.short}` : f.short,
+  short: f.short,
   slug: f.slug,
   level: f.level,
   duration: f.duration,
+  photo: f.photo,
 });
 
+export type FiliereGroup = {
+  id: string;
+  label: string;
+  /** Onglet du formulaire d'inscription, et sa version courte pour les petits écrans. */
+  tab: string;
+  tabShort: string;
+  hint: string;
+  options: FiliereOption[];
+};
+
 /** Filières de l'inscription en ligne, par famille ; la valeur est enregistrée telle quelle dans le compte. */
-export const FILIERE_GROUPS: { label: string; options: FiliereOption[] }[] = [
-  { label: "Licences professionnelles · Bac + 3", options: formationsOf("licence").map((f) => filiereOption(f, "Licence")) },
-  { label: "BTS · Bac + 2", options: formationsOf("bts").map((f) => filiereOption(f, "BTS")) },
+export const FILIERE_GROUPS: FiliereGroup[] = [
   {
+    id: "licences",
+    label: "Licences professionnelles · Bac + 3",
+    tab: "Licences",
+    tabShort: "Licences",
+    hint: "Bac + 3",
+    options: formationsOf("licence").map((f) => filiereOption(f, "Licence")),
+  },
+  { id: "bts", label: "BTS · Bac + 2", tab: "BTS", tabShort: "BTS", hint: "Bac + 2", options: formationsOf("bts").map((f) => filiereOption(f, "BTS")) },
+  {
+    id: "courtes",
     label: "Certifications et formation continue",
+    tab: "Certifications",
+    tabShort: "Certif.",
+    hint: "Courtes",
     options: FORMATIONS.filter((f) => f.family === "certification" || f.family === "continue").map((f) => filiereOption(f, "")),
   },
 ];

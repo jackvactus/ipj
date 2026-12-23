@@ -1536,3 +1536,60 @@ html[data-motion="false"] .spark-dot { animation: none; opacity: 1; }
   .parallax-media img { animation: none !important; transform: scale(1.05); }
 }
 html[data-motion="false"] .hero-slide:not(:first-child) { display: none; }
+
+/* Inscription : carte étudiant qui s'incline sous le pointeur, reflet et éclat de lumière. */
+.student-card {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+}
+.student-card::before,
+.student-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.student-card::before {
+  background: radial-gradient(circle at var(--gx, 25%) var(--gy, 0%), rgb(255 255 255 / 0.17), transparent 58%);
+}
+.student-card::after {
+  background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 0.13) 48%, transparent 58%);
+  transform: translateX(-120%);
+  animation: ipj-card-shine 7s ease-in-out 1.5s infinite;
+}
+@keyframes ipj-card-shine {
+  0%, 72% { transform: translateX(-120%); }
+  100% { transform: translateX(120%); }
+}
+
+/* Inscription réussie : coche tracée et éclats aux couleurs de l'Institut. */
+.success-check path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: ipj-draw 0.6s cubic-bezier(0.65, 0, 0.35, 1) 0.2s forwards;
+}
+@keyframes ipj-draw { to { stroke-dashoffset: 0; } }
+.success-burst > span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px;
+  border-radius: 2px;
+  opacity: 0;
+  animation: ipj-burst 1s cubic-bezier(0.22, 1, 0.36, 1) 0.35s both;
+}
+@keyframes ipj-burst {
+  0% { transform: rotate(var(--a)) translateY(0) scale(0.3); opacity: 0; }
+  25% { opacity: 1; }
+  100% { transform: rotate(var(--a)) translateY(-58px) scale(1) rotate(90deg); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .student-card { transform: none; }
+  .student-card::after { animation: none; }
+}
+html[data-motion="false"] .student-card { transform: none; }
+html[data-motion="false"] .student-card::after { animation: none; }

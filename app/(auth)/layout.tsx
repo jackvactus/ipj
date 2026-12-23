@@ -14,7 +14,7 @@ const PROMISES = [
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="grid min-h-dvh lg:grid-cols-[1.06fr_1fr]">
+    <div className="grid min-h-dvh grid-cols-1 lg:grid-cols-[1.06fr_1fr]">
       <aside className="ink-texture relative hidden flex-col justify-between overflow-hidden bg-ink p-12 text-ink-foreground lg:flex">
         <div aria-hidden className="pointer-events-none absolute -right-24 top-1/2 w-[34rem] -translate-y-1/2 opacity-[0.06]">
           <LogoMark tone="clair" className="h-auto w-full" />
@@ -52,7 +52,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <p className="relative text-xs text-ink-foreground/60">Institut Polytechnique Jameson · L’Université des Entreprises · Lomé</p>
         <Kente seed="connexion" height={8} className="absolute inset-x-0 bottom-0" />
       </aside>
-      <main id="contenu" className="flex flex-col bg-background">
+      <main id="contenu" className="flex min-w-0 flex-col bg-background">
         <div className="flex items-center justify-between p-4 sm:p-6">
           <Link href="/" className="text-base lg:invisible" aria-label="IPJ, accueil">
             <Logo />
