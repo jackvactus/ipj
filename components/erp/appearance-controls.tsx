@@ -183,7 +183,7 @@ export function AppearanceControls() {
       if (raw.theme === "light" || raw.theme === "dark" || raw.theme === "system") setTheme(raw.theme);
       toast.success("Préférences importées.");
     } catch {
-      toast.error("Ce fichier n’est pas un export d’apparence GNOSIS.");
+      toast.error("Ce fichier n’est pas un export d’apparence de la plateforme.");
     } finally {
       if (file.current) file.current.value = "";
     }
@@ -343,7 +343,7 @@ export function AppearanceControls() {
                 </span>
               </div>
               <div className="grid grid-cols-2 gap-2">
-                {[["Élèves", "1 248"], ["Présence", "96 %"]].map(([l, v]) => (
+                {[["Étudiants", "1 248"], ["Présence", "96 %"]].map(([l, v]) => (
                   <div key={l} className="relative overflow-hidden rounded-lg border bg-card p-3"><span className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-primary to-primary/10" /><p className="text-[11px] text-muted-foreground">{l}</p><p className="font-display text-lg font-extrabold">{v}</p></div>
                 ))}
               </div>

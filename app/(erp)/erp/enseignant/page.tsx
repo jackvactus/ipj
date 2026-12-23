@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ErpHeader, KpiBand, Panel, RowList } from "@/components/erp/ui";
+import { OnlineCoursesPanel } from "@/components/online-courses";
 import { requireErp } from "@/lib/erp/context";
 import { longDay } from "@/lib/erp/format";
 import { createClient } from "@/lib/supabase/server";
@@ -59,7 +60,7 @@ export default async function TeacherDayPage() {
         items={[
           { label: "Cours aujourd’hui", value: todayCourses.length, hint: DAYS[todayIso] },
           { label: "Heures / semaine", value: d.courses.length, hint: "sur l’année en cours" },
-          { label: "Classes confiées", value: d.classes.length, hint: `${d.classes.reduce((s, c) => s + Number(c.count), 0)} élèves au total` },
+          { label: "Classes confiées", value: d.classes.length, hint: `${d.classes.reduce((s, c) => s + Number(c.count), 0)} étudiants au total` },
           { label: "Évaluations ouvertes", value: d.open_items.length, hint: "notes en cours de saisie", tone: d.open_items.length > 0 ? "accent" : undefined },
         ]}
       />
@@ -97,7 +98,7 @@ export default async function TeacherDayPage() {
             empty="Aucune affectation d’enseignement pour l’année en cours."
             rows={d.classes.map((c) => ({
               title: `${c.name} — ${c.subject}`,
-              sub: `${c.count} élève(s) inscrits`,
+              sub: `${c.count} étudiant(s) inscrits`,
               href: `/erp/presences/appel?classe=${c.id}&matiere=${c.subject_id}`,
               value: "Appel",
             }))}
@@ -114,6 +115,8 @@ export default async function TeacherDayPage() {
           />
         </Panel>
       </div>
+
+      <OnlineCoursesPanel description="Les cours en ligne du tronc commun : à recommander à vos étudiants, ou à projeter en classe. Chaque cours s'ouvre dans un nouvel onglet." />
     </div>
   );
 }

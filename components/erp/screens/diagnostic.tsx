@@ -104,7 +104,7 @@ export async function DiagnosticScreen() {
   return (
     <>
       <ErpHeader eyebrow="Administration · Santé" title="Diagnostic du système"
-        description="GNOSIS vérifie en direct la base, les migrations, le stockage, les sauvegardes et la configuration, et indique quoi faire pour chaque point bloquant."
+        description="La plateforme vérifie en direct la base, les migrations, le stockage, les sauvegardes et la configuration, et indique quoi faire pour chaque point bloquant."
         actions={<Link href="/erp/parametres/diagnostic" className="inline-flex h-10 items-center gap-2 rounded-xl border bg-background px-4 text-sm font-bold transition-colors hover:border-primary/40"><ServerCog className="h-4 w-4" aria-hidden />Relancer le diagnostic</Link>} />
 
       <div className="mb-6 grid gap-4 md:grid-cols-[minmax(0,1.3fr)_repeat(3,minmax(0,1fr))]">

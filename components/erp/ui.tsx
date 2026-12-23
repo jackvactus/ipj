@@ -66,7 +66,7 @@ function kpiIcon(k: Kpi) {
   if (k.tone === "bad") return AlertTriangle;
   if (k.format === "xof" || /encaiss|factur|paie|caisse|dépens|solde|montant/.test(l)) return Wallet;
   if (k.format === "pct" || /taux|présence|recouvrement/.test(l)) return Activity;
-  if (/élève|inscrit|candidat/.test(l)) return GraduationCap;
+  if (/étudiant|inscrit|candidat/.test(l)) return GraduationCap;
   if (/personnel|enseignant|agent|employ/.test(l)) return Users;
   if (/livre|prêt|biblioth/.test(l)) return BookOpen;
   if (/absen|appel|jour|congé|rendez/.test(l)) return CalendarCheck;

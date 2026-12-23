@@ -18,7 +18,7 @@ export default function OfflinePage() {
         </span>
         <h1 className="mt-4 font-display text-3xl font-extrabold [font-stretch:108%]">Pas de connexion</h1>
         <p className="mt-3 text-ink-foreground/80">
-          GNOSIS n’arrive pas à joindre le serveur. Vérifiez le Wi-Fi ou les données mobiles : la page se recharge
+          L’espace IPJ n’arrive pas à joindre le serveur. Vérifiez le Wi-Fi ou les données mobiles : la page se recharge
           d’elle-même dès que le réseau revient.
         </p>
         <RetryButton />

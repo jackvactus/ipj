@@ -266,7 +266,7 @@ export function Classes3D({ classes, className }: { classes: ClassBlock[]; class
       {hover && (
         <div className="pointer-events-none absolute z-10 rounded-md border bg-popover px-3 py-2 text-sm shadow-lift" style={{ left: Math.min(hover.x + 14, 9999), top: hover.y + 14 }}>
           <p className="font-bold">{hover.c.name}</p>
-          <p className="tabular-nums text-muted-foreground">{hover.c.count} élèves sur {hover.c.capacity}</p>
+          <p className="tabular-nums text-muted-foreground">{hover.c.count} étudiants sur {hover.c.capacity}</p>
           <p className="tabular-nums text-muted-foreground">Présence : {hover.c.attendance == null ? "pas d'appel" : `${hover.c.attendance} %`}</p>
           {hover.c.average != null && <p className="tabular-nums text-muted-foreground">Moyenne : {hover.c.average.toLocaleString("fr-FR")}</p>}
         </div>

@@ -40,7 +40,7 @@ export function EnrollStudentForm({ classes }: { classes: { id: string; name: st
         start(async () => {
           const r = await callRpc("enroll_student", { p_class: classId, p: payload }, "/erp/scolarite");
           if (!r.ok) { toast.error(r.message); return; }
-          toast.success("Élève inscrit avec succès.");
+          toast.success("Étudiant inscrit avec succès.");
           router.push(r.data ? `/erp/eleves/${r.data}` : "/erp/scolarite/eleves");
         });
       }}
@@ -116,7 +116,7 @@ export function EnrollStudentForm({ classes }: { classes: { id: string; name: st
 
       <div className="flex justify-end gap-2">
         <Button type="button" variant="outline" onClick={() => router.back()}>Annuler</Button>
-        <Button type="submit" disabled={pending}>{pending ? "Inscription…" : "Inscrire l’élève"}</Button>
+        <Button type="submit" disabled={pending}>{pending ? "Inscription…" : "Inscrire l’étudiant"}</Button>
       </div>
     </form>
   );
@@ -374,7 +374,7 @@ export function GradebookEditor({
         <table className="w-full text-sm">
           <thead className="border-b bg-muted/40 text-left text-xs uppercase text-muted-foreground">
             <tr>
-              <th className="px-4 py-2.5">Élève</th>
+              <th className="px-4 py-2.5">Étudiant</th>
               <th className="px-4 py-2.5 w-28">Note</th>
               <th className="px-4 py-2.5 w-28">Code</th>
               <th className="px-4 py-2.5">Appréciation</th>

@@ -3,7 +3,7 @@ import { getProfile } from "@/lib/auth";
 import { getErpContext } from "@/lib/erp/context";
 
 /**
- * Peut modifier le site vitrine : l'administrateur de la plateforme GNOSIS
+ * Peut modifier le site vitrine : l'administrateur de la plateforme IPJ
  * (platform_admins) ou le profil « admin ». Même règle que la fonction SQL
  * can_edit_site(), qui protège réellement les données.
  */
@@ -18,4 +18,4 @@ export async function canEditSite(): Promise<boolean> {
   }
 }
 
-export const SITE_DENIED = "Réservé à l’administrateur de la plateforme GNOSIS.";
+export const SITE_DENIED = "Réservé à l’administrateur de la plateforme IPJ.";

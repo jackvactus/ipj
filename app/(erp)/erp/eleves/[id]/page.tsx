@@ -7,7 +7,7 @@ import { requireErp } from "@/lib/erp/context";
 import { day, xof } from "@/lib/erp/format";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Dossier élève 360°" };
+export const metadata: Metadata = { title: "Dossier étudiant 360°" };
 
 export default async function Student360Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -77,7 +77,7 @@ export default async function Student360Page({ params }: { params: Promise<{ id:
   return (
     <div className="space-y-6">
       <ErpHeader
-        eyebrow={`Dossier élève · ${student.matricule}`}
+        eyebrow={`Dossier étudiant · ${student.matricule}`}
         title={student.full_name}
         description={[className, person?.birth_date ? `Né(e) le ${day(person.birth_date)}` : null, student.previous_school ? `Provenance : ${student.previous_school}` : null].filter(Boolean).join(" · ")}
         actions={

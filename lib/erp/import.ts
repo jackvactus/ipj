@@ -48,8 +48,8 @@ const PERSON: ImportField[] = [
 ];
 
 const STUDENTS: ImportTarget = {
-  key: "eleves", label: "Élèves (avec inscription en classe)", group: "Scolarité", cap: ["students.manage"],
-  description: "Crée la fiche de l'élève, l'inscrit dans sa classe pour l'année en cours et rattache son responsable légal.",
+  key: "eleves", label: "Étudiants (avec inscription en classe)", group: "Scolarité", cap: ["students.manage"],
+  description: "Crée la fiche de l'étudiant, l'inscrit dans sa classe pour l'année en cours et rattache son responsable légal.",
   fields: [
     ...PERSON,
     { name: "class", label: "Classe", type: "text", required: true, ref: "classes", synonyms: ["classe", "class", "salle de classe", "niveau classe"] },

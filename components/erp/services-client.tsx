@@ -79,7 +79,7 @@ export function LendCopyForm({
       className="grid gap-3 rounded-lg border bg-card p-4 sm:grid-cols-[1fr_1fr_160px_auto] sm:items-end"
       onSubmit={(e) => {
         e.preventDefault();
-        if (!copyId || !studentId) { toast.error("Choisissez un exemplaire et un élève."); return; }
+        if (!copyId || !studentId) { toast.error("Choisissez un exemplaire et un étudiant."); return; }
         start(async () => {
           const r = await callRpc("lend_copy", { p_copy: copyId, p_student: studentId, p_staff: null, p_due: due }, "/erp/bibliotheque");
           if (!r.ok) { toast.error(r.message); return; }
@@ -97,7 +97,7 @@ export function LendCopyForm({
         </select>
       </div>
       <div className="space-y-1">
-        <label className="text-xs font-semibold text-muted-foreground">Élève emprunteur</label>
+        <label className="text-xs font-semibold text-muted-foreground">Étudiant emprunteur</label>
         <select value={studentId} onChange={(e) => setStudentId(e.target.value)} className={fieldClass} required>
           <option value="">Choisir…</option>
           {students.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}

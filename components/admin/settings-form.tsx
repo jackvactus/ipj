@@ -76,7 +76,7 @@ export function SettingsForm({ settings }: { settings: SiteSettings }) {
       <Section title="Logo du site" description="Le logo apparaît dans l’en-tête et le pied de page du site public. PNG, JPG ou WebP — 5 Mo maximum.">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
           <div className="grid min-h-28 w-full max-w-[19rem] place-items-center rounded-xl border bg-white p-4">
-            {logo ? <Image src={logo} alt="Aperçu du logo du site" width={320} height={96} unoptimized className="max-h-20 w-auto max-w-full object-contain" /> : <div className="flex items-center gap-2 text-sm text-muted-foreground"><ImagePlus aria-hidden className="h-5 w-5" /> Logo GNOSIS par défaut</div>}
+            {logo ? <Image src={logo} alt="Aperçu du logo du site" width={320} height={96} unoptimized className="max-h-20 w-auto max-w-full object-contain" /> : <div className="flex items-center gap-2 text-sm text-muted-foreground"><ImagePlus aria-hidden className="h-5 w-5" /> Logo IPJ par défaut</div>}
           </div>
           <div className="flex flex-wrap gap-2">
             <label className="inline-flex h-10 cursor-pointer items-center justify-center rounded-xl border border-input bg-card px-4 text-sm font-bold transition-colors hover:border-primary/40 hover:bg-accent">

@@ -55,11 +55,11 @@ export async function establishmentSql(supabase: SupabaseClient, est: { id: stri
   const tables = insertionOrder(Object.keys(SCHEMA).filter((t) => !SECRET_TABLES.has(t)));
   const out: string[] = [
     "-- ═══════════════════════════════════════════════════════════════════",
-    `-- GNOSIS · sauvegarde de l'établissement ${est.name} (${est.code})`,
+    `-- IPJ · sauvegarde de l'établissement ${est.name} (${est.code})`,
     `-- Créée le ${new Date().toLocaleString("fr-FR", { timeZone: "Africa/Lome" })} par ${author}`,
     "-- Contenu : toutes les tables de l'établissement visibles par ce compte.",
     `-- Exclu volontairement (secrets) : ${[...SECRET_TABLES].join(", ")}.`,
-    "-- Restauration : psql \"$DATABASE_URL\" -f ce-fichier.sql (base GNOSIS migrée).",
+    "-- Restauration : psql \"$DATABASE_URL\" -f ce-fichier.sql (base de la plateforme migrée).",
     "-- ═══════════════════════════════════════════════════════════════════",
     "",
     "BEGIN;",

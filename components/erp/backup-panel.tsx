@@ -66,7 +66,7 @@ export function BackupPanel({ estCode, canEstablishment, canFull, full, history 
         <section className="rounded-xl border bg-card p-5 shadow-soft">
           <span className="grid h-11 w-11 place-items-center rounded-xl bg-primary/10 text-primary"><Download className="h-5 w-5" /></span>
           <h2 className="mt-4 text-lg font-bold">Données de l’établissement</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Élèves, classes, notes, présences, finances, personnel… de <strong>{estCode}</strong>, en instructions SQL rejouables. Les secrets (clés d’API, passerelles de paiement, webhooks) sont exclus.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Étudiants, classes, notes, présences, finances, personnel… de <strong>{estCode}</strong>, en instructions SQL rejouables. Les secrets (clés d’API, passerelles de paiement, webhooks) sont exclus.</p>
           <div className="mt-4 flex flex-wrap gap-2">{button("etablissement", "sql", "Télécharger le .sql", !canEstablishment)}</div>
           {!canEstablishment && <p className="mt-2 text-xs text-warning">Droit « Établissement et modules » requis.</p>}
         </section>

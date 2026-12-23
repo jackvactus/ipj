@@ -329,7 +329,7 @@ export function ShortcutsDialog({ open, onOpenChange }: { open: boolean; onOpenC
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg">
         <DialogTitle className="flex items-center gap-2"><Keyboard className="h-5 w-5 text-primary" /> Raccourcis clavier</DialogTitle>
-        <DialogDescription>Ils fonctionnent partout dans GNOSIS, sauf pendant une saisie dans un champ.</DialogDescription>
+        <DialogDescription>Ils fonctionnent partout dans la plateforme, sauf pendant une saisie dans un champ.</DialogDescription>
         <ul className="mt-2 grid gap-x-6 gap-y-2 sm:grid-cols-2">
           {SHORTCUTS.map((s) => (
             <li key={s.label} className="flex items-center justify-between gap-3 border-b border-dashed py-1.5 text-sm">
@@ -373,7 +373,7 @@ export function RouteProgress() {
   return (
     <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-[3px]">
       <div className={cn("h-full bg-gradient-to-r from-primary via-highlight to-primary shadow-[0_0_10px_hsl(var(--primary))] transition-[width,opacity] ease-out",
-        state === "loading" ? "w-[82%] duration-[2500ms]" : "w-full opacity-0 duration-300")} />
+        state === "loading" ? "w-[82%] [transition-duration:2500ms]" : "w-full opacity-0 duration-300")} />
     </div>
   );
 }

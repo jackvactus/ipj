@@ -137,10 +137,10 @@ function StudentSelect({ students, value, onChange, optional, id }: { students: 
       <div className="grid gap-2 sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]">
         <div className="relative">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Nom, matricule ou classe" aria-label="Rechercher un élève" className={cn(fieldClass, "pl-9")} />
+          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Nom, matricule ou classe" aria-label="Rechercher un étudiant" className={cn(fieldClass, "pl-9")} />
         </div>
-        <select id={id} value={value} onChange={(e) => onChange(e.target.value)} aria-label="Élève" required={!optional} className={fieldClass}>
-          <option value="">{optional ? "Aucun élève (prospect, autre client)" : `Choisir parmi ${shown.length} élève${shown.length > 1 ? "s" : ""}…`}</option>
+        <select id={id} value={value} onChange={(e) => onChange(e.target.value)} aria-label="Étudiant" required={!optional} className={fieldClass}>
+          <option value="">{optional ? "Aucun étudiant (prospect, autre client)" : `Choisir parmi ${shown.length} étudiant${shown.length > 1 ? "s" : ""}…`}</option>
           {value && !shown.some((s) => s.id === value) && picked && <option value={picked.id}>{picked.name}</option>}
           {shown.map((s) => <option key={s.id} value={s.id}>{s.name}{s.matricule ? ` — ${s.matricule}` : ""}{s.className ? ` · ${s.className}` : ""}</option>)}
         </select>
@@ -196,8 +196,8 @@ export function QuoteForm({ estId, students, fees, validityDays, initial }: { es
 
   return (
     <form onSubmit={submit} onChange={() => setDirty(true)} className="rounded-2xl border bg-card p-5 shadow-soft sm:p-6">
-      <FormSection title="Destinataire" icon={<UserRound />} description="Rattachez un élève pour pouvoir facturer le devis ; laissez vide pour un prospect ou un organisme.">
-        <FormField label="Élève concerné" span={12}><StudentSelect students={students} value={student} onChange={(v) => { setStudent(v); setDirty(true); }} optional /></FormField>
+      <FormSection title="Destinataire" icon={<UserRound />} description="Rattachez un étudiant pour pouvoir facturer le devis ; laissez vide pour un prospect ou un organisme.">
+        <FormField label="Étudiant concerné" span={12}><StudentSelect students={students} value={student} onChange={(v) => { setStudent(v); setDirty(true); }} optional /></FormField>
         <FormField label="Nom du destinataire" htmlFor="q-name" span={6} hint={picked ? `Vide : « ${picked.name} ».` : "Famille, entreprise ou organisme."}>
           <input id="q-name" value={client.name} maxLength={160} onChange={(e) => setClient({ ...client, name: e.target.value })} placeholder={picked?.name ?? "M. et Mme …"} className={fieldClass} />
         </FormField>
@@ -246,7 +246,7 @@ export function QuoteActions({ id, status, hasStudent, canEdit }: { id: string; 
       {(status === "draft" || status === "sent") && <Button variant="outline" size="sm" disabled={pending} onClick={() => set("refused", "Devis refusé.")}><XCircle className="mr-1.5 h-4 w-4" />Refusé</Button>}
       {status === "refused" && <Button variant="outline" size="sm" disabled={pending} onClick={() => set("draft", "Devis rouvert.")}>Rouvrir</Button>}
       {status !== "refused" && (
-        <Button size="sm" variant="secondary" disabled={pending} onClick={() => (hasStudent ? setConvert(true) : toast.error("Rattachez d’abord le devis à un élève (Modifier)."))}>
+        <Button size="sm" variant="secondary" disabled={pending} onClick={() => (hasStudent ? setConvert(true) : toast.error("Rattachez d’abord le devis à un étudiant (Modifier)."))}>
           <FilePlus2 className="mr-1.5 h-4 w-4" />Facturer
         </Button>
       )}
@@ -272,7 +272,7 @@ export function InvoiceForm({ students, fees, initialStudent }: { students: Stud
   const [pending, start] = useTransition();
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!student) { toast.error("Choisissez l’élève à facturer."); return; }
+    if (!student) { toast.error("Choisissez l’étudiant à facturer."); return; }
     const payload = linesPayload(lines);
     if ("error" in payload) { toast.error(payload.error); return; }
     start(async () => {
@@ -285,8 +285,8 @@ export function InvoiceForm({ students, fees, initialStudent }: { students: Stud
   };
   return (
     <form onSubmit={submit} onChange={() => setDirty(true)} className="rounded-2xl border bg-card p-5 shadow-soft sm:p-6">
-      <FormSection title="Élève facturé" icon={<UserRound />} description="La facture apparaît dans l’espace famille et sur le relevé de compte de l’élève.">
-        <FormField label="Élève" required span={12}><StudentSelect students={students} value={student} onChange={(v) => { setStudent(v); setDirty(true); }} /></FormField>
+      <FormSection title="Étudiant facturé" icon={<UserRound />} description="La facture apparaît dans l’espace famille et sur le relevé de compte de l’étudiant.">
+        <FormField label="Étudiant" required span={12}><StudentSelect students={students} value={student} onChange={(v) => { setStudent(v); setDirty(true); }} /></FormField>
       </FormSection>
       <FormSection title="Facture" icon={<FileText />} description="Numéro attribué automatiquement à la validation (FAC-année-n°).">
         <FormField label="Objet de la facture" htmlFor="i-label" required span={8}><input id="i-label" required minLength={2} maxLength={200} value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Frais annexes du 2e trimestre" className={fieldClass} /></FormField>
@@ -316,12 +316,12 @@ export function InvoiceActions({ id, student, balance, kind, canCollect, canCred
   return (
     <>
       {canCollect && balance > 0 && <Button asChild size="sm" variant="secondary"><Link href={`/erp/finances/encaisser?eleve=${student}`}><Wallet className="mr-1.5 h-4 w-4" />Encaisser</Link></Button>}
-      <Button asChild size="sm" variant="outline"><Link href={`/erp/finances/releves?eleve=${student}`}><Eye className="mr-1.5 h-4 w-4" />Relevé de l’élève</Link></Button>
+      <Button asChild size="sm" variant="outline"><Link href={`/erp/finances/releves?eleve=${student}`}><Eye className="mr-1.5 h-4 w-4" />Relevé de l’étudiant</Link></Button>
       {canCredit && balance > 0 && <Button size="sm" variant="outline" onClick={() => setOpen(true)}><Ban className="mr-1.5 h-4 w-4" />Émettre un avoir</Button>}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader><DialogTitle>Annuler le solde par un avoir</DialogTitle><DialogDescription>L’avoir porte sur le reste à payer ({xof(balance)}). Il est numéroté et comptabilisé ; la facture d’origine n’est jamais supprimée.</DialogDescription></DialogHeader>
-          <Field label="Motif (obligatoire)"><textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={3} minLength={5} maxLength={300} className={cn(fieldClass, "h-auto py-2")} placeholder="Erreur de tarif, départ de l’élève…" /></Field>
+          <Field label="Motif (obligatoire)"><textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={3} minLength={5} maxLength={300} className={cn(fieldClass, "h-auto py-2")} placeholder="Erreur de tarif, départ de l’étudiant…" /></Field>
           <DialogFooter><Button variant="outline" onClick={() => setOpen(false)}>Fermer</Button><Button variant="destructive" disabled={pending || reason.trim().length < 5} onClick={credit}>Émettre l’avoir</Button></DialogFooter>
         </DialogContent>
       </Dialog>

@@ -7,9 +7,9 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { Photo } from "@/components/ui/photo";
 
 const PROMISES = [
-  { icon: BadgeCheck, text: "Scolarité, notes, présences et finances au même endroit" },
-  { icon: LockKeyhole, text: "Chaque rôle ne voit que ce qui le concerne, tout est tracé" },
-  { icon: Smartphone, text: "Parents et élèves suivent tout depuis leur téléphone" },
+  { icon: BadgeCheck, text: "Emploi du temps, notes, présences et paiements au même endroit" },
+  { icon: LockKeyhole, text: "Chaque profil ne voit que ce qui le concerne, tout est tracé" },
+  { icon: Smartphone, text: "Étudiants et familles suivent tout depuis leur téléphone" },
 ];
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
@@ -19,14 +19,14 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <div aria-hidden className="pointer-events-none absolute -right-24 top-1/2 w-[34rem] -translate-y-1/2 opacity-[0.06]">
           <LogoMark tone="clair" className="h-auto w-full" />
         </div>
-        <Link href="/" className="relative inline-block w-fit text-xl transition-opacity hover:opacity-90" aria-label="GNOSIS, accueil">
+        <Link href="/" className="relative inline-block w-fit text-xl transition-opacity hover:opacity-90" aria-label="IPJ, accueil">
           <Logo tone="clair" />
         </Link>
         <div className="relative my-8 space-y-6">
           <div>
             <Motto tone="clair" />
             <p className="mt-4 max-w-lg font-display text-4xl font-extrabold leading-tight [font-stretch:110%]">
-              L’école tenue d’une seule main, de l’inscription au bulletin.
+              Votre espace IPJ : cours, notes, emploi du temps et documents au même endroit.
             </p>
           </div>
 
@@ -49,12 +49,12 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             ))}
           </ul>
         </div>
-        <p className="relative text-xs text-ink-foreground/60">GNOSIS · Smart School ERP · INOV AFRIK, Lomé</p>
+        <p className="relative text-xs text-ink-foreground/60">Institut Polytechnique Jameson · L’Université des Entreprises · Lomé</p>
         <Kente seed="connexion" height={8} className="absolute inset-x-0 bottom-0" />
       </aside>
       <main id="contenu" className="flex flex-col bg-background">
         <div className="flex items-center justify-between p-4 sm:p-6">
-          <Link href="/" className="text-base lg:invisible" aria-label="GNOSIS, accueil">
+          <Link href="/" className="text-base lg:invisible" aria-label="IPJ, accueil">
             <Logo />
           </Link>
           <div className="flex items-center gap-3">

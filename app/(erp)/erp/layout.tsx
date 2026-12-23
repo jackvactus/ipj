@@ -8,7 +8,7 @@ import { MODULES, ROLE_LABELS, moduleVisible, pageHref, pageVisible } from "@/li
 import { canEditSite } from "@/lib/site-access";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: { default: "Tableau de bord", template: "%s | GNOSIS" }, robots: { index: false } };
+export const metadata: Metadata = { title: { default: "Tableau de bord", template: "%s | IPJ" }, robots: { index: false } };
 
 /** Ce qui attend une décision, d'après les droits de la personne. Compté en parallèle, sans charger les lignes. */
 async function notices(estId: string, caps: string[]): Promise<ShellNotice[]> {
@@ -65,7 +65,7 @@ export default async function ErpLayout({ children }: { children: React.ReactNod
   }
   search.unshift({ label: "Tableau de bord", hint: "Accueil", href: staff ? "/erp" : "/erp/famille", kind: "page" });
 
-  const role = est.roles.map((r) => ROLE_LABELS[r] ?? r).join(", ") || (est.students.some((s) => s.self) ? "Élève" : "Parent");
+  const role = est.roles.map((r) => ROLE_LABELS[r] ?? r).join(", ") || (est.students.some((s) => s.self) ? "Étudiant" : "Parent");
   const list = staff ? await notices(est.id, est.caps).catch(() => []) : [];
 
   return (

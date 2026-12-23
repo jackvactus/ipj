@@ -17,7 +17,7 @@ export type Account = { person_id: string; name: string; email: string; active: 
 export type Candidate = { id: string; name: string; kind: "personnel" | "eleve" | "famille"; sub: string; email?: string | null; has: boolean };
 export type InvitationRow = { id: string; person_id: string; name: string; role: string | null; code_hint: string; expires_at: string; used_at: string | null; revoked_at: string | null; created_at: string };
 
-const KINDS = { personnel: "Personnel", eleve: "Élève", famille: "Famille" } as const;
+const KINDS = { personnel: "Personnel", eleve: "Étudiant", famille: "Famille" } as const;
 const norm = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
@@ -68,10 +68,10 @@ export function AccountsManager({ estName, accounts, invitations, candidates, ro
   const pendingInvites = invitations.filter((i) => !i.used_at && !i.revoked_at && new Date(i.expires_at) > new Date());
   const origin = typeof window !== "undefined" ? window.location.origin : "";
   const credentials = created && (created.existing
-    ? `Bonjour ${created.name}, votre accès GNOSIS pour ${estName} est ouvert. Connectez-vous sur ${origin}/connexion avec votre adresse ${created.email} et votre mot de passe habituel.`
-    : `Bonjour ${created.name}, votre compte GNOSIS pour ${estName} est prêt.\nAdresse : ${created.email}\nMot de passe provisoire : ${created.password}\nConnectez-vous sur ${origin}/connexion, puis changez ce mot de passe depuis « Mon profil ».`);
+    ? `Bonjour ${created.name}, votre accès à l’espace IPJ pour ${estName} est ouvert. Connectez-vous sur ${origin}/connexion avec votre adresse ${created.email} et votre mot de passe habituel.`
+    : `Bonjour ${created.name}, votre compte IPJ pour ${estName} est prêt.\nAdresse : ${created.email}\nMot de passe provisoire : ${created.password}\nConnectez-vous sur ${origin}/connexion, puis changez ce mot de passe depuis « Mon profil ».`);
   const choose = (c: Candidate) => { setPerson(c); setIssued(null); setCreated(null); setEmail(c.email ?? ""); setSecret(generatePassword()); };
-  const message = issued && `Bonjour ${issued.name}, voici votre code d'accès GNOSIS pour ${estName} : ${issued.code}\nOuvrez ${typeof window !== "undefined" ? window.location.origin : ""}/demarrage, choisissez « Rejoindre » (personnel) ou « Accès parent », puis saisissez ce code. Il est valable ${issued.days} jours et ne sert qu'une fois.`;
+  const message = issued && `Bonjour ${issued.name}, voici votre code d'accès à l’espace IPJ pour ${estName} : ${issued.code}\nOuvrez ${typeof window !== "undefined" ? window.location.origin : ""}/demarrage, choisissez « Rejoindre » (personnel) ou « Accès parent », puis saisissez ce code. Il est valable ${issued.days} jours et ne sert qu'une fois.`;
 
   const run = (name: string, args: Record<string, unknown>, ok: string, after?: (data: unknown) => void) => start(async () => {
     const res = await callRpc(name, args, "/erp/parametres");
@@ -91,10 +91,10 @@ export function AccountsManager({ estName, accounts, invitations, candidates, ro
             <div className="flex flex-wrap gap-2 border-b p-3">
               <div className="relative min-w-[200px] flex-1">
                 <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Nom, élève, poste…" aria-label="Chercher une personne" className={cn(fieldClass, "pl-9")} />
+                <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Nom, étudiant, poste…" aria-label="Chercher une personne" className={cn(fieldClass, "pl-9")} />
               </div>
               <select value={kind} onChange={(e) => setKind(e.target.value as typeof kind)} aria-label="Type de personne" className={cn(fieldClass, "w-auto")}>
-                <option value="tous">Tout le monde</option><option value="personnel">Personnel</option><option value="famille">Familles</option><option value="eleve">Élèves</option>
+                <option value="tous">Tout le monde</option><option value="personnel">Personnel</option><option value="famille">Familles</option><option value="eleve">Étudiants</option>
               </select>
             </div>
             <p className="px-4 pt-3 text-xs text-muted-foreground">Personnes de l’établissement qui n’ont pas encore de compte ({candidates.filter((c) => !c.has).length}).</p>
@@ -108,7 +108,7 @@ export function AccountsManager({ estName, accounts, invitations, candidates, ro
                   </button>
                 </li>
               ))}
-              {open.length === 0 && <li className="px-4 py-10 text-center text-sm text-muted-foreground">Personne ne correspond. Ajoutez d’abord la personne (fiche personnel, élève ou responsable).</li>}
+              {open.length === 0 && <li className="px-4 py-10 text-center text-sm text-muted-foreground">Personne ne correspond. Ajoutez d’abord la personne (fiche personnel, étudiant ou responsable).</li>}
             </ul>
             {canAddStaff && (
               <div className="border-t p-3">
@@ -125,7 +125,7 @@ export function AccountsManager({ estName, accounts, invitations, candidates, ro
               <div>
                 <p className="text-sm font-semibold text-success"><Check className="mr-1 inline h-4 w-4" />{created.existing ? `Accès ouvert pour ${created.name}` : `Compte créé pour ${created.name}`}</p>
                 {created.existing ? (
-                  <p className="mt-3 rounded-md bg-muted px-3 py-2 text-sm">L’adresse <strong>{created.email}</strong> avait déjà un compte GNOSIS : il a été rattaché à cette fiche. La personne se connecte avec son mot de passe habituel ; le mot de passe saisi n’a pas été appliqué.</p>
+                  <p className="mt-3 rounded-md bg-muted px-3 py-2 text-sm">L’adresse <strong>{created.email}</strong> avait déjà un compte IPJ : il a été rattaché à cette fiche. La personne se connecte avec son mot de passe habituel ; le mot de passe saisi n’a pas été appliqué.</p>
                 ) : (
                   <dl className="mt-3 space-y-2 rounded-md border-2 border-dashed border-primary/40 bg-primary/5 p-3 text-sm">
                     <div><dt className="text-xs font-semibold text-muted-foreground">Adresse</dt><dd className="select-all break-all font-mono">{created.email}</dd></div>
@@ -168,7 +168,7 @@ export function AccountsManager({ estName, accounts, invitations, candidates, ro
                     </select>
                   </label>
                 )}
-                {person.kind !== "personnel" && <p className="rounded-md bg-muted px-3 py-2 text-xs text-muted-foreground">{person.kind === "famille" ? "Le compte parent verra uniquement ses enfants : notes publiées, absences, factures, messages." : "Le compte élève verra son emploi du temps, ses notes publiées et ses absences."}</p>}
+                {person.kind !== "personnel" && <p className="rounded-md bg-muted px-3 py-2 text-xs text-muted-foreground">{person.kind === "famille" ? "Le compte parent verra uniquement ses enfants : notes publiées, absences, factures, messages." : "Le compte étudiant verra son emploi du temps, ses notes publiées et ses absences."}</p>}
                 {mode === "compte" ? (
                   <>
                     <label className="block text-sm font-semibold">Adresse e-mail
@@ -218,7 +218,7 @@ export function AccountsManager({ estName, accounts, invitations, candidates, ro
                 return (
                   <tr key={i.id}>
                     <td className="px-4 py-2.5 font-semibold">{i.name}</td>
-                    <td className="px-4 py-2.5">{i.role ? ROLE_LABELS[i.role] ?? roles.find((r) => r.code === i.role)?.label ?? i.role : "Famille / élève"}</td>
+                    <td className="px-4 py-2.5">{i.role ? ROLE_LABELS[i.role] ?? roles.find((r) => r.code === i.role)?.label ?? i.role : "Famille / étudiant"}</td>
                     <td className="px-4 py-2.5 font-mono text-xs">{i.code_hint}</td>
                     <td className="px-4 py-2.5 tabular-nums">{dayTime(i.expires_at)}</td>
                     <td className="px-4 py-2.5"><Status value={state} label={{ revoked: "Révoqué", used: "Utilisé", expired: "Expiré", pending: "En attente" }[state]} tone={{ revoked: "muted", used: "good", expired: "warn", pending: "info" }[state] as "info"} /></td>

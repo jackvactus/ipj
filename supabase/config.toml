@@ -1,0 +1,14 @@
+# Configuration Supabase CLI du projet IPJ (Institut Polytechnique Jameson).
+#
+# Mise en place de la base distante (projet llkkawnucdydxsuibkfy) :
+#   supabase login
+#   supabase link --project-ref llkkawnucdydxsuibkfy
+#   supabase db push            # applique supabase/migrations dans l'ordre
+# Ou, sans la CLI : renseigner DATABASE_URL dans .env.local puis npm run db:migrate.
+project_id = "ipj"
+
+[db]
+major_version = 17
+
+[auth]
+site_url = "http://localhost:3000"

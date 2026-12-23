@@ -48,7 +48,7 @@ export function CollectPaymentForm({
       className="max-w-4xl rounded-2xl border bg-card p-5 shadow-soft sm:p-6"
       onSubmit={(e) => {
         e.preventDefault();
-        if (!studentId) { toast.error("Choisissez l’élève."); return; }
+        if (!studentId) { toast.error("Choisissez l’étudiant."); return; }
         if (!Number.isInteger(num) || num <= 0) { toast.error("Saisissez un montant entier supérieur à zéro."); return; }
         if (needsRef && ref.trim().length < 3) { toast.error("La référence de l’opération est obligatoire hors espèces."); return; }
         const key = `pay-${studentId}-${num}-${Date.now()}`;
@@ -66,16 +66,16 @@ export function CollectPaymentForm({
         });
       }}
     >
-      <FormSection title="Élève" icon={<UserRound />} description="Le solde affiché comprend toutes les factures non soldées de l’élève.">
+      <FormSection title="Étudiant" icon={<UserRound />} description="Le solde affiché comprend toutes les factures non soldées de l’étudiant.">
         <FormField label="Rechercher" htmlFor="c-q" span={4}>
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
             <input id="c-q" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Nom ou matricule" className={cn(fieldClass, "pl-9")} />
           </div>
         </FormField>
-        <FormField label="Élève" htmlFor="c-student" required span={8}>
+        <FormField label="Étudiant" htmlFor="c-student" required span={8}>
           <select id="c-student" value={studentId} onChange={(e) => setStudentId(e.target.value)} required className={fieldClass}>
-            <option value="">Choisir un élève…</option>
+            <option value="">Choisir un étudiant…</option>
             {selected && !shown.some((s) => s.id === selected.id) && <option value={selected.id}>{selected.name}</option>}
             {shown.map((s) => <option key={s.id} value={s.id}>{s.name} ({s.matricule}){s.balance > 0 ? ` — dû : ${xof(s.balance)}` : " — à jour"}</option>)}
           </select>
@@ -105,7 +105,7 @@ export function CollectPaymentForm({
           </div>
         </FormField>
         <FormField label="Montant reçu" htmlFor="c-amount" required span={6}
-          hint={overpay ? `Le surplus de ${xof(num - (selected?.balance ?? 0))} restera en avance sur le compte de l’élève.` : undefined}>
+          hint={overpay ? `Le surplus de ${xof(num - (selected?.balance ?? 0))} restera en avance sur le compte de l’étudiant.` : undefined}>
           <AffixInput id="c-amount" inputMode="numeric" required value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="25 000" suffix="F CFA" className="text-base font-bold" />
         </FormField>
         <div className="flex items-end gap-2 sm:col-span-6">

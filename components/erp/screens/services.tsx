@@ -16,7 +16,7 @@ export async function ScanBadgeScreen() {
 
   return (
     <div className="space-y-6">
-      <ErpHeader eyebrow="Accès et sécurité" title="Contrôle des entrées" description="Scannez un badge élève, personnel ou visiteur pour enregistrer le passage." />
+      <ErpHeader eyebrow="Accès et sécurité" title="Contrôle des entrées" description="Scannez un badge étudiant, personnel ou visiteur pour enregistrer le passage." />
       <BadgeScanner estId={est.id} />
       <Panel title="Derniers passages enregistrés" flush>
         <RowList

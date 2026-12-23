@@ -1389,3 +1389,85 @@ html[data-motion="false"] .spark-dot { animation: none; opacity: 1; }
   .spark-draw { animation: none; stroke-dashoffset: 0; }
   .spark-dot { animation: none; opacity: 1; }
 }
+
+/* ─── Site vitrine de l'IPJ ──────────────────────────────────────────── */
+@layer components {
+  /* Bandeau qui défile sans fin : la liste est dupliquée, la moitié glisse. */
+  .marquee {
+    display: flex;
+    width: max-content;
+    animation: ipj-marquee 42s linear infinite;
+  }
+
+  .marquee:hover {
+    animation-play-state: paused;
+  }
+
+  /* Lent zoom des grandes photos (effet « Ken Burns »). */
+  .ken-burns img {
+    animation: ipj-ken-burns 24s ease-in-out infinite alternate;
+  }
+
+  /* L'engrenage de l'emblème tourne lentement. */
+  .gear-spin {
+    animation: ipj-gear 60s linear infinite;
+  }
+
+  .float-y {
+    animation: ipj-float 7s ease-in-out infinite;
+  }
+
+  /* Grille technique, comme une feuille de dessin industriel. */
+  .blueprint {
+    background-image:
+      linear-gradient(hsl(var(--ink-foreground) / 0.07) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(var(--ink-foreground) / 0.07) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  .blueprint-light {
+    background-image:
+      linear-gradient(hsl(var(--primary) / 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(var(--primary) / 0.06) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+
+  /* Photo dont l'ombre et le cadre se soulèvent au survol. */
+  .frame-lift {
+    @apply overflow-hidden rounded-3xl shadow-lift ring-1 ring-black/5 transition-transform duration-500 ease-out;
+  }
+
+  .frame-lift:hover {
+    transform: translateY(-4px) rotate(-0.4deg);
+  }
+
+  [data-reveal="left"].reveal:not([data-visible="true"]) {
+    transform: translateX(-28px);
+  }
+
+  [data-reveal="right"].reveal:not([data-visible="true"]) {
+    transform: translateX(28px);
+  }
+
+  [data-reveal="zoom"].reveal:not([data-visible="true"]) {
+    transform: scale(0.94);
+  }
+}
+
+@keyframes ipj-marquee {
+  to { transform: translateX(-50%); }
+}
+
+@keyframes ipj-ken-burns {
+  from { transform: scale(1.03); }
+  to { transform: scale(1.13) translate(-1.5%, -1%); }
+}
+
+@keyframes ipj-gear {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes ipj-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}

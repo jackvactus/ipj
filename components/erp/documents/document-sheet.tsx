@@ -127,7 +127,7 @@ export function DocumentSheet({
 
         <footer className="border-t border-slate-200 bg-slate-50 px-6 py-3 text-center text-[10px] leading-relaxed text-slate-500 sm:px-10">
           {head.footer ?? `${head.name}${head.legalId ? ` · NIF ${head.legalId}` : ""}${head.registrationId ? ` · ${head.registrationId}` : ""}`}
-          <span className="ml-1 text-slate-400">· Document généré par GNOSIS</span>
+          <span className="ml-1 text-slate-400">· Document généré par la plateforme IPJ</span>
         </footer>
       </article>
     </div>

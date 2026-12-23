@@ -16,7 +16,7 @@ type Cycle = { key: string; name: string; kind: string; on: boolean; registratio
 const CHOICES: { id: Choice; title: string; who: string; text: string; icon: typeof School }[] = [
   { id: "ecole", title: "Créer une école", who: "Fondateur · Direction", text: "Votre établissement est prêt en quelques minutes : classes, matières, frais et année scolaire.", icon: School },
   { id: "personnel", title: "Rejoindre", who: "Personnel", text: "Enseignant, secrétariat, comptabilité… saisissez le code remis par l'administration.", icon: UserRoundCheck },
-  { id: "parent", title: "Accès parent", who: "Familles · Élèves", text: "Suivez notes, absences, factures et messages avec le code donné par l'école.", icon: HeartHandshake },
+  { id: "parent", title: "Accès parent", who: "Familles · Étudiants", text: "Suivez notes, absences, factures et messages avec le code donné par l'école.", icon: HeartHandshake },
 ];
 
 const KINDS = [
@@ -70,7 +70,7 @@ function SchoolWizard({ logged, ownsTenant }: { logged: boolean; ownsTenant: boo
   const classes = cycles.filter((c) => c.on).reduce((n, c) => n + c.levels.reduce((m, l) => m + l.classes, 0), 0);
 
   if (ownsTenant) {
-    return <Alert>Vous avez déjà créé un établissement avec ce compte. Pour en ajouter un autre au même groupe, contactez INOV AFRIK.</Alert>;
+    return <Alert>Vous avez déjà créé un établissement avec ce compte. Pour en ajouter un autre au même groupe, contactez l’administrateur de la plateforme.</Alert>;
   }
 
   if (!logged) {
@@ -185,7 +185,7 @@ function SchoolWizard({ logged, ownsTenant }: { logged: boolean; ownsTenant: boo
               </li>
             ))}
           </ul>
-          <p className="flex items-start gap-2 text-sm text-muted-foreground"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" />GNOSIS crée aussi l’année scolaire, trois trimestres, les matières usuelles, les créneaux horaires et le plan comptable. Vous devenez administrateur.</p>
+          <p className="flex items-start gap-2 text-sm text-muted-foreground"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" />La plateforme crée aussi l’année scolaire, trois trimestres, les matières usuelles, les créneaux horaires et le plan comptable. Vous devenez administrateur.</p>
           {error && <Alert>{error}</Alert>}
           <div className="flex justify-between border-t pt-4">
             <Button variant="ghost" onClick={() => setStep(1)} disabled={pending}><ArrowLeft className="h-4 w-4" /> Retour</Button>
@@ -233,7 +233,7 @@ function CodeFlow({ logged, mode, initialCode }: { logged: boolean; mode: "perso
       </form>
     );
   }
-  const who = preview.kind === "staff" ? `comme ${preview.role ?? "membre du personnel"}` : preview.kind === "student" ? "comme élève" : preview.children.length ? `comme parent de ${preview.children.join(", ")}` : "comme parent";
+  const who = preview.kind === "staff" ? `comme ${preview.role ?? "membre du personnel"}` : preview.kind === "student" ? "comme étudiant" : preview.children.length ? `comme parent de ${preview.children.join(", ")}` : "comme parent";
   return (
     <div className="space-y-4">
       <div className="rounded-lg border-l-4 border-highlight bg-highlight/10 px-4 py-3">
@@ -247,7 +247,7 @@ function CodeFlow({ logged, mode, initialCode }: { logged: boolean; mode: "perso
           <label className="text-sm font-semibold sm:col-span-2">Votre adresse e-mail<input required type="email" autoComplete="email" value={account.email} onChange={(e) => setAccount({ ...account, email: e.target.value })} className={cn(fieldClass, "mt-1.5")} /></label>
           <label className="text-sm font-semibold">Choisissez un mot de passe<input required type="password" minLength={10} autoComplete="new-password" value={account.password} onChange={(e) => setAccount({ ...account, password: e.target.value })} className={cn(fieldClass, "mt-1.5")} /></label>
           <label className="text-sm font-semibold">Confirmez<input required type="password" minLength={10} autoComplete="new-password" value={account.confirm} onChange={(e) => setAccount({ ...account, confirm: e.target.value })} className={cn(fieldClass, "mt-1.5")} /></label>
-          <p className="text-xs text-muted-foreground sm:col-span-2">Déjà un compte GNOSIS ? <Link href={`/connexion?next=${encodeURIComponent(`/demarrage?choix=${mode}&code=${code}`)}`} className="font-semibold text-primary hover:underline">Connectez-vous</Link> puis revenez avec ce code.</p>
+          <p className="text-xs text-muted-foreground sm:col-span-2">Déjà un compte ? <Link href={`/connexion?next=${encodeURIComponent(`/demarrage?choix=${mode}&code=${code}`)}`} className="font-semibold text-primary hover:underline">Connectez-vous</Link> puis revenez avec ce code.</p>
         </div>
       )}
       {error && <Alert>{error}</Alert>}

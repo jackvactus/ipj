@@ -35,7 +35,7 @@ export async function EnrollStudentScreen() {
 
   return (
     <div className="space-y-6">
-      <ErpHeader eyebrow="Scolarité" title="Inscrire un élève" description="Crée la fiche personne, le dossier élève, le matricule automatique et l’inscription en classe." />
+      <ErpHeader eyebrow="Scolarité" title="Inscrire un étudiant" description="Crée la fiche personne, le dossier étudiant, le matricule automatique et l’inscription en classe." />
       <EnrollStudentForm classes={classes ?? []} />
     </div>
   );
@@ -76,7 +76,7 @@ export async function RollCallScreen({ searchParams }: { searchParams: Record<st
           const st = r.student_records as unknown as { full_name: string; matricule: string } | null;
           return {
             studentId: r.student_record_id,
-            name: st?.full_name ?? "Élève",
+            name: st?.full_name ?? "Étudiant",
             matricule: st?.matricule ?? "",
             mark: (r.mark === "absent" || r.mark === "late" ? r.mark : "present") as "present" | "absent" | "late",
             late: r.late_minutes ?? 0,
@@ -140,7 +140,7 @@ export async function GradebookScreen({ id }: { id: string }) {
       const g = byStudent.get(e.student_record_id);
       return {
         studentId: e.student_record_id,
-        name: st?.full_name ?? "Élève",
+        name: st?.full_name ?? "Étudiant",
         matricule: st?.matricule ?? "",
         value: g?.raw_value != null ? String(g.raw_value) : "",
         code: g?.code ?? "",

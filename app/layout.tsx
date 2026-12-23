@@ -16,25 +16,26 @@ const display = Archivo({ subsets: ["latin"], variable: "--font-display", displa
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
-  title: { default: "GNOSIS | Smart School ERP pour les écoles d'Afrique de l'Ouest", template: "%s | GNOSIS" },
+  title: { default: "IPJ | Institut Polytechnique Jameson, l'Université des Entreprises à Lomé", template: "%s | IPJ" },
   description:
-    "GNOSIS par INOV AFRIK : ERP scolaire multi-établissements (scolarité, présences, notes, bulletins, finances FCFA, RH, paie, portails parents et élèves) et plateforme de formation intégrée.",
-  applicationName: "GNOSIS",
+    "Institut Polytechnique Jameson (IPJ), Lomé : établissement privé d'enseignement supérieur agréé. BTS, licences professionnelles et certifications en génie mécanique, industriel, électrique, électronique et informatique industrielle. Former pour l'industrie.",
+  applicationName: "IPJ",
+  keywords: ["IPJ", "Institut Polytechnique Jameson", "Lomé", "Togo", "BTS", "licence professionnelle", "génie mécanique", "génie électrique", "électronique", "informatique industrielle", "maintenance industrielle", "automatisme", "QHSE"],
   // Application installée sur iPhone et iPad : plein écran, barre d'état fondue dans l'en-tête.
-  appleWebApp: { capable: true, title: "GNOSIS", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "IPJ", statusBarStyle: "default" },
   formatDetection: { telephone: false, email: false, address: false },
   openGraph: {
     type: "website",
     locale: "fr_FR",
     url: "/",
-    siteName: "GNOSIS",
-    title: "GNOSIS | Smart School ERP",
-    description: `${SITE.motto} — ${SITE.mottoFr}. L'ERP scolaire d'INOV AFRIK.`,
+    siteName: "Institut Polytechnique Jameson",
+    title: "IPJ | Institut Polytechnique Jameson",
+    description: `${SITE.motto} — ${SITE.mottoFr}. BTS, licences professionnelles et certifications en sciences de l'ingénieur à Lomé.`,
   },
   twitter: {
     card: "summary_large_image",
-    title: "GNOSIS | Smart School ERP",
-    description: `${SITE.motto} — ${SITE.mottoFr}. L'ERP scolaire d'INOV AFRIK.`,
+    title: "IPJ | Institut Polytechnique Jameson",
+    description: `${SITE.motto} — ${SITE.mottoFr}. BTS, licences professionnelles et certifications à Lomé.`,
   },
 };
 

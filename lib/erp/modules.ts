@@ -13,8 +13,8 @@ export type ErpModule = { code: string; label: string; icon: ErpIcon; caps: stri
 export const MODULES: ErpModule[] = [
   { code: "admissions", label: "Admissions", icon: "admissions", group: "Scolarité", caps: ["admissions.manage"], pages: [
     { slug: "", label: "Suivi des candidatures", hint: "Dossiers par étape" }, { slug: "candidatures", label: "Toutes les candidatures" }, { slug: "campagnes", label: "Campagnes" }] },
-  { code: "scolarite", label: "Élèves et classes", icon: "students", group: "Scolarité", caps: ["students.manage", "academic.structure"], pages: [
-    { slug: "eleves", label: "Élèves", caps: ["students.manage"] }, { slug: "classes", label: "Classes" }, { slug: "inscriptions", label: "Inscriptions", caps: ["students.manage"] },
+  { code: "scolarite", label: "Étudiants et classes", icon: "students", group: "Scolarité", caps: ["students.manage", "academic.structure"], pages: [
+    { slug: "eleves", label: "Étudiants", caps: ["students.manage"] }, { slug: "classes", label: "Classes" }, { slug: "inscriptions", label: "Inscriptions", caps: ["students.manage"] },
     { slug: "familles", label: "Responsables légaux", caps: ["students.manage"] }, { slug: "urgence", label: "Contacts d'urgence", caps: ["students.manage"] },
     { slug: "besoins", label: "Besoins particuliers", caps: ["students.manage"] },
     { slug: "matieres", label: "Matières", caps: ["academic.structure"] }, { slug: "filieres", label: "Filières", caps: ["academic.structure"] },
@@ -37,7 +37,7 @@ export const MODULES: ErpModule[] = [
   { code: "finances", label: "Finances", icon: "finance", group: "Gestion", caps: ["finance.collect", "finance.invoice", "finance.accounting", "finance.configure", "finance.refund"], pages: [
     { slug: "encaisser", label: "Encaisser", caps: ["finance.collect"] }, { slug: "caisse", label: "Caisse du jour", caps: ["finance.collect", "finance.accounting"] },
     { slug: "factures", label: "Factures", caps: ["finance.invoice", "finance.accounting", "finance.collect"] }, { slug: "devis", label: "Devis", caps: ["finance.invoice", "finance.accounting"], hint: "Propositions chiffrées, transformées en factures" }, { slug: "paiements", label: "Paiements", caps: ["finance.collect", "finance.accounting"] },
-    { slug: "relances", label: "Impayés et relances", caps: ["finance.invoice", "finance.accounting"] }, { slug: "releves", label: "Relevés de compte", caps: ["finance.invoice", "finance.collect", "finance.accounting"], hint: "Factures, règlements et solde d’un élève" }, { slug: "frais", label: "Types de frais", caps: ["finance.configure"] },
+    { slug: "relances", label: "Impayés et relances", caps: ["finance.invoice", "finance.accounting"] }, { slug: "releves", label: "Relevés de compte", caps: ["finance.invoice", "finance.collect", "finance.accounting"], hint: "Factures, règlements et solde d’un étudiant" }, { slug: "frais", label: "Types de frais", caps: ["finance.configure"] },
     { slug: "echeanciers", label: "Échéanciers", caps: ["finance.configure"] }, { slug: "tranches", label: "Tranches des échéanciers", caps: ["finance.configure"] },
     { slug: "bourses", label: "Bourses et remises", caps: ["finance.configure"] }, { slug: "depenses", label: "Dépenses", caps: ["finance.accounting"] },
     { slug: "budgets", label: "Budgets", caps: ["finance.accounting"] }, { slug: "balance", label: "Balance et journal", caps: ["finance.accounting"] }, { slug: "ecritures", label: "Écritures comptables", caps: ["finance.accounting"], hint: "Pièces comptables et opérations diverses" },
@@ -56,7 +56,7 @@ export const MODULES: ErpModule[] = [
   { code: "bibliotheque", label: "Bibliothèque", icon: "library", group: "Vie de l'école", caps: ["library.manage"], pages: [
     { slug: "prets", label: "Prêts et retours" }, { slug: "ouvrages", label: "Catalogue" }, { slug: "exemplaires", label: "Exemplaires" }, { slug: "reservations", label: "Réservations" }] },
   { code: "transport", label: "Transport", icon: "transport", group: "Services", caps: ["transport.manage"], pages: [
-    { slug: "lignes", label: "Lignes" }, { slug: "arrets", label: "Arrêts" }, { slug: "affectations", label: "Élèves transportés" }, { slug: "vehicules", label: "Véhicules" }, { slug: "journal", label: "Carnet de bord" }] },
+    { slug: "lignes", label: "Lignes" }, { slug: "arrets", label: "Arrêts" }, { slug: "affectations", label: "Étudiants transportés" }, { slug: "vehicules", label: "Véhicules" }, { slug: "journal", label: "Carnet de bord" }] },
   { code: "internat", label: "Internat", icon: "boarding", group: "Services", caps: ["boarding.manage"], pages: [
     { slug: "chambres", label: "Chambres" }, { slug: "lits", label: "Attribution des lits" }, { slug: "sorties", label: "Sorties" }] },
   { code: "cantine", label: "Cantine", icon: "canteen", group: "Services", caps: ["canteen.manage"], pages: [
@@ -74,7 +74,7 @@ export const MODULES: ErpModule[] = [
   { code: "evenements", label: "Événements et clubs", icon: "events", group: "Relations", caps: ["events.manage"], pages: [
     { slug: "evenements", label: "Événements" }, { slug: "inscriptions", label: "Inscriptions" }, { slug: "clubs", label: "Clubs" }, { slug: "membres", label: "Membres des clubs" }] },
   { code: "anciens", label: "Anciens et stages", icon: "alumni", group: "Relations", caps: ["alumni.manage"], pages: [
-    { slug: "anciens", label: "Anciens élèves" }, { slug: "entreprises", label: "Entreprises" }, { slug: "stages", label: "Stages" }, { slug: "offres", label: "Offres" }] },
+    { slug: "anciens", label: "Anciens étudiants" }, { slug: "entreprises", label: "Entreprises" }, { slug: "stages", label: "Stages" }, { slug: "offres", label: "Offres" }] },
   { code: "securite", label: "Accès et sécurité", icon: "security", group: "Relations", caps: ["access.manage"], pages: [
     { slug: "scan", label: "Contrôle des entrées" }, { slug: "visiteurs", label: "Visiteurs" }, { slug: "badges", label: "Badges" },
     { slug: "passages", label: "Journal des passages" }, { slug: "incidents", label: "Incidents" }] },
@@ -101,7 +101,7 @@ export const ACTIONS = [
 export const ROLE_LABELS: Record<string, string> = {
   admin: "Administrateur", director: "Direction", director_of_studies: "Directeur des études", secretary: "Secrétariat", teacher: "Enseignant",
   accountant: "Comptable", cashier: "Caissier", hr: "Ressources humaines", payroll: "Gestionnaire de paie", librarian: "Bibliothécaire",
-  nurse: "Infirmier", security_officer: "Agent de sécurité", service_staff: "Services", support: "Assistance INOV AFRIK", parent: "Parent", student: "Élève",
+  nurse: "Infirmier", security_officer: "Agent de sécurité", service_staff: "Services", support: "Assistance technique", parent: "Parent", student: "Étudiant",
 };
 
 /** Tableaux de bord disponibles et droit nécessaire pour les ouvrir. */

@@ -11,7 +11,7 @@ import { getErpContext } from "@/lib/erp/context";
 import { day } from "@/lib/erp/format";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Console Plateforme INOV AFRIK" };
+export const metadata: Metadata = { title: "Console de la plateforme IPJ" };
 
 type Overview = {
   tenants: {
@@ -50,7 +50,7 @@ export default async function PlatformPage() {
         </div>
       </header>
       <main className="container space-y-6 py-8">
-        <ErpHeader eyebrow="INOV AFRIK · Administration plateforme" title="Supervision multi-établissements" description="Indicateurs techniques et gestion des abonnements (sans exposition de données élèves)." />
+        <ErpHeader eyebrow="IPJ · Administration de la plateforme" title="Supervision multi-établissements" description="Indicateurs techniques et gestion des abonnements (sans exposition de données étudiants)." />
         {error || !data ? (
           <Panel title="Erreur"><p className="text-sm text-destructive">{error?.message ?? "Données indisponibles."}</p></Panel>
         ) : (
@@ -82,7 +82,7 @@ export default async function PlatformPage() {
                               <Status label={e.code} />
                             </div>
                             <p className="mt-1 text-xs text-muted-foreground">
-                              {e.students} élèves · {e.staff} personnels · {e.modules} modules
+                              {e.students} étudiants · {e.staff} personnels · {e.modules} modules
                             </p>
                           </div>
                         ))}

@@ -29,7 +29,7 @@ const RULES = [
   { name: "absence_threshold", label: "Seuil d'alerte d'absences", hint: "absences non justifiées avant alerte" },
   { name: "absence_window_days", label: "Fenêtre de calcul des absences", hint: "nombre de jours observés" },
   { name: "library_penalty_per_day", label: "Pénalité de retard (bibliothèque)", hint: "FCFA par jour" },
-  { name: "library_max_loans", label: "Prêts maximum par élève", hint: "exemplaires empruntés en même temps" },
+  { name: "library_max_loans", label: "Prêts maximum par étudiant", hint: "exemplaires empruntés en même temps" },
   { name: "discount_limit_percent", label: "Remise maximale sans validation", hint: "en %" },
 ];
 

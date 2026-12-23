@@ -54,7 +54,7 @@ export function PurgePanel({ estId, code, name, admin, counts }: { estId: string
           <h2 className="text-base font-bold text-destructive">Supprimer toutes les données</h2>
         </div>
         <div className="space-y-4 p-5">
-          <p className="text-sm">Élèves, familles, inscriptions, notes, bulletins, présences, factures, paiements, écritures, paie, prêts, messages… tout est effacé <b>définitivement</b>. Utile pour quitter la démonstration et repartir de zéro.</p>
+          <p className="text-sm">Étudiants, familles, inscriptions, notes, bulletins, présences, factures, paiements, écritures, paie, prêts, messages… tout est effacé <b>définitivement</b>. Utile pour quitter la démonstration et repartir de zéro.</p>
           {!admin ? (
             <p className="rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">Réservé à un administrateur de l’établissement.</p>
           ) : (

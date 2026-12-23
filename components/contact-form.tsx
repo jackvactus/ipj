@@ -20,7 +20,8 @@ function Submit() {
   );
 }
 
-export function ContactForm() {
+/** defaultSubject : objet proposé quand on arrive d'une page précise (entreprise, formation…). */
+export function ContactForm({ defaultSubject }: { defaultSubject?: string } = {}) {
   const [state, action] = useActionState(sendContactMessage, {});
   if (state.success)
     return (
@@ -53,7 +54,7 @@ export function ContactForm() {
       </div>
       <div className="space-y-1.5">
         <Label htmlFor="subject">Objet</Label>
-        <Input id="subject" name="subject" defaultValue={state.values?.subject} required maxLength={200} className="h-11" />
+        <Input id="subject" name="subject" defaultValue={state.values?.subject ?? defaultSubject} required maxLength={200} className="h-11" />
       </div>
       <div className="space-y-1.5">
         <Label htmlFor="message">Votre message</Label>

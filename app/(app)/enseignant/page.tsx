@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ActivityFeed } from "@/components/app/activity-feed";
 import { ChartCard, SimpleBarChart } from "@/components/app/charts";
 import { EmptyState, PageHeader, Section, StatCard } from "@/components/app/page-header";
+import { OnlineCoursesPanel } from "@/components/online-courses";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -141,6 +142,7 @@ export default async function TeacherPage() {
           </div>
         </>
       )}
+      <OnlineCoursesPanel className="mt-8" description="Les cours en ligne du tronc commun, à recommander à vos étudiants. Chaque cours s'ouvre dans un nouvel onglet." />
     </>
   );
 }

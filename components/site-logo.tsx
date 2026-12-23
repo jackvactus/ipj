@@ -3,7 +3,7 @@ import { Logo } from "@/components/erp/logo";
 import { cn } from "@/lib/utils";
 import { siteLogoUrl } from "@/lib/site";
 
-/** Logo global personnalisable du site public, avec repli GNOSIS tant qu’aucun logo n’est déposé. */
+/** Logo global personnalisable du site public, avec repli sur le logo de l’IPJ tant qu’aucun logo n’est déposé. */
 export function SiteLogo({ path, name, light = false, className }: { path: string | null; name?: string; light?: boolean; className?: string }) {
   const src = siteLogoUrl(path);
   if (!src) return <Logo tone={light ? "clair" : "couleur"} className={className} />;

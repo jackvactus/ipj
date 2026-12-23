@@ -2,7 +2,7 @@ import { LogoMark } from "@/components/erp/logo";
 import { SITE } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
-/** Emblème GNOSIS animé, affiché pendant le chargement d'une page. */
+/** Emblème IPJ animé, affiché pendant le chargement d'une page. */
 export function BrandLoader({ className }: { className?: string }) {
   return (
     <div role="status" aria-live="polite" className={cn("grid min-h-[55vh] place-items-center", className)}>

@@ -5,6 +5,7 @@ import { FilePenLine, HardDriveDownload, Sparkles, Trash2, UserCog, Wallet } fro
 import { ChartGrid, type ChartSpec } from "@/components/erp/charts";
 import { Gauge, MiniCalendar } from "@/components/erp/dashboard-widgets";
 import { LazyClasses3D } from "@/components/erp/three-lazy";
+import { OnlineCoursesPanel } from "@/components/online-courses";
 import { ErpHeader, KpiBand, Panel, RowList, type Kpi, type ListRow } from "@/components/erp/ui";
 import { requireErp } from "@/lib/erp/context";
 import { longDay, xof } from "@/lib/erp/format";
@@ -46,7 +47,7 @@ function pilotView(d: Pilot) {
   const rates = recent.map((x) => Number(x.rate));
   const avgAttendance = recent.length ? recent.reduce((s, x) => s + Number(x.rate), 0) / recent.length : null;
   const kpis: Kpi[] = [
-    { label: "Élèves inscrits", value: d.students.total, hint: `${d.students.girls} filles · ${d.students.boys} garçons`, href: "/erp/scolarite/eleves", icon: "students" },
+    { label: "Étudiants inscrits", value: d.students.total, hint: `${d.students.girls} filles · ${d.students.boys} garçons`, href: "/erp/scolarite/eleves", icon: "students" },
     { label: "Présence", value: avgAttendance == null ? null : Math.round(avgAttendance * 10) / 10, format: "pct", hint: "moyenne des derniers appels", href: "/erp/presences", tone: avgAttendance != null && avgAttendance < 90 ? "warn" : undefined, icon: "calendar", spark: rates, trend: trendOf(rates, 5) },
     { label: "Personnel", value: d.staff.total, hint: `dont ${d.staff.teachers} enseignants`, href: "/erp/rh/personnel", icon: "staff" },
   ];
@@ -158,8 +159,8 @@ export default async function ErpHome({ searchParams }: { searchParams: Promise<
             </Panel>
             <div className="grid gap-6">
               <Panel title="À traiter" flush><RowList rows={v.todo} empty="Rien en attente : tout est à jour." /></Panel>
-              <Panel title="Élèves à suivre" description="Absences, moyenne, comportement et impayés réunis dans un score sur 100." flush>
-                <RowList rows={v.risks.slice(0, 7)} empty="Aucun élève ne dépasse le seuil d'alerte." />
+              <Panel title="Étudiants à suivre" description="Absences, moyenne, comportement et impayés réunis dans un score sur 100." flush>
+                <RowList rows={v.risks.slice(0, 7)} empty="Aucun étudiant ne dépasse le seuil d'alerte." />
               </Panel>
             </div>
           </div>
@@ -230,6 +231,7 @@ export default async function ErpHome({ searchParams }: { searchParams: Promise<
       </ErpHeader>
       {refus && <p role="alert" className="mb-4 rounded-md border border-warning/40 bg-warning/10 px-4 py-2.5 text-sm">Cet écran n’est pas ouvert à votre rôle ({est.roles.map((r) => ROLE_LABELS[r] ?? r).join(", ")}). Demandez l’accès à l’administrateur de l’établissement.</p>}
       {body}
+      <OnlineCoursesPanel className="mt-6" />
     </>
   );
 }

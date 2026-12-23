@@ -21,6 +21,12 @@ const photo = (file: string, alt: string, author: string, page: string, source: 
   source,
 });
 
+/** Visuels industriels du site de l'IPJ, rangés à part dans public/images/ipj. */
+const atelier = (file: string, alt: string, author: string, page: string, source: string): Photo => ({
+  ...photo(file, alt, author, page, source),
+  file: `/images/ipj/${file}.jpg`,
+});
+
 export const PHOTOS = {
   // Lieux et postes de travail : aucune personne n'y figure, c'est un choix du site.
   "portable-fenetre": photo("portable-fenetre", "Un ordinateur portable qui affiche des graphiques, sur un bureau baigné de soleil", "Ngital", "laptop-with-charts-on-a-desk-by-a-sunny-window-8OYcY9CRP_0", "photo-1781246435700-afec19012b45"),
@@ -72,13 +78,27 @@ export const PHOTOS = {
   "icone-enveloppe": photo("icone-enveloppe", "Une icône d'enveloppe bleue représentant le courrier électronique", "Mariia Berezovsky", "HyyHIYz_l0A", "photo-1683117927786-f146451082fb"),
   "application-mail": photo("application-mail", "L'icône d'une messagerie sur un téléphone, avec deux messages non lus", "Brett Jordan", "LPZy4da9aRo", "photo-1596526131083-e8c633c948d2"),
 
-  // Vie scolaire et établissements GNOSIS
+  // Vie scolaire et établissements
   "classe-table": photo("classe-table", "Une enseignante accompagne des élèves autour d'une table de classe", "Rewired Digital", "teacher-guiding-children-drawing-at-a-table-kPkRpy6pIIg", "photo-1761604478724-13fe879468cf"),
   "uniformes-sourire": photo("uniformes-sourire", "Deux élèves souriants en uniforme scolaire", "TopSphere Media", "2-smiling-boys-in-uniform-oOHBxlGADx4", "photo-1548102249-acdce64fffbd"),
   "eleve-ordinateur": photo("eleve-ordinateur", "Une jeune élève concentrée devant son ordinateur portable", "UK Black Tech", "a-little-girl-sitting-in-front-of-a-laptop-computer-CPAcOKMZGiw", "photo-1653566031285-8e198bca09d5"),
   "bureau-direction": photo("bureau-direction", "Une responsable travaillant sur son ordinateur portable dans un bureau lumineux", "Daniel Thomas", "woman-using-laptop-in-workspace-HA-0i0E7sq4", "photo-1604933762021-54a5858c9832"),
   "laboratoire-sciences": photo("laboratoire-sciences", "Une étudiante observe une préparation au microscope en laboratoire", "Chidera Faustina Okeke", "young-woman-using-a-microscope-in-a-science-lab-SjzZV4JOge8", "photo-1766297248084-b32bacb4a1e4"),
   "cahier-regle": photo("cahier-regle", "Une élève trace soigneusement une figure à la règle dans son cahier", "David Geneugelijk", "a-student-carefully-draws-lines-with-a-ruler-zzcHmwBaG0w", "photo-1744809495173-217ca4faa8bc"),
+  // Industrie : visuels du site de l'Institut Polytechnique Jameson (sans personnes)
+  "ipj-atelier-cnc": atelier("atelier-cnc", "Une fraiseuse à commande numérique usine une pièce en aluminium sous arrosage", "aluminum Zheng ji", "sxtClAGwRck", "photo-1740209475472-aa7d280f7452"),
+  "ipj-usine-automatisee": atelier("usine-automatisee", "Une ligne de production entièrement automatisée dans une usine moderne", "Homa Appliances", "pWUyHVJgLhg", "photo-1717386255773-1e3037c81788"),
+  "ipj-tour-usinage": atelier("tour-usinage", "Une barre métallique tenue dans le mandrin d'un tour, usinée par un outil de coupe", "Sven Daniel", "eaanLTG7TCU", "photo-1666634157070-6fd830fb5672"),
+  "ipj-pupitre-commande": atelier("pupitre-commande", "Le pupitre à écran tactile d'une machine de production industrielle", "Homa Appliances", "_XDK4naBbgw", "photo-1717386255773-a456c611dc4e"),
+  "ipj-decoupe-laser": atelier("decoupe-laser", "Une machine de découpe laser industrielle travaille une tôle d'acier", "Zoshua Colah", "x0Q7F6h-dXk", "photo-1764114235891-66ff86abaf87"),
+  "ipj-armoire-electrique": atelier("armoire-electrique", "Une armoire électrique industrielle ouverte, avec ses automates, borniers et câbles", "Raymond Sime", "NAchd3UmxXo", "photo-1780034766312-73825064806c"),
+  "ipj-tableau-disjoncteurs": atelier("tableau-disjoncteurs", "Un tableau électrique équipé de disjoncteurs et d'un câblage soigné", "Markus Spiske", "kK7uPfb2YWU", "photo-1544724569-5f546fd6f2b5"),
+  "ipj-robots-industriels": atelier("robots-industriels", "Des robots industriels orange alignés sur une chaîne de fabrication", "Simon Kadula", "8gr6bObQLOI", "photo-1647427060118-4911c9821b82"),
+  "ipj-bras-robotique": atelier("bras-robotique", "Un bras robotique collaboratif posé sur un plateau de travail", "Maria Teneva", "xk9htrFBeAw", "photo-1635186646209-962eddb4d094"),
+  "ipj-banc-electronique": atelier("banc-electronique", "Un banc d'essais électrotechnique avec ses appareils de mesure et ses cordons", "Erinada Valpurgieva", "QCOg4dicY74", "photo-1645639417590-32e8778b2141"),
+  "ipj-plans-pieces": atelier("plans-pieces", "Deux pièces mécaniques usinées posées sur leurs plans de définition", "EnCata PD", "SRqJ3eli-4I", "photo-1769147339214-076740872485"),
+  "ipj-plans-dessin": atelier("plans-dessin", "Des plans techniques avec crayons, règle métallique et tube à dessins", "Lucas Kepner", "Yn8D5B8C-eY", "photo-1603901622056-0a5bee231395"),
+  "ipj-tour-atelier": atelier("tour-atelier", "Un tour conventionnel dans un atelier de mécanique, entouré de copeaux", "Zoshua Colah", "Q5swzOgCkgo", "photo-1764114441097-6a475eca993d"),
 } as const satisfies Record<string, Photo>;
 
 export type PhotoKey = keyof typeof PHOTOS;

@@ -87,7 +87,7 @@ export async function CashSessionScreen() {
           <RowList
             empty="Aucun paiement encaissé aujourd’hui."
             rows={(payments ?? []).map((p) => ({
-              title: `${p.number} · ${(p.student_records as unknown as { full_name: string } | null)?.full_name ?? "Élève"}`,
+              title: `${p.number} · ${(p.student_records as unknown as { full_name: string } | null)?.full_name ?? "Étudiant"}`,
               sub: p.method,
               value: xof(Number(p.amount ?? 0)),
               href: `/erp/finances/paiements/${p.id}`,

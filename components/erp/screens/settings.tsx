@@ -23,7 +23,7 @@ const SETTINGS_LINKS: (SettingsLink & { cap: string })[] = [
   { slug: "site", group: "Personnalisation", title: "Site public", description: "Logo, page d’accueil, bandeau, médias et messages du site vitrine.", keywords: "vitrine logo bannière contact seo", cap: "site.admin", tone: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300" },
   { slug: "documents", group: "Établissement", title: "Factures, devis et reçus", description: "Logo de l’école, mentions légales, banque et Mobile Money sur tous les documents financiers.", keywords: "logo facture devis recu nif rib entete", cap: "establishment.manage", tone: "bg-teal-500/10 text-teal-700 dark:text-teal-300" },
   { slug: "etablissement", group: "Établissement", title: "Établissement et modules", description: "Coordonnées, identité, règles de gestion et modules activés.", keywords: "adresse telephone devise couleur modules", cap: "establishment.manage", tone: "bg-primary/10 text-primary" },
-  { slug: "champs", group: "Établissement", title: "Champs personnalisés", description: "Ajoutez vos propres informations aux fiches élèves, personnel et familles.", keywords: "formulaire fiche champ", cap: "settings.manage", tone: "bg-amber-500/10 text-amber-700 dark:text-amber-300" },
+  { slug: "champs", group: "Établissement", title: "Champs personnalisés", description: "Ajoutez vos propres informations aux fiches étudiants, personnel et familles.", keywords: "formulaire fiche champ", cap: "settings.manage", tone: "bg-amber-500/10 text-amber-700 dark:text-amber-300" },
   { slug: "comptes", group: "Accès et sécurité", title: "Comptes et invitations", description: "Créez des comptes, envoyez des codes, gérez les accès.", keywords: "utilisateur mot de passe invitation", cap: "settings.manage", tone: "bg-success/10 text-success" },
   { slug: "roles", group: "Accès et sécurité", title: "Rôles et permissions", description: "Contrôlez les accès aux fonctions de l’ERP, rôle par rôle.", keywords: "droits permission acces", cap: "settings.manage", tone: "bg-highlight/20 text-foreground" },
   { slug: "audit", group: "Accès et sécurité", title: "Journal d’audit", description: "Consultez les opérations sensibles et leur historique.", keywords: "historique trace log", cap: "audit.view", tone: "bg-warning/10 text-warning" },
@@ -87,7 +87,7 @@ export async function SettingsHomeScreen() {
 
 export async function AppearanceScreen() {
   await requireErp("settings.manage");
-  return <><ErpHeader eyebrow="Administration · Personnalisation" title="Apparence" description="Adaptez l’interface de GNOSIS à votre établissement et à vos préférences de lecture." /><AppearanceControls /></>;
+  return <><ErpHeader eyebrow="Administration · Personnalisation" title="Apparence" description="Adaptez l’interface de la plateforme à votre établissement et à vos préférences de lecture." /><AppearanceControls /></>;
 }
 
 export async function RolesScreen() {
@@ -140,7 +140,7 @@ export async function AccountsScreen() {
   type P = { profile_id: string | null; email: string | null } | null;
   const candidates: Candidate[] = [
     ...((staff ?? []) as unknown as { person_id: string; full_name: string; job_title: string | null; person: P }[]).map((s) => ({ id: s.person_id, name: s.full_name, kind: "personnel" as const, sub: s.job_title ?? "Personnel", email: s.person?.email ?? null, has: !!s.person?.profile_id })),
-    ...((students ?? []) as unknown as { person_id: string; full_name: string; person: P }[]).map((s) => ({ id: s.person_id, name: s.full_name, kind: "eleve" as const, sub: "Élève", email: s.person?.email ?? null, has: !!s.person?.profile_id })),
+    ...((students ?? []) as unknown as { person_id: string; full_name: string; person: P }[]).map((s) => ({ id: s.person_id, name: s.full_name, kind: "eleve" as const, sub: "Étudiant", email: s.person?.email ?? null, has: !!s.person?.profile_id })),
   ];
   const seen = new Set<string>();
   for (const g of (guardians ?? []) as unknown as { guardian: { id: string; full_name: string; profile_id: string | null; email: string | null } | null; student: { full_name: string } | null }[]) {
@@ -179,7 +179,7 @@ export async function EstablishmentScreen() {
 }
 
 const COUNTS: [string, string][] = [
-  ["student_records", "Élèves"], ["persons", "Personnes"], ["enrollments", "Inscriptions"], ["grade_entries", "Notes saisies"], ["report_cards", "Bulletins"],
+  ["student_records", "Étudiants"], ["persons", "Personnes"], ["enrollments", "Inscriptions"], ["grade_entries", "Notes saisies"], ["report_cards", "Bulletins"],
   ["attendance_entries", "Lignes d’appel"], ["invoices", "Factures"], ["payments", "Paiements"], ["journal_entries", "Écritures"],
 ];
 
@@ -203,7 +203,7 @@ export async function ImportScreen() {
   return (
     <>
       <ErpHeader eyebrow="Admin · Données" title="Importation des données"
-        description="Chargez un fichier CSV, Excel, JSON ou un export SQL : GNOSIS associe les colonnes, vérifie chaque ligne et n'insère que les lignes valides dans la table choisie." />
+        description="Chargez un fichier CSV, Excel, JSON ou un export SQL : la plateforme associe les colonnes, vérifie chaque ligne et n'insère que les lignes valides dans la table choisie." />
       <ImportWizard caps={est.caps} />
     </>
   );

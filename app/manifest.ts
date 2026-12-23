@@ -3,12 +3,12 @@ import { SITE } from "@/lib/site";
 
 /**
  * Manifeste de l'application installable (PWA) : nom, icônes et écran de
- * lancement quand GNOSIS est ajouté à l'écran d'accueil ou installé sur ordinateur.
+ * lancement quand l'IPJ est ajouté à l'écran d'accueil ou installé sur ordinateur.
  */
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: `${SITE.name} | Smart School ERP`,
+    name: `${SITE.shortName} | ${SITE.name}`,
     short_name: SITE.shortName,
     description: SITE.tagline,
     lang: "fr",
@@ -19,8 +19,8 @@ export default function manifest(): MetadataRoute.Manifest {
     display: "standalone",
     display_override: ["standalone", "minimal-ui"],
     orientation: "any",
-    background_color: "#01204f",
-    theme_color: "#01204f",
+    background_color: "#085e90",
+    theme_color: "#085e90",
     categories: ["education", "productivity", "business"],
     prefer_related_applications: false,
     icons: [
@@ -31,7 +31,7 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     shortcuts: [
       { name: "Tableau de bord", short_name: "Accueil", url: "/pwa/start?source=pwa", icons: [{ src: "/pwa/icone-192.png", sizes: "192x192" }] },
-      { name: "Formation en ligne", short_name: "Formation", url: "/tableau-de-bord?lms=1", icons: [{ src: "/pwa/icone-192.png", sizes: "192x192" }] },
+      { name: "Cours en ligne", short_name: "Cours", url: "/cours-en-ligne", icons: [{ src: "/pwa/icone-192.png", sizes: "192x192" }] },
       { name: "Rejoindre avec un code", short_name: "Code", url: "/demarrage", icons: [{ src: "/pwa/icone-192.png", sizes: "192x192" }] },
     ],
   };

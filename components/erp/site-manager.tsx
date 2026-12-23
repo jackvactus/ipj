@@ -8,10 +8,14 @@ import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { SettingsForm } from "@/components/admin/settings-form";
+import { OnlineCoursesManager, type AdminOnlineCourse } from "@/components/erp/online-courses-manager";
+import { SitePhotosManager, type AdminSitePhoto } from "@/components/erp/site-photos-manager";
 import { Status } from "@/components/erp/ui";
 import { Button } from "@/components/ui/button";
 import { markContactHandled, saveSiteContent, setRegistrations } from "@/lib/actions/site";
 import { fieldClass } from "@/lib/erp/styles";
+import { HOME_HERO } from "@/lib/ipj";
+import { SITE } from "@/lib/site";
 import { dayTime } from "@/lib/erp/format";
 import type { SiteContent, SiteSettings } from "@/lib/settings";
 import { createClient } from "@/lib/supabase/client";
@@ -23,6 +27,7 @@ export type MediaFile = { name: string; size: number; type: string; at: string |
 
 const TABS = [
   { id: "apercu", label: "Vue d’ensemble" }, { id: "identite", label: "Identité" }, { id: "accueil", label: "Page d’accueil" },
+  { id: "photos", label: "Photos du site" }, { id: "cours", label: "Cours en ligne" },
   { id: "bandeau", label: "Bandeau et référencement" }, { id: "medias", label: "Médiathèque" }, { id: "messages", label: "Messages" },
 ] as const;
 type Tab = (typeof TABS)[number]["id"];
@@ -34,12 +39,7 @@ const TONES: Record<SiteContent["banner_tone"], { label: string; cls: string }> 
   highlight: { label: "Mise en avant", cls: "bg-highlight text-highlight-foreground" },
 };
 
-const DEFAULTS = {
-  eyebrow: "INOV AFRIK · Smart School ERP · UEMOA",
-  title: "L’école tenue d’une seule main, de l’inscription au bulletin.",
-  text: "GNOSIS réunit la scolarité, les présences, les notes, les finances en FCFA, les ressources humaines et les portails parents-élèves dans un outil conçu pour la réalité des établissements d’Afrique de l’Ouest.",
-  cta: "Créer mon établissement",
-};
+const DEFAULTS = HOME_HERO;
 
 const bytes = (n: number) => (n > 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(2)} Mo` : `${Math.max(1, Math.round(n / 1024))} Ko`);
 const publicUrl = (name: string) => `${process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "")}/storage/v1/object/public/site-branding/site/${encodeURIComponent(name)}`;
@@ -59,8 +59,9 @@ function Field({ label, value, max, onChange, area, placeholder, hint }: {
   );
 }
 
-export function SiteManager({ initialTab, settings, content, messages, announcements, changes, media }: {
+export function SiteManager({ initialTab, settings, content, messages, announcements, changes, media, photos, courses }: {
   initialTab?: string; settings: SiteSettings; content: SiteContent; messages: ContactMessage[]; announcements: number; changes: SiteChange[]; media: MediaFile[];
+  photos: AdminSitePhoto[]; courses: AdminOnlineCourse[];
 }) {
   const router = useRouter();
   const [tab, setTab] = useState<Tab>(TABS.some((t) => t.id === initialTab) ? (initialTab as Tab) : "apercu");
@@ -143,11 +144,13 @@ export function SiteManager({ initialTab, settings, content, messages, announcem
 
       {tab === "apercu" && (
         <div className="space-y-5">
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
             {[
               { label: "Messages à traiter", value: unread, icon: Inbox, to: "messages" as Tab, tone: unread ? "text-destructive" : "" },
               { label: "Images en ligne", value: media.length, icon: ImageIcon, to: "medias" as Tab, tone: "" },
               { label: "Stockage utilisé", value: bytes(storage), icon: FileImage, to: "medias" as Tab, tone: "" },
+              { label: "Photos de l’Institut", value: photos.filter((p) => p.active).length, icon: ImageIcon, to: "photos" as Tab, tone: "" },
+              { label: "Cours en ligne publiés", value: courses.filter((c) => c.published).length, icon: Globe, to: "cours" as Tab, tone: "" },
               { label: "Annonces actives", value: announcements, icon: Megaphone, to: null, tone: "" },
             ].map(({ label, value, icon: Icon, to, tone }) => (
               <button key={label} type="button" disabled={!to} onClick={() => to && go(to)} className="group rounded-xl border bg-card p-4 text-left shadow-soft transition-all enabled:hover:-translate-y-0.5 enabled:hover:border-primary/40">
@@ -170,7 +173,7 @@ export function SiteManager({ initialTab, settings, content, messages, announcem
                 </li>
                 <li className="flex items-center justify-between gap-3 py-2.5"><span>Bandeau d’information</span><Status value="b" label={content.banner_active ? "Affiché" : "Masqué"} tone={content.banner_active ? "info" : "muted"} /></li>
                 <li className="flex items-center justify-between gap-3 py-2.5"><span>Page d’accueil</span><Status value="h" label={content.hero_title ? "Personnalisée" : "Texte d’origine"} tone={content.hero_title ? "info" : "muted"} /></li>
-                <li className="flex items-center justify-between gap-3 py-2.5"><span>Logo</span><Status value="l" label={settings.logo_path ? "Personnalisé" : "Logo GNOSIS"} tone={settings.logo_path ? "info" : "muted"} /></li>
+                <li className="flex items-center justify-between gap-3 py-2.5"><span>Logo</span><Status value="l" label={settings.logo_path ? "Personnalisé" : "Logo IPJ"} tone={settings.logo_path ? "info" : "muted"} /></li>
                 <li className="flex items-center justify-between gap-3 py-2.5"><span>Dernière publication</span><span className="tabular-nums text-muted-foreground">{settings.updated_at ? dayTime(settings.updated_at) : "—"}</span></li>
               </ul>
             </section>
@@ -190,6 +193,10 @@ export function SiteManager({ initialTab, settings, content, messages, announcem
       )}
 
       {tab === "identite" && <div className="max-w-3xl"><SettingsForm settings={settings} /></div>}
+
+      {tab === "photos" && <SitePhotosManager photos={photos} media={media.map((f) => f.name)} />}
+
+      {tab === "cours" && <OnlineCoursesManager courses={courses} />}
 
       {tab === "accueil" && (
         <>
@@ -225,7 +232,7 @@ export function SiteManager({ initialTab, settings, content, messages, announcem
               <label className="flex items-center gap-3 text-sm font-semibold">
                 <input type="checkbox" checked={values.banner_active} onChange={(e) => set("banner_active", e.target.checked)} className="h-4 w-4 accent-[hsl(var(--primary))]" /> Afficher le bandeau
               </label>
-              <Field label="Message" value={values.banner_text} max={200} onChange={(v) => set("banner_text", v)} placeholder="Inscriptions 2027-2028 ouvertes : réservez une démonstration." />
+              <Field label="Message" value={values.banner_text} max={200} onChange={(v) => set("banner_text", v)} placeholder="Préinscriptions 2027-2028 ouvertes : déposez votre dossier dès maintenant." />
               <Field label="Lien (facultatif)" value={values.banner_link} max={300} onChange={(v) => set("banner_link", v)} placeholder="/contact ou https://…" />
               <fieldset>
                 <legend className="text-sm font-semibold">Couleur</legend>
@@ -245,8 +252,8 @@ export function SiteManager({ initialTab, settings, content, messages, announcem
               <Field label="Description pour Google" value={values.seo_description} max={200} area onChange={(v) => set("seo_description", v)} hint="Affichée sous le titre dans les résultats de recherche et les aperçus de liens." />
               {values.seo_description && (
                 <div className="rounded-md border bg-background p-3 text-sm">
-                  <p className="truncate text-xs text-success">{typeof window !== "undefined" ? window.location.host : "gnosis"}</p>
-                  <p className="font-semibold text-primary">GNOSIS · Smart School ERP</p>
+                  <p className="truncate text-xs text-success">{typeof window !== "undefined" ? window.location.host : "ipj"}</p>
+                  <p className="font-semibold text-primary">{SITE.name} · {SITE.organization}</p>
                   <p className="line-clamp-2 text-muted-foreground">{values.seo_description}</p>
                 </div>
               )}

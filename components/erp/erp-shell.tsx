@@ -168,7 +168,7 @@ export function ErpShell({ groups, establishments, current, user, search, notice
 
         {support && (
           <div className="bg-highlight px-4 py-2 text-center text-sm font-bold text-highlight-foreground">
-            Assistance INOV AFRIK en cours ({support.by}) : {support.reason}. Fin prévue {new Date(support.ends_at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}.
+            Assistance technique en cours ({support.by}) : {support.reason}. Fin prévue {new Date(support.ends_at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}.
           </div>
         )}
         {current.demo && !support && (
@@ -181,7 +181,7 @@ export function ErpShell({ groups, establishments, current, user, search, notice
           <div className={cn("mx-auto flex max-w-[1600px] items-center gap-2 px-3 transition-[height] duration-300 ease-out sm:gap-2.5 sm:px-5 lg:px-8", scrolled ? "h-14" : "h-16 lg:h-[4.5rem]")}>
             <button type="button" onClick={() => setMenu(true)} aria-label="Ouvrir le menu" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-muted-foreground hover:bg-muted hover:text-foreground lg:hidden"><Menu className="h-5 w-5" /></button>
             {/* Symbole et mot à hauteurs fixes, centrés sur la même ligne : le logo ne flotte plus. */}
-            <Link href={home} aria-label="GNOSIS, tableau de bord" className="group flex shrink-0 items-center gap-2.5 rounded-xl py-1 pr-1 transition-transform duration-300 hover:scale-[1.02]">
+            <Link href={home} aria-label="IPJ, tableau de bord" className="group flex shrink-0 items-center gap-2.5 rounded-xl py-1 pr-1 transition-transform duration-300 hover:scale-[1.02]">
               <LogoMark className={cn("w-auto shrink-0 transition-[height] duration-300", scrolled ? "h-9" : "h-10 lg:h-11")} />
               <LogoWord className={cn("hidden w-auto transition-[height] duration-300 sm:block", scrolled ? "h-[0.95rem]" : "h-[1.05rem] lg:h-[1.15rem]")} />
             </Link>
@@ -190,7 +190,7 @@ export function ErpShell({ groups, establishments, current, user, search, notice
 
             <button type="button" onClick={() => setSearching(true)}
               className="group mx-auto hidden h-11 min-w-0 max-w-xl flex-1 items-center gap-3 rounded-2xl border bg-muted/50 px-4 text-[0.95rem] text-muted-foreground shadow-inner transition-all duration-200 hover:border-primary/40 hover:bg-background hover:shadow-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 md:flex">
-              <Search aria-hidden className="h-5 w-5 transition-all duration-300 group-hover:scale-110 group-hover:text-primary" /><span className="truncate">Rechercher un écran, une action, un élève…</span>
+              <Search aria-hidden className="h-5 w-5 transition-all duration-300 group-hover:scale-110 group-hover:text-primary" /><span className="truncate">Rechercher un écran, une action, un étudiant…</span>
               <kbd className="ml-auto shrink-0 rounded-md border bg-background px-2 py-0.5 font-mono text-[11px] shadow-sm">Ctrl K</kbd>
             </button>
             <span className="flex-1 md:hidden" />
@@ -228,7 +228,7 @@ export function ErpShell({ groups, establishments, current, user, search, notice
 
         {trialSoon && (
           <p className="border-b bg-accent px-4 py-2 text-center text-sm text-accent-foreground">
-            Période d’essai jusqu’au {new Date(current.trial!).toLocaleDateString("fr-FR")}. Pour continuer ensuite, contactez INOV AFRIK.
+            Période d’essai jusqu’au {new Date(current.trial!).toLocaleDateString("fr-FR")}. Pour continuer ensuite, contactez l’administrateur de la plateforme.
           </p>
         )}
 

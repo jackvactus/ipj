@@ -51,7 +51,7 @@ export function sectionsOf(groups: ShellGroup[]) {
 
 /** Créations les plus courantes ; chacune n'apparaît que si la page qui l'héberge est ouverte à la personne. */
 export const QUICK_ACTIONS: { label: string; href: string; needs: string; icon: LucideIcon; keywords: string }[] = [
-  { label: "Inscrire un élève", href: "/erp/scolarite/eleves/nouveau", needs: "/erp/scolarite/eleves", icon: GraduationCap, keywords: "eleve inscription nouveau" },
+  { label: "Inscrire un étudiant", href: "/erp/scolarite/eleves/nouveau", needs: "/erp/scolarite/eleves", icon: GraduationCap, keywords: "eleve inscription nouveau" },
   { label: "Faire l’appel", href: "/erp/presences/appel", needs: "/erp/presences/appel", icon: ClipboardCheck, keywords: "presence absence appel" },
   { label: "Encaisser un paiement", href: "/erp/finances/encaisser", needs: "/erp/finances/encaisser", icon: Coins, keywords: "paiement caisse recu" },
   { label: "Nouvelle évaluation", href: "/erp/notes/nouvelle", needs: "/erp/notes", icon: Trophy, keywords: "note devoir interrogation" },

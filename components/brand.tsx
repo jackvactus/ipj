@@ -3,7 +3,7 @@ import Link from "next/link";
 import { SITE } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
-/** Icône GNOSIS et nom de la plateforme. */
+/** Emblème de l'IPJ et nom de l'Institut. */
 export function Brand({ href = "/", className }: { href?: string; className?: string }) {
   return (
     <Link href={href} className={cn("group flex items-center gap-3 font-display font-bold", className)}>
@@ -17,7 +17,7 @@ export function Brand({ href = "/", className }: { href?: string; className?: st
       />
       <span className="min-w-0 leading-tight">
         <span className="block truncate">{SITE.name}</span>
-        <span className="block truncate font-sans text-xs font-normal opacity-70">{SITE.organization}</span>
+        <span className="block truncate font-sans text-xs font-normal opacity-70">{SITE.motto}</span>
       </span>
     </Link>
   );

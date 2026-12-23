@@ -53,7 +53,7 @@ export function ServiceWorker() {
 /**
  * Bouton « Installer l'application ». Avec Chrome, Edge ou Android, il ouvre
  * l'invitation du navigateur ; sur iPhone et ailleurs, il explique la marche à suivre.
- * Il disparaît quand GNOSIS est déjà ouvert comme application.
+ * Il disparaît quand l’IPJ est déjà ouvert comme application.
  */
 export function InstallButton({ variant = "button", className, onDone }: { variant?: "button" | "icon" | "item" | "light"; className?: string; onDone?: () => void }) {
   const state = useInstallState();
@@ -97,9 +97,9 @@ export function InstallButton({ variant = "button", className, onDone }: { varia
       <Dialog open={help} onOpenChange={setHelp}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Installer GNOSIS</DialogTitle>
+            <DialogTitle>Installer l’application IPJ</DialogTitle>
             <DialogDescription>
-              GNOSIS s’ouvre alors comme une application, en plein écran, depuis l’écran d’accueil ou le menu Démarrer.
+              L’application IPJ s’ouvre alors, en plein écran, depuis l’écran d’accueil ou le menu Démarrer.
             </DialogDescription>
           </DialogHeader>
           {ios ? (
@@ -112,10 +112,10 @@ export function InstallButton({ variant = "button", className, onDone }: { varia
             <ol className="space-y-3 text-sm">
               <li className="flex items-start gap-3"><Step n={1} /> <span>Ouvrez le menu du navigateur <MoreVertical aria-label="(trois points)" className="mx-0.5 inline h-4 w-4 align-[-3px] text-primary" />.</span></li>
               <li className="flex items-start gap-3"><Step n={2} /> <span>Choisissez <b>Installer l’application</b> ou <b>Ajouter à l’écran d’accueil</b>.</span></li>
-              <li className="flex items-start gap-3"><Step n={3} /> <span>Confirmez : l’icône GNOSIS apparaît avec vos autres applications.</span></li>
+              <li className="flex items-start gap-3"><Step n={3} /> <span>Confirmez : l’icône IPJ apparaît avec vos autres applications.</span></li>
             </ol>
           )}
-          <p className="text-xs text-muted-foreground">Chrome, Edge, Samsung Internet et Safari (iPhone, iPad, Mac) savent installer GNOSIS.</p>
+          <p className="text-xs text-muted-foreground">Chrome, Edge, Samsung Internet et Safari (iPhone, iPad, Mac) savent installer l’application IPJ.</p>
         </DialogContent>
       </Dialog>
     </>

@@ -27,7 +27,7 @@ const MIGRATION_HINT = (
   </Empty>
 );
 
-/** Élève tel qu'il figure sur un document : classe en cours et responsable payeur. */
+/** Étudiant tel qu'il figure sur un document : classe en cours et responsable payeur. */
 async function studentCard(supabase: Supabase, id: string) {
   const [{ data: s }, { data: enr }, { data: links }] = await Promise.all([
     supabase.from("student_records").select("id, full_name, matricule").eq("id", id).maybeSingle(),
@@ -40,7 +40,7 @@ async function studentCard(supabase: Supabase, id: string) {
     ? ((await supabase.from("persons").select("full_name, phone").eq("id", sorted[0].guardian_person_id).maybeSingle()).data as Payer | null)
     : null;
   const cls = (enr?.[0] as unknown as { classes: { name: string } | null } | undefined)?.classes?.name ?? null;
-  return { id, name: s?.full_name ?? "Élève", matricule: s?.matricule ?? null, className: cls, payer };
+  return { id, name: s?.full_name ?? "Étudiant", matricule: s?.matricule ?? null, className: cls, payer };
 }
 
 async function studentOptions(supabase: Supabase, estId: string): Promise<StudentOption[]> {
@@ -171,7 +171,7 @@ export async function ReceiptScreen({ id }: { id: string }) {
     <>
       <DocToolbar back="/erp/finances/paiements">
         <Status value={pay.status} />
-        <Button asChild size="sm" variant="outline"><Link href={`/erp/finances/releves?eleve=${pay.student_record_id}`}>Relevé de l’élève</Link></Button>
+        <Button asChild size="sm" variant="outline"><Link href={`/erp/finances/releves?eleve=${pay.student_record_id}`}>Relevé de l’étudiant</Link></Button>
       </DocToolbar>
       <DocumentSheet head={head} title="Reçu" number={pay.number ?? "Provisoire"} stamp={stamp}
         meta={[
@@ -181,7 +181,7 @@ export async function ReceiptScreen({ id }: { id: string }) {
           ...(cashier ? [{ label: "Encaissé par", value: cashier }] : []),
           { label: "Code de contrôle", value: <span className="font-mono">{String(pay.verify_token).slice(0, 12).toUpperCase()}</span> },
         ]}
-        recipient={{ label: "Reçu de", name: pay.payer_name ?? card.payer?.full_name ?? card.name, lines: [`Pour l’élève ${card.name}`, ...recipientLines(card).slice(0, 2), pay.payer_phone] }}
+        recipient={{ label: "Reçu de", name: pay.payer_name ?? card.payer?.full_name ?? card.name, lines: [`Pour l’étudiant ${card.name}`, ...recipientLines(card).slice(0, 2), pay.payer_phone] }}
         signature="Le caissier"
         notes="Ce reçu est délivré sous réserve d’encaissement effectif des chèques et virements. Conservez-le : il vous sera demandé en cas de réclamation."
       >
@@ -258,7 +258,7 @@ export async function QuoteScreen({ id, edit }: { id: string; edit: boolean }) {
       <DocumentSheet head={head} title="Devis" number={q.number} stamp={stamp}
         meta={[{ label: "Date", value: day(q.issued_on) }, { label: "Valable jusqu’au", value: day(q.valid_until) }, { label: "Objet", value: q.label }]}
         recipient={{ label: "Destinataire", name: q.client_name, lines: [
-          card && card.name !== q.client_name ? `Pour l’élève ${card.name}` : null, card?.className && `Classe : ${card.className}`, q.client_address, q.client_phone, q.client_email,
+          card && card.name !== q.client_name ? `Pour l’étudiant ${card.name}` : null, card?.className && `Classe : ${card.className}`, q.client_address, q.client_phone, q.client_email,
         ] }}
         signature="Bon pour accord — la direction"
         notes={<>{q.notes && <p className="mb-2 whitespace-pre-line">{q.notes}</p>}<p>Devis valable jusqu’au {day(q.valid_until)}. Pour l’accepter, retournez-le daté et signé avec la mention « Bon pour accord ».</p></>}
@@ -275,7 +275,7 @@ export async function QuoteScreen({ id, edit }: { id: string; edit: boolean }) {
   );
 }
 
-// ─── Relevé de compte d'un élève ──────────────────────────────────────────
+// ─── Relevé de compte d'un étudiant ──────────────────────────────────────────
 export async function StatementScreen({ searchParams }: { searchParams: Params }) {
   const { est } = await requireErp(...FIN_READ);
   const supabase = await createClient();
@@ -284,9 +284,9 @@ export async function StatementScreen({ searchParams }: { searchParams: Params }
   const picker = (
     <form method="get" className="no-print mb-5 flex flex-wrap items-end gap-2 rounded-2xl border bg-card p-4 shadow-soft">
       <label className="min-w-[16rem] flex-1 space-y-1">
-        <span className="text-xs font-semibold text-muted-foreground">Élève</span>
+        <span className="text-xs font-semibold text-muted-foreground">Étudiant</span>
         <select name="eleve" defaultValue={student} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
-          <option value="">Choisir un élève…</option>
+          <option value="">Choisir un étudiant…</option>
           {students.map((s) => <option key={s.id} value={s.id}>{s.name}{s.matricule ? ` — ${s.matricule}` : ""}{s.className ? ` · ${s.className}` : ""}</option>)}
         </select>
       </label>
@@ -294,7 +294,7 @@ export async function StatementScreen({ searchParams }: { searchParams: Params }
     </form>
   );
   if (!student) {
-    return <><ErpHeader eyebrow="Finances" title="Relevés de compte" description="Toutes les factures, avoirs et règlements d’un élève, avec le solde progressif. À imprimer ou à remettre aux familles." />{picker}</>;
+    return <><ErpHeader eyebrow="Finances" title="Relevés de compte" description="Toutes les factures, avoirs et règlements d’un étudiant, avec le solde progressif. À imprimer ou à remettre aux familles." />{picker}</>;
   }
   const [head, card, { data: invoices }, { data: payments }] = await Promise.all([
     loadLetterhead(supabase, est.id),
@@ -322,7 +322,7 @@ export async function StatementScreen({ searchParams }: { searchParams: Params }
         stamp={running <= 0 && moves.length ? { label: "À jour", tone: "good" } : null}
         signature="Le service comptable"
       >
-        <DocTable columns={[{ label: "Date" }, { label: "Pièce" }, { label: "Libellé" }, { label: "Débit", align: "right" }, { label: "Crédit", align: "right" }, { label: "Solde", align: "right" }]} rows={rows} empty="Aucune opération pour cet élève." />
+        <DocTable columns={[{ label: "Date" }, { label: "Pièce" }, { label: "Libellé" }, { label: "Débit", align: "right" }, { label: "Crédit", align: "right" }, { label: "Solde", align: "right" }]} rows={rows} empty="Aucune opération pour cet étudiant." />
         <DocTotals currency={head.currency} words={Math.max(running, 0)} rows={[
           { label: "Total facturé", value: xof(debit) }, { label: "Total réglé et avoirs", value: xof(credit) },
           { label: running > 0 ? "Reste à payer" : running < 0 ? "Avance en compte" : "Solde", value: xof(Math.abs(running)), strong: true },

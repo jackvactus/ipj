@@ -1,41 +1,53 @@
-# GNOSIS — Smart School ERP (INOV AFRIK)
+# IPJ — Institut Polytechnique Jameson
 
-> *Learn · Grow · Succeed* — *Savoir · Compétences · Réussite*
+> *Former pour l’industrie* — L’Université des Entreprises, Lomé (Togo)
 
-**GNOSIS** est un ERP scolaire SaaS multi-établissements conçu par **INOV AFRIK** (Lomé, Togo) pour les écoles maternelles, primaires, collèges, lycées, centres de formation et établissements supérieurs d’Afrique de l’Ouest (contexte UEMOA : FCFA / XOF, barèmes sur 20, trimestres et semestres, suivi Mobile Money). Il intègre également une plateforme de formation en ligne complète (algorithmique, langage C et bases de données SQL).
+Plateforme numérique de l’**Institut Polytechnique Jameson (IPJ)**, établissement d’enseignement supérieur technique agréé (arrêté N°050/2026/MD-ESRS/SG/DES) : site vitrine, ERP de gestion de l’institut et plateforme de cours en ligne, dans une seule application.
 
-## Fonctionnalités principales
+## Ce que contient l’application
 
-- **23 modules ERP activables par établissement** : Admissions & préinscriptions publiques (`/preinscription`), Élèves & classes (dossier élève 360°), Pédagogie & cahier de textes, Emplois du temps avec générateur automatique sans conflits, Présences & feuilles d’appel, Notes & bulletins officiels, Finances (encaissements, caisse du jour, factures, bourses, impayés, balance & journal comptable), Ressources humaines, Paie, Vie scolaire, Infirmerie, Bibliothèque (prêts/retours), Transport, Internat, Cantine, Stocks & achats, Communication, Documents officiels, Médiathèque (images, vidéos, sons, documents), Événements & clubs, Anciens élèves & stages, Accès & sécurité (scan badges), Administration.
-- **12 tableaux de bord métier** : Direction (avec visualisation 3D interactive des classes et détection des élèves à risque), Directeur des études, Secrétariat, Enseignant (« Ma journée »), Comptabilité, Caisse, RH, Paie, Bibliothèque, Infirmerie, Sécurité et Services.
-- **Portails dédiés** : Portail Famille & Élève (`/erp/famille`), Portail Enseignant (`/erp/enseignant`), Console Plateforme INOV AFRIK (`/plateforme`).
-- **Démarrage & gouvernance** : Assistant de création d’école (`/demarrage`), invitations par codes `GN-XXXX-XXXX` partageables sur WhatsApp, matrice fine Rôles & Permissions (Voir / Ajouter / Modifier / Archiver / Exporter / Valider + rôles personnalisés), isolation multi-tenant par RLS PostgreSQL, journal d’audit complet, export CSV et réinitialisation contrôlée des données dans **Administration → Données et réinitialisation**.
-- **Formation en ligne intégrée** (`/formation`, `/programme`) : 16 modules, 64 leçons interactives, traces pas à pas, bac à sable SQL dans le navigateur et attestations vérifiables en ligne (`/verification`).
+- **Site vitrine multipage** : accueil, l’Institut, formations (licences, BTS, certifications, formation continue) avec une page par formation, admissions, entreprises, cours en ligne, galerie, actualités, contact et préinscription en ligne.
+- **Administration du site depuis la plateforme** (`/erp/parametres/site`, réservé à l’administrateur) : textes de l’accueil, coordonnées, réseaux sociaux, logo, bandeau, **photos de chaque page et de la galerie**, **cours en ligne** (ajout, lien, publication), avec un journal des modifications.
+- **ERP de l’institut** (`/erp`) : admissions et préinscriptions, étudiants et classes, pédagogie, emplois du temps, présences, notes et bulletins, finances (encaissements, devis, factures, reçus), ressources humaines, paie, communication, documents officiels, médiathèque, sauvegardes, rôles et permissions.
+- **Espaces personnels** : direction, enseignants (`/erp/enseignant`), étudiants et familles (`/erp/famille`), plateforme d’apprentissage (`/etudiant`, `/enseignant`).
+- **Cours en ligne accessibles depuis chaque tableau de bord** :
+  - Algorithme et structures de données — <https://algorithme-tau.vercel.app/>
+  - Initiation à l’informatique — <https://ic3-ivory.vercel.app/>
 
 ## Technologies
 
-Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS, shadcn/ui, Three.js (scènes 3D WebGL), Recharts, Lucide, Supabase (PostgreSQL 17, Auth, RLS, Storage), tests automatisés `tsx --test` + PGlite.
+Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS, shadcn/ui, Three.js, Recharts, Lucide, Supabase (PostgreSQL 17, Auth, RLS, Storage), tests `tsx --test` + PGlite.
 
-## Démarrage rapide
+## Mise en route
 
 Prérequis : Node.js 20+.
 
 ```bash
 npm install
-cp .env.example .env.local   # renseigner les clés Supabase et DATABASE_URL
-npm run db:migrate           # applique toutes les migrations SQL (001 à 020)
-npm run db:seed-gnosis       # charge l'établissement de démonstration complet
+cp .env.example .env.local   # renseigner l'URL Supabase, la clé publishable et DATABASE_URL
+npm run db:migrate           # applique les migrations SQL 001 à 026 dans l'ordre
+npm run db:seed              # contenu pédagogique de la formation en ligne
+npm run db:create-admin -- adresse@exemple.tg "Prénom Nom"   # premier administrateur
 npm run dev                  # http://localhost:3000
 ```
 
-## Configuration en production (sans redirection localhost)
+`DATABASE_URL` se trouve dans Supabase → **Connect** (mot de passe de la base, caractères spéciaux encodés : `@` devient `%40`).
 
-1. Définissez `NEXT_PUBLIC_SITE_URL=https://votre-domaine.tld` dans les variables d’environnement de votre hébergeur (Vercel, etc.).
-2. Configurez **Authentication → URL Configuration** dans le tableau de bord Supabase (**Site URL** = `https://votre-domaine.tld`, et **Redirect URLs** incluant `https://votre-domaine.tld/**`), ou exécutez :
+Avec la CLI Supabase, l’équivalent de `db:migrate` est :
 
 ```bash
-SUPABASE_ACCESS_TOKEN=... NEXT_PUBLIC_SITE_URL=https://votre-domaine.tld npm run supabase:auth
+supabase login
+supabase link --project-ref <référence-du-projet>
+supabase db push
 ```
+
+Après la connexion de l’administrateur, `/demarrage` crée la fiche de l’établissement si elle n’existe pas encore. Ne chargez pas `npm run db:seed-gnosis` sur la base de production : il injecte un établissement de démonstration fictif.
+
+## Administrer le site public
+
+1. Se connecter avec un compte administrateur, puis ouvrir **Site public** dans l’ERP.
+2. Onglet **Photos du site** : chaque emplacement (accueil, institut, ateliers, admissions, chaque formation, galerie…) affiche la photo d’ambiance actuelle ; **Ajouter** permet de choisir une image de la médiathèque ou d’en téléverser une, avec un texte alternatif et une légende.
+3. Onglet **Cours en ligne** : modifier, masquer, réordonner ou ajouter un cours (lien en `https://`). Les tableaux de bord et la page `/cours-en-ligne` se mettent à jour aussitôt.
 
 ## Commandes
 
@@ -44,19 +56,21 @@ SUPABASE_ACCESS_TOKEN=... NEXT_PUBLIC_SITE_URL=https://votre-domaine.tld npm run
 | `npm run dev` | Serveur de développement |
 | `npm run build` | Compilation de production |
 | `npm run verify` | Types TypeScript, ESLint et suite de tests |
-| `npm test` | Tests automatisés (sécurité RLS, scolarité, finances, purge, contenu) |
+| `npm test` | Tests automatisés (sécurité RLS, scolarité, finances, site, cours en ligne) |
 | `npm run db:migrate` | Applique les migrations de `supabase/migrations` |
-| `npm run db:seed-gnosis` | Charge la démonstration complète GNOSIS |
 | `npm run db:seed` | Injecte le contenu pédagogique de la formation en ligne |
+| `npm run db:create-admin` | Crée un administrateur (mot de passe affiché une seule fois) |
+| `npm run db:backup` | Sauvegarde de la base (`pg_dump` requis) |
+| `npm run brand:build` | Régénère favicon, icônes PWA et image de partage à partir des logos IPJ |
 | `npm run erp:schema` | Régénère `lib/erp/schema.json` depuis le schéma SQL |
 | `npm run supabase:auth` | Applique les modèles d’emails et les URLs d’authentification Supabase |
 
-## Points d’exploitation à prévoir avant mise en service réelle
+## Avant la mise en service
 
-- **Emails transactionnels** : configurez un serveur SMTP personnalisé et la Site URL dans Supabase Auth pour la confirmation de compte et la réinitialisation de mot de passe.
-- **Mobile Money, SMS et WhatsApp** : les passerelles (Mixx by Yas / TMoney, Moov Money / Flooz, Wave, etc.) nécessitent des contrats marchands et clés webhooks opérateurs dans *Administration → API et paiements en ligne*.
-- **Paie** : les rubriques et taux préchargés sont des exemples ; faites-les valider par votre comptable avant la première campagne de paie.
-- **Matériel externe** (lecteurs RFID/QR, biométrie, traceurs GPS bus) : les endpoints et tables d’événements sont prêts, le raccordement matériel dépend des équipements sur site.
+- **Authentification** : renseigner `NEXT_PUBLIC_SITE_URL` (adresse publique en https) puis **Authentication → URL Configuration** dans Supabase (Site URL et Redirect URLs), ou `npm run supabase:auth`.
+- **Emails** : configurer un serveur SMTP pour la confirmation de compte et la réinitialisation de mot de passe.
+- **Contenus à confirmer par l’institut** : frais de scolarité, partenaires, programmes détaillés et dates de la prochaine campagne ne sont pas publiés tant qu’ils ne sont pas fournis.
+- **Photos** : les visuels d’ambiance proviennent d’Unsplash (crédits sur `/credits`) ; remplacez-les par des photos de l’IPJ depuis l’onglet **Photos du site**.
 
 ## Documentation complémentaire
 

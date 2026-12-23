@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { FamilyActions, JustifyButton, PollVote } from "@/components/erp/family-portal";
 import { ErpHeader, KpiBand, Panel, Status, RowList, type Kpi } from "@/components/erp/ui";
+import { OnlineCoursesPanel } from "@/components/online-courses";
 import { requireErp } from "@/lib/erp/context";
 import { day, xof } from "@/lib/erp/format";
 import { createClient } from "@/lib/supabase/server";
@@ -34,12 +35,13 @@ export default async function FamilyPage({ searchParams }: { searchParams: Promi
     return (
       <>
         <ErpHeader eyebrow="Portail famille" title="Suivi scolaire" />
-        <Panel title="Aucun élève rattaché">
+        <Panel title="Aucun étudiant rattaché">
           <p className="text-sm text-muted-foreground">
-            Votre compte n’est rattaché à aucun élève dans {est.name}. Si vous disposez d’un code d’invitation parent,
+            Votre compte n’est rattaché à aucun étudiant dans {est.name}. Si vous disposez d’un code d’invitation parent,
             saisissez-le depuis la page <Link href="/demarrage" className="font-semibold text-primary underline">Démarrage</Link>.
           </p>
         </Panel>
+        <OnlineCoursesPanel className="mt-6" />
       </>
     );
   }
@@ -113,6 +115,8 @@ export default async function FamilyPage({ searchParams }: { searchParams: Promi
       </ErpHeader>
 
       <KpiBand items={kpis} />
+
+      <OnlineCoursesPanel title="Mes cours en ligne" description="Les cours du tronc commun, à suivre à votre rythme. Chaque cours s'ouvre sur sa plateforme, dans un nouvel onglet." />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Panel title="Bulletins publiés" flush>

@@ -19,44 +19,37 @@ function publicUrl() {
 }
 
 /**
- * Devise de GNOSIS, en deux langues : chaque mot anglais a son pendant français,
- * dans le même ordre (Learn ↔ Savoir, Grow ↔ Compétences, Succeed ↔ Réussite).
+ * Devise de l'IPJ, telle qu'elle figure sur son emblème, et sa promesse
+ * (affiches officielles) : « Former pour l'industrie » · « Plus qu'un diplôme : un métier ».
  */
-const MOTTO_PILLARS = [
-  { en: "Learn", fr: "Savoir" },
-  { en: "Grow", fr: "Compétences" },
-  { en: "Succeed", fr: "Réussite" },
-] as const;
-
 export const MOTTO = {
-  pillars: MOTTO_PILLARS,
-  en: MOTTO_PILLARS.map((p) => p.en).join(" · "),
-  fr: MOTTO_PILLARS.map((p) => p.fr).join(" · "),
+  main: SCHOOL.motto,
+  promise: "Plus qu’un diplôme : un métier",
 };
 
 export const SITE = {
-  name: "GNOSIS",
-  shortName: "GNOSIS",
-  tagline: `${MOTTO.en} — ${MOTTO.fr}. L’ERP scolaire conçu par INOV AFRIK pour piloter vos établissements de l’inscription au bulletin.`,
+  name: SCHOOL.name,
+  shortName: SCHOOL.shortName,
+  tagline: `${SCHOOL.motto}. ${SCHOOL.kind} : BTS, licences professionnelles et certifications en sciences de l’ingénieur, à Lomé.`,
   /** Description courte, sans la devise, pour les endroits où celle-ci est déjà affichée. */
-  description: "L’ERP scolaire conçu par INOV AFRIK pour piloter vos établissements de l’inscription au bulletin.",
-  organization: "INOV AFRIK",
-  motto: MOTTO.en,
-  mottoFr: MOTTO.fr,
+  description: "Établissement privé d’enseignement supérieur agréé à Lomé : BTS, licences professionnelles et certifications en mécanique, électricité, électronique, automatisme et informatique industrielle.",
+  organization: SCHOOL.name,
+  motto: MOTTO.main,
+  mottoFr: MOTTO.promise,
   url: publicUrl(),
   publisher: {
-    name: "INOV AFRIK — GNOSIS",
-    address: schoolAddress(),
+    name: `${SCHOOL.name} (${SCHOOL.shortName})`,
+    address: `${schoolAddress()} · ${SCHOOL.address.postal}`,
     email: SCHOOL.email,
     phone: SCHOOL.phones.join(" / "),
-    director: "La direction d’INOV AFRIK",
+    director: "La direction de l’Institut Polytechnique Jameson",
   },
   host: "Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis",
   sourceCredit:
     "polycopié « Algorithmique et Structures de Données I » du Dr Hafida Bouziane (Université des Sciences et de la Technologie d'Oran Mohamed Boudiaf, USTO-MB) et du cours « Bases de données relationnelles et langage SQL »",
 };
 
-/** URL publique du logo, isolée du stockage des ressources privées des élèves. */
+/** URL publique d'une image du site (logo, photos), isolée du stockage des ressources privées. */
 export function siteLogoUrl(path: string | null | undefined) {
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
   if (!base || !path || !path.startsWith("site/")) return null;

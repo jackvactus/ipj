@@ -21,7 +21,7 @@ export function Splash() {
             <LogoMark tone="clair" className="h-20 w-auto" />
           </span>
           <span className="font-display text-xl font-bold">{SITE.name}</span>
-          <span className="-mt-3 text-sm text-ink-foreground/70">{SITE.organization}</span>
+          <span className="-mt-3 text-sm text-ink-foreground/70">{SITE.motto}</span>
           <span className="h-1 w-40 overflow-hidden rounded-full bg-ink-foreground/15">
             <span className="splash-bar block h-full rounded-full bg-highlight" />
           </span>

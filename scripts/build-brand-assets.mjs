@@ -152,6 +152,13 @@ writeFileSync("public/ipj/icone-512.png", await tile(emblem, 512, { padding: 0.1
 // iOS arrondit lui-même les angles et refuse la transparence.
 writeFileSync("app/apple-icon.png", await tile(emblem, 180, { padding: 0.14, square: true }));
 
+// Application installable (PWA) : icônes classiques, et « maskable » à fond plein
+// avec une marge de sécurité, que le système découpe à sa forme.
+writeFileSync("public/pwa/icone-192.png", await tile(emblem, 192, { padding: 0.12 }));
+writeFileSync("public/pwa/icone-512.png", await tile(emblem, 512, { padding: 0.12 }));
+writeFileSync("public/pwa/maskable-192.png", await tile(emblem, 192, { padding: 0.22, square: true }));
+writeFileSync("public/pwa/maskable-512.png", await tile(emblem, 512, { padding: 0.22, square: true }));
+
 // Image affichée quand un lien vers le site est partagé.
 const WIDTH = 1200;
 const HEIGHT = 630;
@@ -163,14 +170,16 @@ const background = Buffer.from(`
     </linearGradient>
   </defs>
   <rect width="${WIDTH}" height="${HEIGHT}" fill="url(#g)"/>
-  <text x="96" y="262" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="64" font-weight="700">Algorithmique et</text>
-  <text x="96" y="338" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="64" font-weight="700">bases de données</text>
-  <text x="96" y="400" fill="#cfe6f4" font-family="Segoe UI, Arial, sans-serif" font-size="30">Algorithmique · Langage C · SQL</text>
-  <text x="96" y="520" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="26" font-weight="600">Institut Polytechnique Jameson</text>
+  <rect x="96" y="150" width="88" height="8" rx="4" fill="#f6bf4c"/>
+  <text x="96" y="238" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="54" font-weight="700">Institut Polytechnique</text>
+  <text x="96" y="310" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="54" font-weight="700">Jameson</text>
+  <text x="96" y="372" fill="#cfe6f4" font-family="Segoe UI, Arial, sans-serif" font-size="30">L’Université des Entreprises · Lomé</text>
+  <text x="96" y="420" fill="#cfe6f4" font-family="Segoe UI, Arial, sans-serif" font-size="26">BTS · Licences professionnelles · Certifications</text>
+  <text x="96" y="530" fill="#f6bf4c" font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="700">Plus qu’un diplôme : un métier</text>
 </svg>`);
-const mark = await sharp(withMotto).resize(420, 420, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } }).toBuffer();
+const mark = await sharp(withMotto).resize(360, 360, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } }).toBuffer();
 await sharp(background)
-  .composite([{ input: mark, left: WIDTH - 420 - 90, top: Math.round((HEIGHT - 420) / 2) }])
+  .composite([{ input: mark, left: WIDTH - 360 - 70, top: Math.round((HEIGHT - 360) / 2) }])
   .png({ compressionLevel: 9 })
   .toFile("app/opengraph-image.png");
 

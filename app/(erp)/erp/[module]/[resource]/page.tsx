@@ -11,7 +11,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { module, resource } = await params;
   const m = MODULES.find((x) => x.code === module);
   const p = m?.pages.find((x) => x.slug === resource);
-  return { title: p?.label ?? resourceFor(module, resource)?.title ?? m?.label ?? "GNOSIS" };
+  return { title: p?.label ?? resourceFor(module, resource)?.title ?? m?.label ?? "IPJ" };
 }
 
 /**

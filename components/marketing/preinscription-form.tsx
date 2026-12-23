@@ -67,7 +67,7 @@ export function PreinscriptionForm({ campaigns }: { campaigns: Campaign[] }) {
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1">
-                <label className="text-xs font-semibold text-muted-foreground">Nom de l’élève *</label>
+                <label className="text-xs font-semibold text-muted-foreground">Nom de l’étudiant *</label>
                 <input name="family_name" required className={fieldClass} />
               </div>
               <div className="space-y-1">
